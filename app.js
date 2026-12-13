@@ -188,7 +188,7 @@ function render() {
   if (tab === "today") {
     let r = record();
     app.innerHTML =
-      `<section><div class=flex><select aria-label="Week" onchange="choose(this.value,day)">${Array.from({ length: 8 }, (_, i) => `<option ${week === i + 1 ? "selected" : ""} value=${i + 1}>Week ${i + 1}</option>`).join("")}</select><select aria-label="Day" onchange="choose(week,this.value)">${days.map((d, i) => `<option value=${i} ${day === i ? "selected" : ""}>${d}</option>`).join("")}</select></div><h2>${focus[day]}</h2><p>15 minutes · ${day === 6 ? "Recovery" : 30 + 5 * Math.floor((week - 1) / 2) + " sec work / " + (30 - 5 * Math.floor((week - 1) / 2)) + " sec rest"}</p><label><input type=checkbox ${voiceEnabled ? "checked" : ""} onchange="toggleVoice(this.checked)"> Voice guidance</label><div id=phase aria-live=polite>Ready</div><div class=clock id=clock>15:00</div><div class=flex><button class=primary onclick="start()">Start / resume</button><button onclick="pause()">Pause</button><button onclick="reset()">Reset</button></div></section>` +
+      `<section><div class=flex><select aria-label="Week" onchange="choose(this.value,day)">${Array.from({ length: 8 }, (_, i) => `<option ${week === i + 1 ? "selected" : ""} value=${i + 1}>Week ${i + 1}</option>`).join("")}</select><select aria-label="Day" onchange="choose(week,this.value)">${days.map((d, i) => `<option value=${i} ${day === i ? "selected" : ""}>${d}</option>`).join("")}</select></div><h2>${focus[day]}</h2><p>15 minutes · ${day === 6 ? "Recovery" : 30 + 5 * Math.floor((week - 1) / 2) + " sec work / " + (30 - 5 * Math.floor((week - 1) / 2)) + " sec rest"}</p><label><input type=checkbox ${voiceEnabled ? "checked" : ""} onchange="toggleVoice(this.checked)"> Voice guidance</label><div id=phase aria-live=polite>Ready</div><div class=clock id=clock>15:00</div><div class=flex><button class=primary onclick="start()">Start / resume</button><button onclick="pause()">Pause</button><button id="skip" hidden onclick="skipStep()"></button><button onclick="reset()">Reset</button></div></section>` +
       plan[day]
         .map(
           ([n, t], i) =>
@@ -261,6 +261,10 @@ function paint() {
     ":" +
     String(remaining % 60).padStart(2, "0");
   p.textContent = steps[idx]?.[0] || "Session complete";
+  const skip = document.getElementById("skip");
+  skip.hidden = idx >= steps.length;
+  const label = steps[idx]?.[0] === "Warm-up" ? "Skip warm-up" : "Skip step";
+  if (skip.textContent !== label) skip.textContent = label;
   guidePaint();
 }
 function tick(silent = false) {
@@ -301,6 +305,20 @@ function start() {
   timer = setInterval(tick, 200);
   paint();
   speak(steps[idx][0]);
+}
+function skipStep() {
+  if (!steps[idx]) return;
+  document.querySelector("#guided video")?.pause();
+  pausedMs = 0;
+  if (timer) {
+    // Expire the visible interval once. If already overdue, catch up normally.
+    end = Math.min(end, Date.now());
+    tick();
+  } else {
+    idx++;
+    remaining = steps[idx]?.[1] ?? 0;
+    paint();
+  }
 }
 function pause() {
   document.querySelector("#guided video")?.pause();
