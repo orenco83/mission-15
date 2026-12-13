@@ -303,6 +303,7 @@ function start() {
   speak(steps[idx][0]);
 }
 function pause() {
+  document.querySelector("#guided video")?.pause();
   if (window.speechSynthesis) speechSynthesis.cancel();
   if (timer) {
     tick(true);

@@ -177,6 +177,7 @@ function illustration(n) {
 }
 let guided = false;
 function guideStart() {
+  document.querySelectorAll("main video").forEach(v=>v.pause());
   guided = true;
   document.querySelector("main").inert = true;
   start();

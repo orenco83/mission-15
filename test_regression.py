@@ -32,6 +32,7 @@ class Mission(unittest.TestCase):
         cls.addClassCleanup(tmp.cleanup)
         cls.root = Path(tmp.name) / "mission-15"
         cls.root.mkdir()
+        shutil.copytree("assets", cls.root / "assets")
         for pattern in ("*.js", "*.html", "*.png", "*.svg", "manifest.json"):
             for f in Path(".").glob(pattern):
                 shutil.copy(f, cls.root)
@@ -179,6 +180,9 @@ class Mission(unittest.TestCase):
         self.assertEqual(self.p.get_by_text("Schematic",exact=False).count(),5)
 
     def test_media(self):
+        clip = self.root / "assets/exercises/push-ups.mp4"
+        self.addCleanup(clip.write_bytes, clip.read_bytes())
+        clip.write_bytes(b"invalid movie")
         self.ev("""library['Push-ups']={name:'Push-ups',review:'pending',seconds:4,
         generator:'fixture',date:'fixture',reference:'fixture',source:'fixture',terms:'fixture',
         reviewer:'fixture',description:'fixture',file:'assets/exercises/push-ups.mp4'};render()""")
@@ -200,7 +204,8 @@ class Mission(unittest.TestCase):
     def test_offline_upgrade(self):
         self.ev("navigator.serviceWorker.ready.then(()=>true)")
         self.p.wait_for_function("navigator.serviceWorker.controller?.state === 'activated'")
-        self.assertTrue(self.ev("caches.has('mission15-v1.2')"))
+        old_cache = self.ev("caches.keys().then(keys=>keys[0])")
+        self.assertTrue(old_cache.startswith('mission15-v1.2'))
         self.ev("put('0-0','9')")
         worker = self.root / 'sw.js'
         source = worker.read_text()
@@ -211,7 +216,7 @@ class Mission(unittest.TestCase):
             self.p.close()
             p=self.ctx.new_page()
             p.goto(self.url)
-            self.wait_async(p, "async()=> (await caches.keys()).length===1 && !(await caches.has('mission15-v1.2'))")
+            self.wait_async(p, f"async()=> (await caches.keys()).length===1 && !(await caches.has('{old_cache}'))")
             p.wait_for_function("navigator.serviceWorker.controller?.state === 'activated'")
             self.assertTrue(p.evaluate("async()=>!!(await caches.match('./app.js'))"))
             self.ctx.set_offline(True)
@@ -246,3 +251,68 @@ class Mission(unittest.TestCase):
         self.ev("choose(1,0)")
         self.assertEqual(self.ev("record()"),dict(results={"0-0":"9"},done=True,
                                                   effort="7",metrics={"weight":140}))
+
+    def test_review_library(self):
+        self.p.goto(self.url+"?review=1")
+        self.assertTrue(self.ev("""Object.keys(library).length===27 &&
+           plan.flat().every(([n])=>available(n)&&!approvedClip(n))"""))
+        for day in range(7):
+            self.ev("d=>choose(1,d)",day)
+            self.assertTrue(self.ev("""plan[day].every(([n],i)=>
+              document.querySelectorAll('article .study')[i].getAttribute('src')===library[n].file)"""))
+            self.assertTrue(self.ev("document.documentElement.scrollWidth<=375"))
+            self.ev("guideStart();pause()")
+            self.assertTrue(self.ev("""steps.every((s,i)=>{
+              if(!s[3])return true;
+              idx=i;paint();
+              return document.querySelector('#guided .study').getAttribute('src')===library[s[3]].file
+            })"""))
+            self.ev("guideClose()")
+
+    def test_review_offline(self):
+        self.p.wait_for_function("navigator.serviceWorker.controller?.state==='activated'")
+        self.p.goto(self.url+"?review=1")
+        self.ev("choose(1,0);put('0-0','7')")
+        self.p.locator("summary").click()
+        self.p.get_by_text("Save offline",exact=True).click()
+        self.p.wait_for_function("document.querySelector('output').textContent.includes('27 files saved')")
+        self.ctx.set_offline(True)
+        self.p.reload()
+        self.ev("choose(1,0)")
+        for r,status,size in [('0-1',206,2),('-5',206,5),('99999999-',416,0)]:
+            result=self.ev("""async r=>{
+              const resp=await fetch(library['Push-ups'].file,{headers:{Range:'bytes='+r}});
+              return [resp.status,(await resp.blob()).size]
+            }""",r)
+            self.assertEqual(result,[status,size])
+        for day in range(7):
+            self.ev("d=>choose(1,d)",day)
+            self.assertTrue(self.ev("""async ()=>{
+              for(const v of document.querySelectorAll('.study')){
+                if(v.tagName==='IMG'){v.loading='eager';await v.decode();continue}
+                if(!v.paused||!v.loop||!v.muted)return false;
+                await v.play();v.pause();
+                if(!v.videoWidth||v.duration!==3)return false;
+              }
+              return true
+            }"""))
+        self.ev("choose(1,0);guideStart();idx=1;paint()")
+        self.ev("document.querySelector('#guided video').play()")
+        self.ev("pause()")
+        self.assertTrue(self.ev("document.querySelector('#guided video').paused"))
+        self.ev("guideClose();document.querySelector('details').open=true")
+        self.p.get_by_text("Remove downloads").click()
+        self.wait_async(self.p,"async()=>!(await caches.has(mediaCache))")
+        self.assertEqual(self.ev("JSON.parse(localStorage.getItem(key))['1-0'].results['0-0']"),"7")
+
+    def test_gallery(self):
+        self.p.goto(self.url+"review.html")
+        self.assertEqual(self.p.locator("option").count(),27)
+        self.p.get_by_text("Previous", exact=True).click()
+        self.assertEqual(self.p.locator("img").get_attribute("alt"),"Deep breathing")
+        self.p.get_by_text("Next", exact=True).click()
+        self.assertTrue(self.ev("document.querySelector('video').paused"))
+        self.p.locator("a").click()
+        self.assertTrue(self.ev("reviewing"))
+        self.p.get_by_text("Exit preview",exact=True).click()
+        self.assertFalse(self.ev("reviewing"))
