@@ -1,0 +1,248 @@
+"""Run from the checkout with python -m unittest -v."""
+import json
+import os
+import re
+import shutil
+import tempfile
+import threading
+import time
+import unittest
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        # A worker rewrite can occur within the HTTP timestamp's one-second resolution.
+        if self.path.endswith("/sw.js"):
+            del self.headers["If-Modified-Since"]
+        super().do_GET()
+
+    def log_message(self, *args):
+        pass
+
+
+class Mission(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.root = Path(tmp.name) / "mission-15"
+        cls.root.mkdir()
+        for pattern in ("*.js", "*.html", "*.png", "*.svg", "manifest.json"):
+            for f in Path(".").glob(pattern):
+                shutil.copy(f, cls.root)
+        server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=tmp.name))
+        cls.addClassCleanup(server.server_close)
+        cls.addClassCleanup(server.shutdown)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        cls.url = f"http://127.0.0.1:{server.server_port}/mission-15/"
+        pw = sync_playwright().start()
+        cls.addClassCleanup(pw.stop)
+        cls.browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"))
+        cls.addClassCleanup(cls.browser.close)
+
+    def setUp(self):
+        self.ctx = self.browser.new_context(viewport=dict(width=375, height=667),
+                                            is_mobile=True, has_touch=True, reduced_motion="reduce")
+        self.addCleanup(self.ctx.close)
+        self.errors = []
+        self.p = self.ctx.new_page()
+        self.p.on("pageerror", lambda e: self.errors.append(str(e)))
+        self.p.set_default_timeout(5000)
+        self.ev = self.p.evaluate
+        worker = self.root / "sw.js"
+        if self._testMethodName == "test_offline_upgrade":
+            source = worker.read_text()
+            self.addCleanup(worker.write_text, source)
+            old = os.getenv("OLD_WORKER")
+            worker.write_text(Path(old).read_text() if old else re.sub(r"mission15-v[0-9.]+", "mission15-v1.2", source, count=1))
+        self.p.goto(self.url)
+        self.ev("choose(1,0)")
+
+    def tearDown(self):
+        self.assertEqual(self.errors, [])
+
+    def test_program(self):
+        self.assertEqual(self.ev("new Set(plan.flat().map(x=>x[0])).size"), 27)
+        for week in range(1, 9):
+            work = 30 + 5*((week-1)//2)
+            rounds = [work, 60-work]*5
+            for day in range(7):
+                expected = [180]+[120]*6 if day == 6 else [120]+rounds+[60]+rounds+[120]
+                actual = self.ev(f"choose({week},{day});build();steps.map(s=>s[1])")
+                self.assertEqual(actual, expected)
+                self.assertEqual(sum(actual), 900)
+                self.assertTrue(self.ev("plan[day].every(([n])=>poses[n]&&cues[n])"))
+
+    def clock(self):
+        self.ev("""window.now=0;Date.now=()=>now;window.words=[];
+            Object.defineProperty(window,'speechSynthesis',{value:{cancel(){},speak(u){words.push(u.text)}}});
+            window.advance=ms=>{now+=ms;tick()}""")
+
+    def test_timer(self):
+        self.clock()
+        self.ev("start();advance(500);pause();advance(10000);start();advance(119500)")
+        self.assertEqual(self.ev("[idx,remaining,words.length]"), [1,30,0])
+        self.ev("toggleVoice(true);advance(25000);tick();tick();advance(30000);tick()")
+        self.assertEqual(self.ev("words.filter(x=>x==='Five seconds').length"), 2)
+        self.ev("view('program')")
+        self.assertIsNone(self.ev("timer"))
+        self.ev("view('today');start();now+=800000;document.dispatchEvent(new Event('visibilitychange'))")
+        self.assertEqual(self.ev("[remaining,timer,phase.textContent]"), [0,None,'Session complete'])
+        self.ev("start();reset()")
+        self.assertEqual(self.ev("[steps.length, timer,document.querySelector('#clock').textContent]"),[0,None,'15:00'])
+
+    def test_guided(self):
+        self.clock()
+        self.p.locator("#guideStart").tap()
+        self.ev("advance(120000)")
+        self.p.fill("#quick","8")
+        self.ev("advance(30000)")
+        self.assertEqual(self.p.input_value("#quick"), "8")
+        self.ev("advance(630000)")
+        self.p.fill("#quick","17")
+        self.ev("advance(120000)")
+        self.assertEqual(self.p.input_value("#quick"),"17")
+        self.p.fill("#quick","18")
+        self.p.get_by_text("Mark mission complete").tap()
+        self.p.reload()
+        self.ev("choose(1,0)")
+        self.assertEqual(self.ev("record()"),dict(done=True,results={"0-0":"8","4-1":"18"}))
+        self.clock()
+        self.ev("choose(2,6);guideStart();advance(900000)")
+        self.p.fill("#quick","120")
+        self.ev("guideClose()")
+        self.assertEqual(self.ev("record().results['6-0']"),"120")
+
+    def test_restore(self):
+        self.p.on("dialog",lambda d:d.accept())
+        legacy={"1-0":{"done":True,"results":{"0-0":"8","0-1":"9","1-0":'"><img src=x>'},"effort":"4","metrics":{"fat":20}}}
+        self.ev("async d=>await restore(new File([JSON.stringify(d)],'old.json'))", legacy)
+        self.assertEqual(self.ev("data"),legacy)
+        self.assertFalse(self.p.locator("img").count())
+        with self.p.expect_download() as download:
+            self.ev("backup()")
+        self.assertEqual(json.loads(download.value.path().read_text()),legacy)
+        for bad in ['{','null','[]','{"9-0":{"results":{}}}','{"1-0":{"results":[]}}',
+                    '{"1-0":{"results":{"0-0":{}}}}','{"1-0":{"results":{},"done":"false"}}',
+                    '{"1-0":{"results":{},"metrics":{"fat":101}}}']:
+            self.ev("async raw=>await restore(new File([raw],'bad.json'))", bad)
+            self.assertEqual(self.ev("JSON.parse(localStorage.getItem(key))"),legacy)
+
+    def test_progress(self):
+        self.ev("""put('0-0','8');put('0-1','7');record().done=true;view('progress');
+                   metric(1,'weight','150');metric(1,'fat','101');metric(2,'weight','152')""")
+        self.assertEqual(self.p.locator("#metrics circle").count(),3)
+        self.assertEqual(self.ev("record().metrics"),{"weight":150})
+        self.assertIn("1 / 56",self.p.inner_text("#app"))
+        self.assertIn("Week 1: 15",self.p.inner_text("#app"))
+        for bad in ["-20"," ","1e3","0x20","NaN","7 reps"]:
+            self.ev("s=>{put('0-0',s);render()}",bad)
+            self.assertIn("Week 1: Not logged",self.p.inner_text("#app"))
+            self.assertEqual(self.p.locator("strong").first.inner_text(),"7 reps")
+            self.assertEqual(self.p.locator("#metrics circle").count(),2)
+
+    def test_storage(self):
+        self.ev("localStorage.setItem(key,'broken')")
+        self.p.reload()
+        self.ev("put('0-0','1')")
+        self.assertEqual(self.ev("localStorage.getItem(key)"),"broken")
+        self.p.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw Error()}})")
+        self.p.reload()
+        self.ev("toggleVoice(false);put('0-0','7')")
+        self.assertEqual(self.ev("record().results['0-0']"),"7")
+
+    def test_desktop(self):
+        page = self.browser.new_page(viewport=dict(width=1440,height=900))
+        self.addCleanup(page.close)
+        page.goto(self.url)
+        page.get_by_role("button", name="Program").click()
+        self.assertEqual(page.locator("#app button").count(),56)
+        page.locator("#app button").last.click()
+        self.assertEqual(page.evaluate("[week,day]"),[8,6])
+        page.get_by_role("button", name="Start / resume").click()
+        self.assertEqual(page.inner_text("#phase"),"Easy walking")
+        page.get_by_role("button", name="Pause").click()
+        self.assertIsNone(page.evaluate("timer"))
+
+    def test_layout(self):
+        for width in (320,390,1280):
+            self.p.set_viewport_size(dict(width=width,height=700))
+            for tab in ("program","progress","today"):
+                self.ev("view('"+tab+"')")
+                self.assertLessEqual(self.ev("document.documentElement.scrollWidth"),width)
+        self.assertFalse(self.p.locator("video").count())
+        self.assertEqual(self.p.get_by_text("Schematic",exact=False).count(),5)
+
+    def test_media(self):
+        self.ev("""library['Push-ups']={name:'Push-ups',review:'pending',seconds:4,
+        generator:'fixture',date:'fixture',reference:'fixture',source:'fixture',terms:'fixture',
+        reviewer:'fixture',description:'fixture',file:'assets/exercises/push-ups.mp4'};render()""")
+        self.assertFalse(self.p.locator("video").count())
+        self.ev("library['Push-ups'].review='approved';render()")
+        self.assertTrue(self.ev("document.querySelector('video').paused"))
+        self.ev("document.querySelector('video').load()")
+        self.p.locator("video").wait_for(state="hidden")
+        self.assertTrue(self.p.locator("article small").first.is_visible())
+        self.assertFalse(self.ev("approvedClip('Push-ups',{...library['Push-ups'],file:'https://example.com/x.mp4'})"))
+
+    def wait_async(self, page, condition):
+        deadline = time.monotonic()+8
+        while not page.evaluate(condition):
+            if time.monotonic() >= deadline:
+                self.fail(condition)
+            page.wait_for_timeout(50)
+
+    def test_offline_upgrade(self):
+        self.ev("navigator.serviceWorker.ready.then(()=>true)")
+        self.p.wait_for_function("navigator.serviceWorker.controller?.state === 'activated'")
+        self.assertTrue(self.ev("caches.has('mission15-v1.2')"))
+        self.ev("put('0-0','9')")
+        worker = self.root / 'sw.js'
+        source = worker.read_text()
+        try:
+            worker.write_text(Path('sw.js').read_text())
+            self.ev("navigator.serviceWorker.ready.then(r=>r.update()).then(()=>true)")
+            self.wait_async(self.p, "async()=> (await navigator.serviceWorker.ready).waiting?.state==='installed'")
+            self.p.close()
+            p=self.ctx.new_page()
+            p.goto(self.url)
+            self.wait_async(p, "async()=> (await caches.keys()).length===1 && !(await caches.has('mission15-v1.2'))")
+            p.wait_for_function("navigator.serviceWorker.controller?.state === 'activated'")
+            self.assertTrue(p.evaluate("async()=>!!(await caches.match('./app.js'))"))
+            self.ctx.set_offline(True)
+            p.close()
+            p=self.ctx.new_page()
+            p.goto(self.url+'?launch=1')
+            self.assertEqual(p.evaluate("choose(1,0);guideStart();record().results['0-0']"),"9")
+            self.assertTrue(p.locator('#guided').is_visible())
+        finally:
+            worker.write_text(source)
+
+    def test_restore_write_failure(self):
+        self.ev("put('0-0','12')")
+        self.p.on("dialog", lambda d: d.accept())
+        self.ev("""Storage.prototype.setItem=()=>{throw new Error('quota')};
+            restore(new File(['{}'],'empty.json'))""")
+        self.assertEqual(self.ev("record().results['0-0']"), "12")
+        self.assertEqual(self.ev("JSON.parse(localStorage.getItem(key))"), self.ev("data"))
+
+    def test_form_controls(self):
+        self.p.get_by_label("Push-ups round 1 actual", exact=True).fill("9")
+        effort = self.p.get_by_label("Effort (1–10)")
+        effort.fill("7")
+        effort.blur()
+        self.p.get_by_label("Mission complete").check()
+        self.p.get_by_text("Progress",exact=True).click()
+        weight = self.p.get_by_label("W1 Weight (lb)")
+        weight.fill("140")
+        self.p.get_by_label("Body fat (%)").first.click()
+        self.assertTrue(self.ev("document.activeElement.type==='number'"))
+        self.p.reload()
+        self.ev("choose(1,0)")
+        self.assertEqual(self.ev("record()"),dict(results={"0-0":"9"},done=True,
+                                                  effort="7",metrics={"weight":140}))
