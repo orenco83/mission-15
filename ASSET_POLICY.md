@@ -1,0 +1,6 @@
+# Visual asset policy
+Use original AI-generated fictional instructors, not based on identifiable people. No third-party stock photos, videos, copied footage, brand logos or proprietary imagery. Do not claim AI output guarantees exclusive rights or non-infringement. Record generator, date, prompt or generation reference, source file, applicable terms, review status and reviewer for each asset. Keep provenance in repo without personal information. Check terms before commercial use.
+## Style
+Realistic adult instructor, neutral unbranded athletic clothing, consistent lighting and camera angle, minimalist setting. Complete controlled movement loop; no unnecessary motion for static holds. Prefer 3–6 seconds where appropriate; use start/end stills and accessible text. No audio required.
+## Acceptance
+Check anatomical consistency, correct exercise identity, joint positioning, full movement, smooth transitions, no unintended jumping, no logos, no recognizable real person. Qualified fitness review before commercial publication. Reject or regenerate inaccurate sequences. Never present unreviewed assets as validated. Host approved media locally and test offline. Prototypes currently not in repo; no third-party references may be substituted.
