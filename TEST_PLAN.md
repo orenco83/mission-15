@@ -31,3 +31,5 @@ Tests serve a temporary copy on loopback under /mission-15/. Each test uses isol
 Run the default suite and repeat with the deployed baseline worker by replacing 2aec713 with 938b3b1 in the worker fixture command. The initial media checks passed 15 tests on Chromium 156 with Playwright 1.62. The additional tests check gallery navigation, all plan entries in both views, approval gating, offline video playback and image decoding, byte ranges (206 and 416), pausing and deletion without history loss. Playback tests verify decoding and transport only. See REVIEW.md for remaining physical device and movement checks.
 
 The interval skip update passed all 16 Chromium tests, including running and paused skips, guided logging, recovery and manual completion.
+
+The guided prep update passed all 18 Chromium tests. Additional coverage includes muted autoplay, preserving a manual pause across the prep boundary, timer resume, reduced motion, blocked playback, logging and skipping prep. Verify actual iPhone playback in normal and Low Power Mode.

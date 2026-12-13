@@ -176,8 +176,38 @@ function illustration(n) {
   );
 }
 let guided = false;
+const PREP_SECONDS = 5;
+function hasLeadIn() {
+  return guided && !steps[idx]?.[3] && !!steps[idx + 1]?.[3];
+}
+function preparing() {
+  return hasLeadIn() && remaining > 0 && remaining <= PREP_SECONDS;
+}
+
+// Only request playback on a timer transition or a new demonstration.
+// A manual pause must survive clock repaints and the move from prep to work.
+function syncPlayback(el) {
+  const video = el.querySelector("video");
+  if (!video) return;
+  if (!timer) {
+    if (!video.paused) video.pause();
+    video.dataset.running = "no";
+    return;
+  }
+  if (video.dataset.running === "yes") return;
+  video.dataset.running = "yes";
+  if (
+    video.dataset.manual ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    return;
+  video.muted = true;
+  video.play().catch(() => {
+    // Native controls remain available when Safari declines autoplay.
+  });
+}
 function guideStart() {
-  document.querySelectorAll("main video").forEach(v=>v.pause());
+  document.querySelectorAll("main video").forEach((v) => v.pause());
   guided = true;
   document.querySelector("main").inert = true;
   start();
@@ -203,27 +233,53 @@ function guidePaint() {
     el.setAttribute("aria-label", "Guided workout");
     document.body.append(el);
   }
-  const step = steps[idx]?.[0] || "Session complete",
-    n = steps[idx]?.[3];
+  const prep = preparing();
+  const step = prep
+    ? "Get ready · " + steps[idx + 1][3]
+    : steps[idx]?.[0] || "Session complete";
+  const n = steps[prep ? idx + 1 : idx]?.[3];
   const log = steps
       .slice(0, idx + 1)
       .reverse()
       .find((s) => s[2]),
     k = log?.[2];
-  if (el.dataset.step !== String(idx)) {
-    el.dataset.step = String(idx);
+  const screen = prep ? "prep-" + idx : String(idx);
+  if (el.dataset.step !== screen) {
+    const continuing = el.dataset.step === "prep-" + (idx - 1) && !prep;
+    const skipLabel = prep
+      ? "Skip prep"
+      : steps[idx]?.[0] === "Rest"
+        ? "Skip rest"
+        : document.getElementById("skip").textContent;
+    el.dataset.step = screen;
+    if (!continuing) {
+      el.innerHTML =
+        '<div id="guideControls"></div><div id="demo"></div><div id="guideDetails"></div>';
+      el.querySelector("#demo").innerHTML = n
+        ? exerciseMedia(n) + "<p>" + esc(cues[n]) + "</p>"
+        : "";
+      const video = el.querySelector("video");
+      if (video) {
+        video.onpause = () => {
+          if (timer && video.paused) video.dataset.manual = "yes";
+        };
+        video.onplay = () => {
+          delete video.dataset.manual;
+        };
+      }
+    }
     el.scrollTop = 0;
-    el.innerHTML =
+    el.querySelector("#guideControls").innerHTML =
       '<div class="flex"><button onclick="guideClose()">Exit / pause</button><button onclick="pause()">Pause</button><button onclick="start()">Resume</button>' +
       (idx < steps.length
-        ? '<button onclick="skipStep()">' + document.getElementById("skip").textContent + '</button>'
+        ? '<button onclick="skipStep()">' + skipLabel + "</button>"
         : "") +
-      '</div><p>GUIDED TRAINING · WEEK ' +
+      "</div><p>GUIDED TRAINING · WEEK " +
       week +
       "</p><h2 aria-live=polite>" +
       esc(step) +
-      "</h2>" +
-      (n ? exerciseMedia(n) + "<p>" + esc(cues[n]) + "</p>" : "") +
+      "</h2>";
+    el.querySelector("#guideDetails").innerHTML =
       '<div class="clock" id="gclock"></div><p>Next: ' +
       esc(steps[idx + 1]?.[0] || "Finish") +
       "</p>" +
@@ -241,6 +297,7 @@ function guidePaint() {
         : "");
     if (k) el.querySelector("#quick").oninput = (e) => put(k, e.target.value);
   }
+  syncPlayback(el);
   el.querySelector("#gclock").textContent =
     String(Math.floor(remaining / 60)).padStart(2, "0") +
     ":" +
