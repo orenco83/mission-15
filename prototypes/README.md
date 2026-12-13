@@ -5,3 +5,14 @@ Open /prototypes/ on a local server. This page is intentionally isolated from th
 - Original fictional adult in a muted green shirt, side view, six descending poses on a 2 × 3 sheet. No external footage. Run `sh prototypes/build.sh path/to/sheet.png` from the repository root with FFmpeg.
 - Review pending. No reviewer assigned. Motion is stepped. Check wrist placement, elbow path and hip alignment at the bottom before further production.
 - Terms — OpenAI output terms applicable to the generating account. Confirm applicable terms before commercial use. No exclusivity claim.
+
+## Additional visual studies
+The owner approved the instructor and studio style only. All three studies were generated on 2026-12-13 with OpenAI ImageGen from the original push-up reference. Same terms as above. No reviewer assigned. All await professional review.
+
+| Study | Generation reference and original source | Review notes |
+| --- | --- | --- |
+| Reverse lunges | exec-0eb8aad9-b6a1-42d3-ae32-5c252dedba8a.png | One side only. Check stride and rear foot drift. |
+| Bodyweight squats | exec-437d400c-fd3d-4136-86d6-618e5d69fad7.png | Check depth and stance from a second angle. |
+| Forearm plank | exec-2d58d556-4612-4f8f-a2b2-a1d621c60d64.png | Original still. Check neck and hip alignment. |
+
+Run `sh prototypes/standing.sh LUNGE_SHEET SQUAT_SHEET` from the repo root. The three-second loops use discrete poses and reverse the descent for the return.
