@@ -177,6 +177,7 @@ function illustration(n) {
 }
 let guided = false;
 function guideStart() {
+  document.querySelectorAll("main video").forEach(v=>v.pause());
   guided = true;
   document.querySelector("main").inert = true;
   start();
@@ -213,7 +214,11 @@ function guidePaint() {
     el.dataset.step = String(idx);
     el.scrollTop = 0;
     el.innerHTML =
-      '<div class="flex"><button onclick="guideClose()">Exit / pause</button><button onclick="pause()">Pause</button><button onclick="start()">Resume</button></div><p>GUIDED TRAINING · WEEK ' +
+      '<div class="flex"><button onclick="guideClose()">Exit / pause</button><button onclick="pause()">Pause</button><button onclick="start()">Resume</button>' +
+      (idx < steps.length
+        ? '<button onclick="skipStep()">' + document.getElementById("skip").textContent + '</button>'
+        : "") +
+      '</div><p>GUIDED TRAINING · WEEK ' +
       week +
       "</p><h2 aria-live=polite>" +
       esc(step) +

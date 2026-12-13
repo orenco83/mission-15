@@ -26,3 +26,8 @@ OLD_WORKER="$old_worker" python -m unittest -v
 ```
 
 Tests serve a temporary copy on loopback under /mission-15/. Each test uses isolated browser storage. Clock and speech tests simulate time and speech synthesis. Record physical device results separately.
+
+## v1.3 media checks
+Run the default suite and repeat with the deployed baseline worker by replacing 2aec713 with 938b3b1 in the worker fixture command. The initial media checks passed 15 tests on Chromium 156 with Playwright 1.62. The additional tests check gallery navigation, all plan entries in both views, approval gating, offline video playback and image decoding, byte ranges (206 and 416), pausing and deletion without history loss. Playback tests verify decoding and transport only. See REVIEW.md for remaining physical device and movement checks.
+
+The interval skip update passed all 16 Chromium tests, including running and paused skips, guided logging, recovery and manual completion.

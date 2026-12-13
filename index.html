@@ -149,10 +149,43 @@
     .pose {
       object-fit: contain;
     }
+    .pose.study {
+      display: block;
+      width: 100%;
+      height: clamp(170px, 60vw, 320px);
+      margin: 0.5rem auto;
+      object-fit: contain;
+    }
+    .study[hidden] {
+      display: none;
+    }
+    output {
+      display: block;
+      margin-top: 0.5rem;
+    }
+    #review {
+      border-left: 4px solid #b6c99a;
+      padding-left: 1rem;
+    }
   </style>
   <main>
     <h1>MISSION 15</h1>
-    <p>HOME TRAINING / 8 WEEK PROGRAM · V1.2</p>
+    <p>HOME TRAINING / 8 WEEK PROGRAM · V1.3 PREVIEW</p>
+    <p hidden id="review">
+      AI movement review · Unverified poses for visual inspection only.
+      <a href="review.html">All movements</a> · <a href="./">Exit preview</a>
+    </p>
+    <details hidden id="downloads">
+      <summary>Offline demonstrations</summary>
+      <p>
+        Save this library on this device (up to 16 MB). Removing it keeps your
+        workout history.
+      </p>
+      <div class="flex">
+        <button>Save offline</button><button>Remove downloads</button>
+      </div>
+      <output></output>
+    </details>
     <nav>
       <button onclick="view('today')">Workout</button
       ><button onclick="view('program')">Program</button
@@ -160,10 +193,12 @@
     </nav>
     <div id="app"></div>
   </main>
+  <script src="library.js"></script>
   <script src="media.js"></script>
   <script src="app.js"></script>
   <script src="guided.js"></script>
   <script>
+    initMedia();
     render();
   </script>
 </html>

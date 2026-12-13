@@ -1,0 +1,23 @@
+shoulder-taps exec-b309abf5-e11e-4d3e-9592-529abc406858.png 3 5
+prone-y-t-raises exec-df2a0b65-742f-4903-adc6-151f131ef9b1.png 3 5
+wall-push-ups exec-5690df2e-68fc-4d55-b1dd-393f78de70ff.png 4 4
+dead-bugs exec-a06491cf-dc52-4aaa-a0c5-1cef98b7f851.png 4 4
+bird-dogs exec-286e2f0e-4184-4fad-b99d-dde7ed96451e.png 3 5
+heel-taps exec-4c4f2e65-6dfc-48f7-85c4-65b965114587.png 4 4
+high-knee-march exec-51f4c3ed-77fa-4299-90f4-2f6645f1d474.png 4 4
+step-jacks exec-4904b4a7-c8d2-4563-9617-aef2ce677f19.png 4 4
+shadow-boxing exec-dee483ef-7272-4e52-befa-15296fcd2dd2.png 4 4
+slow-mountain-climbers exec-56ad3436-0868-4b5a-b397-449e66eb0987.png 3 5
+standing-cross-body-crunches exec-9055e328-835f-419c-844d-2deba1504e36.png 4 4
+step-back-burpees exec-509ae673-4267-422a-a53a-a5752aa6716c.png 4 4
+easy-walking exec-26e8651c-3be2-44df-9761-4ca64714564b.png 4 4
+cat-cow exec-e495bb3f-2a86-43df-b2c4-6fc161ff9626.png 3 5
+thoracic-rotations exec-1fc649d0-acdf-4040-89e2-0a35975e0306.png 3 5
+shoulder-mobility exec-d1ea9210-a253-46ca-be9e-6e5c564dfc29.png 4 4
+glute-bridges exec-f70e046f-dbbe-49b8-8336-41aa95c15248.png 3 5
+calf-raises exec-67558613-b06f-4280-a3b7-b8e68233af66.png 4 4
+side-plank exec-e0f46d79-677b-498d-9245-a80f81d02d9d.png 2 3 0
+wall-sit exec-e0f46d79-677b-498d-9245-a80f81d02d9d.png 2 3 1
+hip-flexor-stretch exec-e0f46d79-677b-498d-9245-a80f81d02d9d.png 2 3 2
+hamstring-stretch exec-e0f46d79-677b-498d-9245-a80f81d02d9d.png 2 3 3
+deep-breathing exec-e0f46d79-677b-498d-9245-a80f81d02d9d.png 2 3 4

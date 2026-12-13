@@ -1,12 +1,15 @@
-const CACHE = "mission15-v1.2.1";
+importScripts("./library.js");
+const CACHE = "mission15-v1.3.1";
 const shell = [
   "./",
   "./index.html",
+  "./review.html",
   "./manifest.json",
   "./icon.svg",
   "./apple-touch-icon.png",
   "./app.js",
   "./media.js",
+  "./library.js",
   "./guided.js",
 ];
 const urls = new Set(
@@ -31,7 +34,11 @@ self.addEventListener("activate", (event) =>
       .then((keys) =>
         Promise.all(
           keys
-            .filter((k) => /^mission15-v\d+(\.\d+)*$/.test(k) && k !== CACHE)
+            .filter(
+              (k) =>
+                (k.startsWith("mission15-media-") && k !== mediaCache) ||
+                (/^mission15-v\d+(\.\d+)*$/.test(k) && k !== CACHE),
+            )
             .map((k) => caches.delete(k)),
         ),
       )
@@ -43,6 +50,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (request.method !== "GET") return;
   if (request.mode === "navigate") url.search = "";
+  if (mediaURLs.has(url.href)) {
+    event.respondWith(mediaResponse(request));
+    return;
+  }
   if (!urls.has(url.href)) return;
   event.respondWith(
     caches
@@ -51,3 +62,39 @@ self.addEventListener("fetch", (event) => {
       .then((hit) => hit || fetch(request)),
   );
 });
+
+const mediaURLs = new Set(
+  Object.values(library).map(
+    (entry) => new URL(entry.file, self.registration.scope).href,
+  ),
+);
+async function mediaResponse(request) {
+  const hit = await caches.match(request.url, { cacheName: mediaCache });
+  if (!hit) return fetch(request);
+  const range = request.headers.get("range");
+  if (!range) return hit;
+  // iOS can probe the first two bytes before requesting the rest of a movie.
+  const blob = await hit.blob(),
+    size = blob.size;
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(range);
+  if (!match || (!match[1] && !match[2])) return hit;
+  const start = match[1]
+    ? Number(match[1])
+    : Math.max(0, size - Number(match[2]));
+  const end =
+    match[1] && match[2] ? Math.min(size - 1, Number(match[2])) : size - 1;
+  if (start > end)
+    return new Response(null, {
+      status: 416,
+      headers: { "Content-Range": "bytes */" + size },
+    });
+  return new Response(blob.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      "Accept-Ranges": "bytes",
+      "Content-Type": blob.type,
+      "Content-Length": String(end - start + 1),
+      "Content-Range": `bytes ${start}-${end}/${size}`,
+    },
+  });
+}

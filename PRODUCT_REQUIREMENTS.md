@@ -9,3 +9,5 @@ Week/day selector, program calendar, timer start/pause/reset, actual results per
 Replace schematic visuals with original realistic fictional-human movement loops, embedded locally, consistent camera/clothing, full movement and correct technique. Include static start/end or pause option, form cues and low-impact alternatives. Keep fallback for missing/unapproved media; label it. No autoplay audio. Support reduced motion. Do not alter program without approval.
 ## Future
 Adaptive difficulty, date-based schedule, reminders, optional account/cloud sync and Apple Health feasibility. These are proposed, not approved implementation commitments. No medical claims. Stop painful movements; no jumping required.
+## Interval controls
+After starting, use Skip warm-up or Skip step to advance one interval in either workout view. The next interval gets its full duration. Paused workouts stay paused. Skipping the last step ends the timer and leaves completion manual. Skipping does not change recorded results or future sessions.
