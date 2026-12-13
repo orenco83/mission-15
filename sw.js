@@ -1,1 +1,53 @@
-const CACHE='mission15-v1.2';self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon.svg','./guided.js'])).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('mission15-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}return r}).catch(()=>caches.match(e.request)))})
+const CACHE = "mission15-v1.2.1";
+const shell = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./icon.svg",
+  "./apple-touch-icon.png",
+  "./app.js",
+  "./media.js",
+  "./guided.js",
+];
+const urls = new Set(
+  shell.map((file) => new URL(file, self.registration.scope).href),
+);
+// Let open workouts finish on the old worker before activating the new shell.
+self.addEventListener("install", (event) =>
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((cache) =>
+        cache.addAll(
+          [...urls].map((url) => new Request(url, { cache: "reload" })),
+        ),
+      ),
+  ),
+);
+self.addEventListener("activate", (event) =>
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => /^mission15-v\d+(\.\d+)*$/.test(k) && k !== CACHE)
+            .map((k) => caches.delete(k)),
+        ),
+      )
+      .then(() => self.clients.claim()),
+  ),
+);
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== "GET") return;
+  if (request.mode === "navigate") url.search = "";
+  if (!urls.has(url.href)) return;
+  event.respondWith(
+    caches
+      .open(CACHE)
+      .then((cache) => cache.match(url.href))
+      .then((hit) => hit || fetch(request)),
+  );
+});

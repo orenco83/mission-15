@@ -2,7 +2,7 @@
 ## Purpose
 15-minute home workouts for beginners, low-impact, no equipment, supplemental to other training. Original personal use; potential commercial distribution is exploratory. Target iPhone PWA.
 ## Program
-8 weeks, 56 sessions. Monday upper body; Tuesday core; Wednesday lower body; Thursday conditioning; Friday full body; Saturday endurance; Sunday recovery. Mon–Sat: 120s warmup, two rounds of five 60s intervals, 60s between rounds, 120s cooldown = 900s. Weeks 1–2 work/rest 30/30, 3–4 35/25, 5–6 40/20, 7–8 45/15. Sunday 900s recovery. Source plan in index.html is canonical for exercise targets until reviewed.
+8 weeks, 56 sessions. Monday upper body; Tuesday core; Wednesday lower body; Thursday conditioning; Friday full body; Saturday endurance; Sunday recovery. Mon–Sat: 120s warmup, two rounds of five 60s intervals, 60s between rounds, 120s cooldown = 900s. Weeks 1–2 work/rest 30/30, 3–4 35/25, 5–6 40/20, 7–8 45/15. Sunday 900s recovery. Source plan in app.js is canonical for exercise targets until reviewed.
 ## Existing intended features
 Week/day selector, program calendar, timer start/pause/reset, actual results per round, effort and completion, progress charts, personal records, weekly weight/body fat/waist, backup/restore, optional speech, guided screen with current/next exercise and quick logging, offline cache. These are implemented in source but not formally verified.
 ## v1.3

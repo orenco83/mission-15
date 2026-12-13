@@ -1,5 +1,5 @@
 # Test plan
-Status: planned; no formal test suite or device verification established.
+Chromium regression suite available. Real device checks remain pending.
 ## Automated
 Verify 56 sessions, unique exercise inventory, every schedule totals 900s, correct work/rest by week, recovery durations, timer pause/resume/reset and completion with fake clock. Verify guided transitions, quick logging across intervals, final result entry, five-second warning once per interval, voice off, navigation while timer active. Test valid/invalid results, personal records, charts, metrics, completion counts, storage reload and backup roundtrip including legacy data, malformed backup rejection.
 ## Browser and device
@@ -8,3 +8,21 @@ Run desktop Chromium and mobile viewport tests; real iPhone Safari and installed
 Verify every exercise matches plan, loops correctly, has accessible description and provenance, no logos or third-party footage. Obtain qualified technique review before commercial release.
 ## Release gate
 Record test commands/results, device/browser versions, failures and known limitations. Verify GitHub Pages deployment URL and version. Do not report unexecuted tests as passed. Preserve user data; use synthetic fixtures only.
+## Running locally
+From the repository root with Python 3.12, install Playwright in a virtual environment. Set CHROMIUM to an executable path if needed. The suite uses system chromium when available, otherwise the Playwright browser.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python -m unittest -v
+```
+
+The default upgrade fixture uses a different cache version of the current worker. To exercise the original worker with the current shell, use a full clone and run
+
+```sh
+old_worker=$(mktemp)
+git show 2aec713:sw.js > "$old_worker"
+OLD_WORKER="$old_worker" python -m unittest -v
+```
+
+Tests serve a temporary copy on loopback under /mission-15/. Each test uses isolated browser storage. Clock and speech tests simulate time and speech synthesis. Record physical device results separately.
