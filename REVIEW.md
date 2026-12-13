@@ -21,3 +21,5 @@ while read -r slug sheet columns rows cell; do
   sh prototypes/encode.sh "$SOURCE_DIR" "$sheet" "$slug" "$columns" "$rows" ${cell:+"$cell"} || exit 1
 done < prototypes/sheets.txt
 ```
+
+Use **Show AI exercise previews** to save a choice in this browser. The guided schematic also offers an opt-in button. Opening the review URL alone enables previews for that URL. Exit preview clears the saved choice. Safari and an installed app may have separate storage.

@@ -256,7 +256,7 @@ function guidePaint() {
       el.innerHTML =
         '<div id="guideControls"></div><div id="demo"></div><div id="guideDetails"></div>';
       el.querySelector("#demo").innerHTML = n
-        ? exerciseMedia(n) + "<p>" + esc(cues[n]) + "</p>"
+        ? exerciseMedia(n, true) + "<p>" + esc(cues[n]) + "</p>"
         : "";
       const video = el.querySelector("video");
       if (video) {

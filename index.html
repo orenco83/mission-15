@@ -171,9 +171,22 @@
   <main>
     <h1>MISSION 15</h1>
     <p>HOME TRAINING / 8 WEEK PROGRAM · V1.3 PREVIEW</p>
+    <label
+      ><input
+        type="checkbox"
+        id="previewSwitch"
+        onchange="setPreview(this.checked)"
+      />
+      Show AI exercise previews</label
+    >
+    <small>Technique unverified · for visual review only</small>
+    <p hidden id="preferenceNote">
+      Could not save your preview choice on this device.
+    </p>
     <p hidden id="review">
-      AI movement review · Unverified poses for visual inspection only.
-      <a href="review.html">All movements</a> · <a href="./">Exit preview</a>
+      AI movement review
+      <a href="review.html">All movements</a> ·
+      <button onclick="setPreview(false)">Exit preview</button>
     </p>
     <details hidden id="downloads">
       <summary>Offline demonstrations</summary>

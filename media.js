@@ -1,5 +1,26 @@
-// Review mode is explicit, per URL, and never persisted as an approval.
-const reviewing = new URLSearchParams(location.search).get("review") === "1";
+// The display preference never changes an asset's review status.
+const previewKey = "mission15-preview";
+let reviewing = new URLSearchParams(location.search).get("review") === "1";
+try {
+  reviewing ||= localStorage.getItem(previewKey) === "true";
+} catch {}
+
+function setPreview(enabled) {
+  reviewing = enabled;
+  try {
+    localStorage.setItem(previewKey, String(enabled));
+  } catch {
+    document.querySelector("#preferenceNote").hidden = false;
+  }
+  const url = new URL(location.href);
+  if (enabled) url.searchParams.set("review", "1");
+  else url.searchParams.delete("review");
+  history.replaceState(null, "", url);
+  initMedia();
+  document.querySelector("#guided")?.removeAttribute("data-step");
+  render();
+}
+
 function validAsset(name, entry) {
   const slug = name.toLowerCase().replace(/ /g, "-");
   const still = entry?.seconds === 0;
@@ -28,12 +49,23 @@ function available(name) {
     (reviewing && validAsset(name, entry) && entry.review === "pending")
   );
 }
-function exerciseMedia(name) {
+function exerciseMedia(name, inGuide = false) {
   const fallback =
     "<div><small>Schematic · realistic video unavailable</small>" +
     illustration(name) +
     "</div>";
-  if (!available(name)) return fallback;
+  if (!available(name)) {
+    if (!reviewing && library[name]?.review === "pending")
+      return (
+        "<div><small>Schematic · AI previews off</small>" +
+        illustration(name) +
+        (inGuide
+          ? '<button onclick="setPreview(true)">Show unverified AI previews</button>'
+          : "") +
+        "</div>"
+      );
+    return fallback;
+  }
   const clip = library[name],
     label = esc(clip.description);
   const error =
@@ -68,10 +100,11 @@ function initMedia() {
   const files = Object.keys(library)
     .filter(available)
     .map((k) => library[k].file);
-  if (!files.length) return;
   const panel = document.querySelector("#downloads");
-  panel.hidden = false;
-  if (reviewing) document.querySelector("#review").hidden = false;
+  panel.hidden = !files.length;
+  document.querySelector("#review").hidden = !reviewing;
+  document.querySelector("#previewSwitch").checked = reviewing;
+  if (!files.length) return;
   const status = panel.querySelector("output");
   const buttons = panel.querySelectorAll("button");
   async function manage(remove) {
