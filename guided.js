@@ -1,0 +1,42 @@
+
+const poses={
+'Push-ups':['20,70 40,52 75,58 105,72','40,52 38,78 26,94','75,58 105,72 125,94','40,52 40,94'],
+'Shoulder taps':['25,48 45,55 80,62 120,90','45,55 45,94','45,55 63,75 45,55'],
+'Prone Y-T raises':['30,82 52,85 90,86 125,90','52,85 32,65 15,48','52,85 55,58 72,45'],
+'Wall push-ups':['55,30 70,48 90,70 110,94','70,48 40,58 20,45'],
+'Forearm plank':['20,65 42,68 80,72 120,94','42,68 42,94 20,94'],
+'Dead bugs':['20,88 48,88 80,88','48,88 30,42','80,88 80,48 110,48','80,88 125,65'],
+'Bird dogs':['28,45 48,57 85,57','48,57 48,94','85,57 85,94 105,94','48,57 12,57','85,57 130,57'],
+'Glute bridges':['20,90 42,88 80,55 105,65 125,94','42,88 75,94'],
+'Side plank':['20,42 42,55 80,72 120,94','42,55 42,94 20,94','42,55 65,25'],
+'Heel taps':['25,85 48,88 80,88 105,58 125,94','48,88 100,94'],
+'Bodyweight squats':['65,25 65,42 85,65 55,68 65,94','65,42 40,48 20,48'],
+'Reverse lunges':['65,20 65,38 65,65','65,65 95,65 95,94','65,65 35,94 15,94','65,38 50,62'],
+'Calf raises':['65,18 65,35 65,65 65,88 80,94','65,35 48,60','65,35 82,60'],
+'Wall sit':['30,25 30,42 30,65 75,65 75,94','30,42 65,55'],
+'High-knee march':['65,18 65,35 65,65','65,65 65,94','65,65 100,60 100,82','65,35 42,52 52,65','65,35 88,50 100,40'],
+'Step jacks':['65,18 65,35 65,65','65,65 45,94','65,65 105,94','65,35 30,8','65,35 100,8'],
+'Shadow boxing':['65,20 65,38 65,65','65,65 45,94','65,65 90,94','65,38 100,35 130,30','65,38 45,50 58,25'],
+'Slow mountain climbers':['20,40 42,52 80,60','42,52 42,94','80,60 120,94','80,60 55,77 80,94'],
+'Standing cross-body crunches':['65,18 65,35 65,65','65,65 65,94','65,65 95,48 110,72','65,35 40,25 90,48'],
+'Step-back burpees':['25,45 45,55 80,60 125,94','45,55 45,94','80,60 65,80 90,94'],
+'Easy walking':['65,18 65,35 65,65','65,65 45,94','65,65 90,94','65,35 45,55','65,35 85,50'],
+'Cat-cow':['25,55 45,60 65,43 90,60','45,60 45,94','90,60 90,94 115,94'],
+'Hip flexor stretch':['65,20 65,38 65,65','65,65 100,65 100,94','65,65 35,94 15,94','65,38 85,60'],
+'Hamstring stretch':['45,35 55,50 65,85 125,94','65,85 40,65 20,94','55,50 95,75 115,90'],
+'Thoracic rotations':['25,85 45,85 80,85 100,60 120,85','45,85 45,45 70,25'],
+'Shoulder mobility':['65,20 65,38 65,65 65,94','65,38 25,15','65,38 105,15'],
+'Deep breathing':['20,90 45,90 80,90 105,55 125,94','45,90 65,75 80,90']
+};
+const cues={'Push-ups':'Keep your trunk straight; use a wall if needed.','Shoulder taps':'Keep hips steady; alternate hands.','Prone Y-T raises':'Lift arms gently without arching your back.','Wall push-ups':'Lean toward the wall with a straight body.','Forearm plank':'Keep hips level and breathe.','Dead bugs':'Extend opposite limbs without arching your back.','Bird dogs':'Extend opposite arm and leg; keep hips level.','Glute bridges':'Squeeze glutes to lift hips.','Side plank':'Use bent knees if needed.','Heel taps':'Reach gently toward alternating heels.','Bodyweight squats':'Keep heels down; use a pain-free depth.','Reverse lunges':'Step back slowly; substitute shallow squats if needed.','Calf raises':'Lift and lower heels slowly.','Wall sit':'Use a comfortable knee angle.','High-knee march':'Alternate knees without jumping.','Step jacks':'Step sideways, no jumping.','Shadow boxing':'Punch gently without locking elbows.','Slow mountain climbers':'Alternate knees slowly.','Standing cross-body crunches':'Bring opposite elbow and knee toward each other.','Step-back burpees':'Step back and forward; no jump or push-up.','Easy walking':'Keep a relaxed pace.','Cat-cow':'Alternate gentle spinal rounding and extension.','Hip flexor stretch':'Shift hips forward gently.','Hamstring stretch':'Lean forward without bouncing.','Thoracic rotations':'Rotate upper back gently.','Shoulder mobility':'Make slow comfortable arm circles.','Deep breathing':'Breathe slowly and comfortably.'};
+function illustration(n){let p=poses[n];if(!p)return '';let [x,y]=p[0].split(' ')[0].split(',').map(Number);return '<svg class="pose" viewBox="0 0 150 110" role="img" aria-label="'+esc(n)+' schematic"><path d="M8 96H142" stroke="#52614b"/>'+(['Wall sit','Wall push-ups'].includes(n)?'<path d="M20 10V96" stroke="#879779" stroke-width="3"/>':'')+'<circle cx="'+x+'" cy="'+y+'" r="9" fill="#c8d8ad"/>'+p.map((v,i)=>'<polyline points="'+(i===0?v.split(' ').slice(1).join(' '):v)+'" fill="none" stroke="#c8d8ad" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>').join('')+'</svg>'}
+let guided=false,lastCountdown=-1,loggedStep=-1;
+function guideStart(){guided=true;lastCountdown=-1;loggedStep=-1;start();guidePaint()}
+function guideClose(){pause();guided=false;document.getElementById('guided')?.remove()}
+function guidePaint(){if(!guided)return;let el=document.getElementById('guided');if(!el){el=document.createElement('div');el.id='guided';el.className='guided';document.body.append(el)}
+let step=steps[idx]?.[0]||'Session complete',match=step.match(/^Round (\d+) · (.*?) · /),n=match?.[2]||(poses[step]?step:null),prev=steps[idx-1]?.[0]?.match(/^Round (\d+) · (.*?) · /),log=match||((step==='Rest'||step==='Round recovery')?prev:null),k=log?plan[day].findIndex(x=>x[0]===log[2])+'-'+(+log[1]-1):null;
+if(el.dataset.step!==String(idx)){el.dataset.step=String(idx);el.innerHTML='<div class="flex"><button onclick="guideClose()">Exit / pause</button><button onclick="pause()">Pause</button><button onclick="start()">Resume</button></div><p>GUIDED TRAINING · WEEK '+week+'</p><h2>'+esc(step)+'</h2>'+(n?illustration(n)+'<p>'+esc(cues[n])+'</p>':'')+'<div class="clock" id="gclock"></div><p>Next: '+esc(steps[idx+1]?.[0]||'Finish')+'</p>'+(k?'<label>Actual reps / seconds <input id="quick" inputmode="decimal" value="'+esc(record().results[k])+'"></label>':'')+(idx>=steps.length?'<button class="primary" onclick="record().done=true;save();guideClose();render()">Mark mission complete</button>':'');if(k)el.querySelector('#quick').oninput=e=>put(k,e.target.value)}
+el.querySelector('#gclock').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
+}
+const oldPaint=paint;paint=function(){oldPaint();guidePaint();if(timer&&remaining===5&&lastCountdown!==idx){lastCountdown=idx;speak('Five seconds')}}
+const priorRender=render;render=function(){priorRender();if(tab==='today'){let cards=app.querySelectorAll('article');cards.forEach((a,i)=>{let n=plan[day][i][0];a.insertAdjacentHTML('afterbegin',illustration(n));a.insertAdjacentHTML('beforeend','<small>'+esc(cues[n]||'')+'</small>')});app.querySelector('section .flex:last-of-type')?.insertAdjacentHTML('afterend','<button class="primary" style="width:100%;margin-top:12px" onclick="guideStart()">Start guided workout</button>')}if(tab==='progress'){let e=document.createElement('section');let names=['Push-ups','Forearm plank','Bodyweight squats'];e.innerHTML='<h2>Personal records</h2>'+names.map(n=>{let vals=[];for(let w=1;w<=8;w++)for(let d=0;d<6;d++){let i=plan[d].findIndex(x=>x[0]===n);if(i<0)continue;for(let j=0;j<2;j++){let v=data[w+'-'+d]?.results?.[i+'-'+j];if(v!==undefined&&v!==''&&Number.isFinite(+v)&&+v>=0)vals.push(+v)}}return '<p>'+n+': <strong>'+(vals.length?Math.max(...vals)+(n==='Forearm plank'?' sec':' reps'):'Not logged')+'</strong></p>'}).join('');app.append(e)}};
