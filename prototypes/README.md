@@ -16,3 +16,14 @@ The owner approved the instructor and studio style only. All three studies were 
 | Forearm plank | exec-2d58d556-4612-4f8f-a2b2-a1d621c60d64.png | Original still. Check neck and hip alignment. |
 
 Run `sh prototypes/standing.sh LUNGE_SHEET SQUAT_SHEET` from the repo root. The three-second loops use discrete poses and reverse the descent for the return.
+
+## Motion revision 2
+These clips supersede the six-pose studies above. OpenAI ImageGen, 2026-12-13, same terms and reference instructor as pilot 01. Each source was generated from its corresponding six-pose sheet. Review pending, no reviewer assigned. Run `sh motion.sh /path/to/generated_images` from this directory. Earlier scripts reproduce revision 1 only and overwrite the current clips.
+
+| Exercise | Original sheet and generation reference | Poses |
+| --- | --- | --- |
+| Push-ups | exec-b9d9eb68-2c01-4950-89a7-e241cb9e8044.png | 15 |
+| Reverse lunges | exec-e1940d7c-aeaf-4fb5-ad44-3eb15a64c685.png | 16 |
+| Bodyweight squats | exec-cf91ae85-80bd-441b-9656-ee930c1110de.png | 16 |
+
+The new sequences use separate generated poses, not motion capture. Return phases replay in reverse. Fine detail is lower per pose. Check hand placement and depth on push-ups and rear foot sliding during lunges before considering integration. The plank is unchanged.
