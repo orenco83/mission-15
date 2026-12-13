@@ -381,3 +381,21 @@ class Mission(unittest.TestCase):
           attempts++;return Promise.reject(new Error('blocked'))};
           advance(35000);skipStep();tick();tick()""")
         self.assertEqual(self.ev("[attempts,remaining,document.querySelector('#guided video').controls]"),[1,5,True])
+
+    def test_preview_switch(self):
+        self.clock()
+        self.p.emulate_media(reduced_motion="no-preference")
+        self.ev("choose(1,0);put('0-0','8');guideStart();skipStep()")
+        self.assertTrue(self.p.locator("#guided svg").is_visible())
+        self.p.get_by_text("Show unverified AI previews").tap()
+        self.p.wait_for_function("document.querySelector('#guided video')?.currentTime>0")
+        self.assertEqual(self.ev("[remaining,idx,record().results['0-0']]"),[5,0,"8"])
+        self.p.goto(self.url)
+        self.ev("choose(1,0)")
+        self.assertTrue(self.p.locator("#previewSwitch").is_checked())
+        self.assertTrue(self.p.locator("article video").first.is_visible())
+        self.assertFalse(self.ev("approvedClip('Push-ups')"))
+        self.p.locator("#previewSwitch").uncheck()
+        self.p.reload()
+        self.assertFalse(self.ev("reviewing"))
+        self.assertEqual(self.ev("JSON.parse(localStorage.getItem(key))['1-0'].results['0-0']"),"8")
