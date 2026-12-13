@@ -11,3 +11,6 @@ Replace schematic visuals with original realistic fictional-human movement loops
 Adaptive difficulty, date-based schedule, reminders, optional account/cloud sync and Apple Health feasibility. These are proposed, not approved implementation commitments. No medical claims. Stop painful movements; no jumping required.
 ## Interval controls
 After starting, use Skip warm-up or Skip step to advance one interval in either workout view. The next interval gets its full duration. Paused workouts stay paused. Skipping the last step ends the timer and leaves completion manual. Skipping does not change recorded results or future sessions.
+
+## Guided preparation
+On training days the final five seconds of the warm-up, rest or round recovery immediately before an exercise display the upcoming movement. This time stays within the existing 900 seconds. The previous result field still belongs to the previous exercise. Skip warm-up or skip a lead-in rest to reach preparation, then use Skip prep to start immediately. Recovery day has consecutive movements without lead-in intervals. Gallery and card playback remains manual. Guided video starts muted where supported and honors Reduce Motion.

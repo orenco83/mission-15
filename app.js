@@ -285,7 +285,7 @@ function tick(silent = false) {
   if (previous !== idx) speak(steps[idx]?.[0] || "Session complete");
   if (timer && remaining === 5 && lastCountdown !== idx) {
     lastCountdown = idx;
-    speak("Five seconds");
+    speak(preparing() ? "Get ready. " + steps[idx + 1][3] : "Five seconds");
   }
 }
 document.addEventListener("visibilitychange", () => {
@@ -304,10 +304,22 @@ function start() {
   pausedMs = 0;
   timer = setInterval(tick, 200);
   paint();
-  speak(steps[idx][0]);
+  speak(preparing() ? "Get ready. " + steps[idx + 1][3] : steps[idx][0]);
 }
 function skipStep() {
   if (!steps[idx]) return;
+  // Keep a short preview when skipping the rest of a lead-in interval.
+  if (hasLeadIn() && remaining > PREP_SECONDS) {
+    if (timer) {
+      end = Math.min(end, Date.now() + PREP_SECONDS * 1000);
+      tick();
+    } else {
+      remaining = PREP_SECONDS;
+      pausedMs = remaining * 1000;
+      paint();
+    }
+    return;
+  }
   document.querySelector("#guided video")?.pause();
   pausedMs = 0;
   if (timer) {
@@ -321,7 +333,6 @@ function skipStep() {
   }
 }
 function pause() {
-  document.querySelector("#guided video")?.pause();
   if (window.speechSynthesis) speechSynthesis.cancel();
   if (timer) {
     tick(true);
