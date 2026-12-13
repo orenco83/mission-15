@@ -1,0 +1,8 @@
+# Roadmap
+## v1.2 stabilization (first)
+Audit actual source, establish automated tests, verify 900-second schedules, data persistence and backup compatibility, guided logging, voice, offline updates and iPhone install. Fix regressions before media rollout.
+## v1.3 realistic movement library
+27 unique exercises: Push-ups, Shoulder taps, Prone Y-T raises, Wall push-ups, Forearm plank, Dead bugs, Bird dogs, Glute bridges, Side plank, Heel taps, Bodyweight squats, Reverse lunges, Calf raises, Wall sit, High-knee march, Step jacks, Shadow boxing, Slow mountain climbers, Standing cross-body crunches, Step-back burpees, Easy walking, Cat-cow, Hip flexor stretch, Hamstring stretch, Thoracic rotations, Shoulder mobility, Deep breathing.
+Prototypes generated in ChatGPT: push-ups, forearm plank, reverse lunges, squats; not committed or professionally validated. Reject jumping jack and shoulder press prototypes (wrong movements). Obtain original files from owner/ChatGPT before integration or regenerate with approved image workflow. Do not scrape. Add metadata, review and offline tests. Release only when all required assets are approved or explicitly marked fallback.
+## Later proposals
+v1.4 adaptive difficulty; v1.5 calendar/reminders; v2.0 authentication/cloud sync; v2.1 Apple Health feasibility; v3.0 commercial readiness. Owner approval required for scope, privacy, costs and infrastructure.
