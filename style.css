@@ -106,3 +106,12 @@ body:has(.guided){overflow:hidden}
 #guideDetails #quick{width:82px}
 @media(max-width:360px){main,.guided{padding-inline:12px}.intro{padding-inline:14px}.weekGrid{grid-template-columns:1fr}.days button{font-size:12px}}
 @media(min-width:630px){nav{border-radius:22px 22px 0 0}.guided{box-shadow:0 0 0 100vw #142f3299}}
+.sideCue{padding:7px 12px;background:var(--mint);color:var(--ink);border-radius:14px;font-weight:700;text-align:center}
+.changeSide{margin:5px auto;display:block}
+.mirror .pose{transform:scaleX(-1)}
+.mirror video::-webkit-media-controls{transform:scaleX(-1)}
+.sideLog{border:none;min-width:0;width:100%;margin:10px 0;padding:0}
+.sideLog legend{font-weight:650;font-size:14px}
+.sideLog>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sideLog input{min-width:0;width:100%}
+#guideDetails .sideLog label{display:block;text-align:left;padding:8px}

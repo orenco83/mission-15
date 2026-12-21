@@ -14,7 +14,9 @@ button[aria-pressed=true]{background:var(--sea);color:white}
 <p>MISSION 15 · MOVEMENT STUDIES</p>
 <h1>Illustrated previews</h1>
 <p>Technique unverified · For visual review only</p>
-<video controls playsinline muted loop aria-label="Push-ups" src="push-ups.mp4"></video>
+<section id="study"><div class="sideCue"></div>
+<video class="pose" controls playsinline muted loop aria-label="Push-ups" src="push-ups.mp4"></video>
+<button hidden class="changeSide">Switch sides</button></section>
 <label for="move">Movement</label>
 <select id="move" style="width:100%;padding:12px;background:white;border-radius:14px"></select>
 <div class="choices">
@@ -40,6 +42,7 @@ function show(play) {
   player.setAttribute("aria-label", name);
   player.src = list.value;
   player.muted = true;
+  bindPreviewSides(document.querySelector("#study"), name);
   if (play) player.play().catch(() => {});
 }
 player.onerror = () => {info.textContent = "Preview unavailable. Check your connection or offline downloads."};

@@ -19,3 +19,10 @@ Open [the gallery](illustrated/index.html) on a local server to view all 27 exer
 An explicit style choice in Settings persists on the device. The link `?review=1&illustrated=1` previews illustrations and `?review=1&illustrated=0` previews the original library. Offline demonstrations saves the selected style. Save each style separately if you want both available offline. Remove downloads clears both. An unavailable illustration falls back to its original clip or still, then to the schematic.
 
 Run `python render.py` and `python movements.py` in illustrated/ with Pillow and FFmpeg (libx264) installed to rebuild all muted H.264 loops. The three GIF contact sheets synchronize each movement cycle for visual comparison. Use the MP4s to assess timing.
+
+## Side guidance
+In guided workouts the illustrated cue follows the video for alternating movements. Shoulder taps start with the right hand. Each tap counts once. Ten total means five per hand. Realistic clips and schematics give a general alternation cue because their timing differs.
+
+Side planks, hip flexor and hamstring stretches, and thoracic rotations use equal right and left halves of the existing interval. The active side clock resets at halfway. A 35-second interval gives each side 17.5 seconds, displayed rounded up. The plank target remains 15 seconds per side. Voice guidance announces the switch when enabled. Skip step skips the whole movement. Preview either side manually in the exercise list or illustrated gallery.
+
+Right and left entries are optional and saved separately. Progress counts rounds with both sides logged or just one side logged. An old combined entry stays visible without assigning it to a side. The timer never infers completed repetitions.

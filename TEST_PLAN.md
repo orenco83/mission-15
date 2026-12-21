@@ -42,3 +42,6 @@ All 20 Chromium tests passed locally with python -m unittest -v. The mobile layo
 
 ## Full illustrated library
 The gallery test now starts each of the 27 exercises plus the separate jumping-jack bonus and checks both MP4 and PNG fallback paths. The illustrated offline test checks persistence, all 27 byte range requests, guided playback and switching back. On a physical iPhone check inline playback, the native movement picker, reduced motion, and reopening after downloading each style.
+
+## Side guidance
+Test a paused 35-second side plank on either side of 17.5 seconds, a single speech cue, the three two-minute recovery exercises, animation direction, skips, alternating labels, partial and paired entries and JSON round trips with legacy results. On device check voice timing, inline media controls in both orientations, and switching the physical support side safely.

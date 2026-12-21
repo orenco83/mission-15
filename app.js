@@ -88,6 +88,17 @@ function parseHistory(raw) {
       ("effort" in r && !scalar(r.effort))
     )
       throw Error();
+    if ("sides" in r) {
+      if (!mapObject(r.sides)) throw Error();
+      for (const [slot, pair] of Object.entries(r.sides)) {
+        const d = Number(id[2]);
+        const name = plan[d][Number(slot[0])]?.[0];
+        if (!(d === 6 ? /^[0-6]-0$/ : /^[0-4]-[01]$/).test(slot) ||
+            !(timedSides[name] || alternatingSides[name]) || !mapObject(pair) ||
+            !Object.entries(pair).every(([side, v]) =>
+              ["Right","Left"].includes(side) && validResult(v))) throw Error();
+      }
+    }
     for (const [slot, value] of Object.entries(r.results)) {
       if (
         !(id.endsWith("-6") ? /^[0-6]-0$/ : /^[0-4]-[01]$/).test(slot) ||
@@ -167,6 +178,67 @@ function put(k, v) {
   record().results[k] = v;
   save();
 }
+function targetText(name, target) {
+  if (!alternatingSides[name]) return target;
+  if (target.endsWith("sec")) return target + " · alternate sides";
+  const each = parseInt(target, 10) / (target.endsWith("total") ? 2 : 1);
+  return (each * 2) + " total · " + each + " each side";
+}
+
+function sideFields(name, slot) {
+  const r = record();
+  const pair = r.sides?.[slot] || {};
+  const seconds = timedSides[name] || plan[day][Number(slot[0])][1].endsWith("sec");
+  const unit = seconds ? "sec" : "reps";
+  const title = name + (day === 6 ? "" : " · Round " + (+slot[2] + 1));
+  const legacy = r.results[slot];
+  return `<fieldset class="sideLog"><legend>${title} · ${unit}</legend>
+    <div>${["Right", "Left"].map(side =>
+      `<label>${side}<input type="number" min="0" step="${seconds ? "0.5" : "1"}"
+        aria-label="${title} ${side} ${unit}" inputmode="${seconds ? "decimal" : "numeric"}"
+        value="${esc(pair[side])}" oninput="logSide('${slot}','${side}',this)"></label>`
+    ).join("")}</div>
+    ${legacy != null && legacy !== "" ? "<small>Earlier entry · " + esc(legacy) + "</small>" : ""}
+  </fieldset>`;
+}
+function logSide(slot, side, input) {
+  if (!input.validity.valid || (input.value && !validResult(input.value))) return;
+  const logs = record().sides ??= {};
+  const pair = logs[slot] ??= {};
+  if (input.value) pair[side] = input.value;
+  else delete pair[side];
+  if (!Object.keys(pair).length) delete logs[slot];
+  save();
+}
+function sideProgress() {
+  let pairs = 0, partial = 0;
+  for (const r of Object.values(data)) {
+    for (const pair of Object.values(r.sides || {})) {
+      if (pair.Left != null && pair.Right != null) pairs++;
+      else if (Object.keys(pair).length) partial++;
+    }
+  }
+  return `<section><h2>Side tracking</h2><p>Both sides logged · ${pairs} rounds</p>
+    <p>One side logged · ${partial} rounds</p></section>`;
+}
+
+// Keep the original step and log IDs. Use milliseconds for odd-length intervals.
+let timeLeftMs = 0;
+function sidePhase() {
+  const step = steps[idx];
+  const name = step?.[3];
+  if (!timedSides[name]) return null;
+  const half = step[1] * 500;
+  const right = timeLeftMs > half;
+  return {side: right ? "Right" : "Left", duration: half / 1000,
+          seconds: Math.ceil((timeLeftMs - (right ? half : 0)) / 1000)};
+}
+function phaseTitle() {
+  const phase = sidePhase();
+  const title = steps[idx]?.[0] || "Session complete";
+  return phase ? title + " · " + sideText(steps[idx][3], phase.side) : title;
+}
+
 function view(t) {
   if (t !== tab) pause();
   tab = t;
@@ -223,14 +295,18 @@ function render() {
             `<article>
             <button class="exercise" aria-expanded="false" aria-controls="exercise-${i}" onclick="toggleExercise(this)">
             <span class="thumb">${String(i+1).padStart(2,"0")}</span>
-            <span>${n}<small>${t}</small></span><span class="arrow">⌄</span></button>
+            <span>${n}<small>${targetText(n,t)}</small></span><span class="arrow">⌄</span></button>
             <div class="body" id="exercise-${i}" hidden>
+            ${timedSides[n] || alternatingSides[n] ? '<div class="sideCue"></div><button class="changeSide" type="button">Switch sides</button>' : ""}
             ${exerciseMedia(n)}<p>${esc(cues[n])}</p>
-            <div class=flex>${Array.from({ length: day === 6 ? 1 : 2 }, (_, j) => `<label>Round ${j + 1} <input aria-label="${n} round ${j + 1} actual" placeholder="Actual" value="${esc(r.results[i + "-" + j])}" onchange="put('${i}-${j}',this.value)"></label>`).join("")}</div></div></article>`,
+            <div class=flex>${Array.from({ length: day === 6 ? 1 : 2 }, (_, j) => timedSides[n] || alternatingSides[n] ? sideFields(n, i+"-"+j) : `<label>Round ${j + 1} <input aria-label="${n} round ${j + 1} actual" placeholder="Actual" value="${esc(r.results[i + "-" + j])}" onchange="put('${i}-${j}',this.value)"></label>`).join("")}</div></div></article>`,
         )
         .join("") +
       `<section><h2>Session check-in</h2><label>Effort (1–10) <input type=number min=1 max=10 value="${esc(r.effort)}" onchange="if(this.validity.valid){record().effort=this.value;save()}else{this.reportValidity();this.value=record().effort??''}"></label><label><input type=checkbox ${r.done ? "checked" : ""} onchange="record().done=this.checked;save();render()"> Mission complete</label><p>Stop at the target or end of work interval. Keep movement pain-free.</p></section>`;
 
+    app.querySelectorAll("article .body").forEach((body,i) => {
+      if (body.querySelector(".sideCue")) bindPreviewSides(body,plan[day][i][0]);
+    });
     if (steps.length) paint();
   } else if (tab === "program") {
     app.innerHTML =
@@ -260,6 +336,7 @@ function render() {
     ).join(
       "",
     )}</section><section><button onclick="backup()">Export JSON backup</button><label>Restore backup <input type=file accept=".json" onchange="restore(this.files[0])"></label><p>Data stays in this browser. Export regularly; clearing browser data can erase it.</p></section>`;
+    app.insertAdjacentHTML("beforeend",sideProgress());
     showMetrics();
     showRecords();
   }
@@ -277,7 +354,7 @@ function build() {
   for (let r = 0; r < 2; r++) {
     plan[day].forEach(([n, t], i) => {
       steps.push(
-        ["Round " + (r + 1) + " · " + n + " · " + t, work, i + "-" + r, n],
+        ["Round " + (r + 1) + " · " + n + " · " + targetText(n,t), work, i + "-" + r, n],
         ["Rest", 60 - work],
       );
     });
@@ -289,17 +366,18 @@ function paint() {
   let c = document.getElementById("clock"),
     p = document.getElementById("phase");
   if (!c) return;
+  const displayed = sidePhase()?.seconds ?? remaining;
   c.textContent =
-    String(Math.floor(remaining / 60)).padStart(2, "0") +
+    String(Math.floor(displayed / 60)).padStart(2, "0") +
     ":" +
-    String(remaining % 60).padStart(2, "0");
+    String(displayed % 60).padStart(2, "0");
   const manual = p.closest(".timer");
   manual.classList.add("active");
   manual.querySelector("[aria-label]").hidden=!!timer;
   manual.querySelector("[aria-label]").textContent=steps[idx]?"Resume":"Restart";
   manual.querySelector('[onclick="pause()"]').hidden=!timer;
   document.querySelector("#guideStart").textContent=steps[idx]?"Open guided workout":"Start guided workout";
-  p.textContent = steps[idx]?.[0] || "Session complete";
+  if (p.textContent !== phaseTitle()) p.textContent = phaseTitle();
   const skip = document.getElementById("skip");
   skip.hidden = idx >= steps.length;
   const label = steps[idx]?.[0] === "Warm-up" ? "Skip warm-up" : "Skip step";
@@ -309,6 +387,7 @@ function paint() {
 function tick(silent = false) {
   if (!timer) return;
   const now = Date.now();
+  const previousSide = sidePhase()?.side;
   let previous = idx;
   while (idx < steps.length && now >= end) {
     idx++;
@@ -319,9 +398,12 @@ function tick(silent = false) {
     timer = null;
     remaining = 0;
   } else remaining = Math.ceil((end - now) / 1000);
+  timeLeftMs = Math.max(0, end - now);
   paint();
   if (silent) return;
-  if (previous !== idx) speak(steps[idx]?.[0] || "Session complete");
+  if (previous !== idx) speak(phaseTitle());
+  else if (previousSide === "Right" && sidePhase()?.side === "Left")
+    speak("Switch sides. " + sideText(steps[idx][3], "Left"));
   if (timer && remaining === 5 && lastCountdown !== idx) {
     lastCountdown = idx;
     speak(preparing() ? "Get ready. " + steps[idx + 1][3] : "Five seconds");
@@ -339,11 +421,12 @@ function start() {
     idx = 0;
     remaining = steps[0][1];
   }
-  end = Date.now() + (pausedMs || remaining * 1000);
+  timeLeftMs = pausedMs || remaining * 1000;
+  end = Date.now() + timeLeftMs;
   pausedMs = 0;
   timer = setInterval(tick, 200);
   paint();
-  speak(preparing() ? "Get ready. " + steps[idx + 1][3] : steps[idx][0]);
+  speak(preparing() ? "Get ready. " + steps[idx + 1][3] : phaseTitle());
 }
 function skipStep() {
   if (!steps[idx]) return;
@@ -368,6 +451,7 @@ function skipStep() {
   } else {
     idx++;
     remaining = steps[idx]?.[1] ?? 0;
+    timeLeftMs = remaining * 1000;
     paint();
   }
 }

@@ -131,7 +131,30 @@ def standing(name,u,turn,t):
             e=point(root,UPPER,1.66+swing)
             arm(root,e,point(e,LOWER,1.9+swing+(.6 if name=='high-knee-march' else 0)),far)
 
+def taps(u,turn):
+    # Three-quarter view separates the shoulders. Draw the crossing arm last.
+    for far in (True,False):
+        hip=(310,240) if far else (334,252)
+        ankle=(443,309) if far else (487,320)
+        leg(hip,mix(hip,ankle,.505),ankle,far,-1.08)
+    s=(236+turn*4*u,212)
+    shirt((321,245),s)
+    stroke(teal,add(s,-30,-4),add(s,27,5),21)
+    stroke(mint,add(s,-24,11),add(s,27,20),4)
+    face(add(s,-13,-9),-2.76)
+    for i in (turn,-turn):
+        root=add(s,32*i,6*i)
+        q=u if i==-turn else 0
+        w=(236+41*i,341+5*i)
+        hand=mix(w,add(s,-i*22,15-i*5),q)
+        e=add(mix(root,hand,.5),i*23*q,44*q)
+        arm(root,e,hand,False,True)
+        stroke(tan,hand,add(hand,-18*(1-q)-i*9*q,5-11*q),7,6)
+        dot(r.light,hand,3)
+
 def floor(name,u,turn,t):
+    if name=='shoulder-taps':
+        return taps(u,turn)
     quad=name in ('bird-dogs','cat-cow','thoracic-rotations')
     plank=name=='forearm-plank'
     a=(471,318)
@@ -171,11 +194,6 @@ def floor(name,u,turn,t):
         if plank:
             e=add(root,0,64)
             arm(root,e,add(e,-58,0),far)
-        elif name=='shoulder-taps' and active:
-            hand=mix(w,add(root,1,4),u)
-            e=add(mix(root,hand,.5),46*sin(pi*u/1.75),24*u)
-            arm(root,e,hand,far,True)
-            stroke(tan,hand,add(hand,-22+20*u,5),7)
         elif name=='bird-dogs' and not active:
             straight(root,point(root,123,pi/2+pi*u/2),far,True)
             end=point(root,123,pi/2+pi*u/2)

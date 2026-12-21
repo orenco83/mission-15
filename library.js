@@ -296,3 +296,56 @@ const studies = Object.fromEntries(Object.keys(library).map(name => [
   name, "illustrated/" + (name === "Bodyweight squats" ? "squats" :
     name.toLowerCase().replace(/ /g, "-")) + ".mp4"
 ]));
+
+// Name the working limb, not its on-screen position. The supplied profile
+// illustrations show the near (left) limb first, except for supine poses.
+const timedSides = {
+  "Side plank": ["Right", "forearm down"],
+  "Hip flexor stretch": ["Right", "knee down"],
+  "Hamstring stretch": ["Left", "leg extended"],
+  "Thoracic rotations": ["Left", "hand behind head"],
+};
+const alternatingSides = {
+  "Shoulder taps": "hand",
+  "Dead bugs": "leg",
+  "Bird dogs": "leg",
+  "Heel taps": "hand",
+  "Reverse lunges": "leg back",
+  "High-knee march": "knee",
+  "Step jacks": "foot out",
+  "Shadow boxing": "hand",
+  "Slow mountain climbers": "knee",
+  "Standing cross-body crunches": "knee",
+};
+const opposite = side => side === "Right" ? "Left" : "Right";
+function sideText(name, side) {
+  return side.toUpperCase() + " · " + (timedSides[name]?.[1] || alternatingSides[name]);
+}
+function movementLabel(name, video) {
+  if (!video?.duration || !video.src.includes("/illustrated/")) return "Alternate sides";
+  const first = ["Shoulder taps", "Dead bugs", "Heel taps"].includes(name) ? "Right" : "Left";
+  return sideText(name, video.currentTime < video.duration / 2 ? first : opposite(first));
+}
+
+// In the gallery and exercise list the user chooses a side. The guided
+// player supplies its own side from the timer, independent of video loops.
+function displaySide(container, name, side) {
+  const output = container.querySelector(".sideCue");
+  if (!output) return;
+  const text = timedSides[name] ? sideText(name, side) :
+    movementLabel(name, container.querySelector("video"));
+  if (output.textContent !== text) output.textContent = text;
+  container.classList.toggle("mirror", !!timedSides[name] && timedSides[name][0] !== side);
+}
+function bindPreviewSides(container, name) {
+  const button = container.querySelector(".changeSide");
+  const output = container.querySelector(".sideCue");
+  const video = container.querySelector("video");
+  let side = "Right";
+  button.hidden = !timedSides[name];
+  output.hidden = !timedSides[name] && !alternatingSides[name];
+  const update = () => displaySide(container, name, side);
+  button.onclick = () => { side = opposite(side); update(); };
+  if (video) video.ontimeupdate = alternatingSides[name] ? update : null;
+  update();
+}

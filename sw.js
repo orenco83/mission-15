@@ -1,5 +1,5 @@
 importScripts("./library.js");
-const CACHE = "mission15-v1.4.3";
+const CACHE = "mission15-v1.5.0";
 const shell = [
   "./",
   "./index.html",
