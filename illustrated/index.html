@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Illustrated previews · Mission 15</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+video{width:100%;border-radius:20px;background:#faf4e5}
+.choices{display:flex;gap:6px;margin:14px 0 28px}
+.choices button{flex:1;padding:8px 4px;background:white;font-size:14px}
+button[aria-pressed=true]{background:var(--sea);color:white}
+</style>
+<main>
+<p>MISSION 15 · MOVEMENT STUDIES</p>
+<h1>Illustrated previews</h1>
+<p>Technique unverified · For visual review only</p>
+<section id="study"><div class="sideCue"></div>
+<video class="pose" controls playsinline muted loop aria-label="Push-ups" src="push-ups.mp4"></video>
+<button hidden class="changeSide">Switch sides</button></section>
+<label for="move">Movement</label>
+<select id="move" style="width:100%;padding:12px;background:white;border-radius:14px"></select>
+<div class="choices">
+<button id="prev">← Previous</button>
+<button id="next">Next →</button>
+</div>
+<p id="info" aria-live="polite"></p>
+<a href="../?review=1&illustrated=1">Try in Workout →</a>
+</main>
+<script src="../library.js"></script>
+<script>
+const player = document.querySelector("video");
+const list = document.querySelector("#move");
+const info = document.querySelector("#info");
+for (const [name, file] of Object.entries(studies)) {
+  list.add(new Option(name, "../" + file));
+}
+list.add(new Option("Jumping jacks · bonus", "jumping-jacks.mp4"));
+function show(play) {
+  const name = list.selectedOptions[0].text;
+  info.textContent = library[name]?.description ||
+    "Online bonus only. Your workout keeps the low-impact step jacks.";
+  player.setAttribute("aria-label", name);
+  player.src = list.value;
+  player.muted = true;
+  bindPreviewSides(document.querySelector("#study"), name);
+  if (play) player.play().catch(() => {});
+}
+player.onerror = () => {info.textContent = "Preview unavailable. Check your connection or offline downloads."};
+list.onchange = () => show(true);
+for (const [id, direction] of [["prev",-1],["next",1]]) {
+  document.getElementById(id).onclick = () => {
+    list.selectedIndex = (list.selectedIndex + direction + list.length) % list.length;
+    show(true);
+  };
+}
+show(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+</script>
+</html>

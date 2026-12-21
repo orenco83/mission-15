@@ -32,6 +32,7 @@ class Mission(unittest.TestCase):
         cls.addClassCleanup(tmp.cleanup)
         cls.root = Path(tmp.name) / "mission-15"
         cls.root.mkdir()
+        shutil.copytree("illustrated", cls.root / "illustrated")
         shutil.copytree("assets", cls.root / "assets")
         for pattern in ("*.css", "*.js", "*.html", "*.png", "*.svg", "manifest.json"):
             for f in Path(".").glob(pattern):
@@ -99,6 +100,53 @@ class Mission(unittest.TestCase):
         self.ev("""window.now=0;Date.now=()=>now;window.words=[];
             Object.defineProperty(window,'speechSynthesis',{value:{cancel(){},speak(u){words.push(u.text)}}});
             window.advance=ms=>{now+=ms;tick()}""")
+
+    def test_side_clock(self):
+        self.p.goto(self.url+"?review=1&illustrated=1")
+        self.clock()
+        self.ev("choose(3,1);toggleVoice(true);guideStart();advance(300000)")
+        self.assertEqual(self.ev("[idx,remaining,sidePhase().side,gclock.textContent]"),[7,35,"Right","00:18"])
+        self.ev("advance(17499);pause();advance(7000);start()")
+        self.assertEqual(self.ev("sidePhase().side"),"Right")
+        self.ev("advance(1);tick();tick()")
+        self.assertEqual(self.ev("[sidePhase().side, demo.classList.contains('mirror'),gclock.textContent]"),["Left",True,"00:18"])
+        self.assertEqual(self.ev("words.filter(x=>x.startsWith('Switch sides')).length"),1)
+        self.ev("advance(17500)")
+        self.assertEqual(self.ev("[idx,remaining]"),[8,25])
+        self.ev("guideClose();choose(1,6);guideStart();advance(300000)")
+        for name in ["Hip flexor stretch","Hamstring stretch","Thoracic rotations"]:
+            self.assertEqual(self.ev("[steps[idx][3],sidePhase().side,gclock.textContent]"),[name,"Right","01:00"])
+            before=self.ev("demo.classList.contains('mirror')")
+            self.ev("advance(60000)")
+            self.assertEqual(self.ev("[sidePhase().side,demo.classList.contains('mirror')]"),["Left",not before])
+            self.ev("advance(60000)")
+        self.ev("advance(240000)")
+        self.assertEqual(self.ev("[timer,remaining]"),[None,0])
+
+    def test_side_logs(self):
+        self.p.goto(self.url+"?review=1&illustrated=1")
+        self.clock()
+        self.ev("choose(1,0);put('1-0','9');guideStart();advance(180000)")
+        self.assertIn("10 total · 5 each side", self.p.inner_text("#guideControls").lower())
+        self.p.wait_for_function("document.querySelector('#demo video')?.duration === 6")
+        for when,side in [(1.5,"RIGHT"),(4.5,"LEFT")]:
+            self.ev(f"document.querySelector('#demo video').currentTime={when}")
+            self.p.wait_for_function(f"document.querySelector('#demo .sideCue').textContent.includes('{side}')")
+        self.p.locator("#guided .sideLog input").first.fill("5")
+        self.p.locator("#guided .sideLog input").last.fill("4")
+        self.ev("guideClose()")
+        self.assertEqual(self.ev("parseHistory(localStorage.getItem(key))['1-0'].sides['1-0']"),{"Right":"5","Left":"4"})
+        self.assertEqual(self.ev("record().results['1-0']"),"9")
+        self.ev("view('progress')")
+        self.assertIn("Both sides logged · 1",self.p.inner_text("#app"))
+        self.ev("choose(1,6)")
+        self.p.locator(".exercise").nth(2).tap()
+        self.p.locator("#exercise-2 .changeSide").tap()
+        self.assertIn("LEFT",self.p.inner_text("#exercise-2 .sideCue"))
+        self.ev("start();advance(360000)")
+        self.assertIn("LEFT",self.p.inner_text("#phase"))
+        self.ev("skipStep()")
+        self.assertIn("RIGHT",self.p.inner_text("#phase"))
 
     def test_timer(self):
         self.clock()
@@ -366,6 +414,51 @@ class Mission(unittest.TestCase):
         self.assertEqual(skip.inner_text(),"Skip step")
         self.ev("for(let i=0;i<7;i++)skipStep()")
         self.assertEqual(self.ev("[idx,remaining,timer,record().done]"),[7,0,None,False])
+
+    def test_illustrated(self):
+        self.p.emulate_media(reduced_motion="no-preference")
+        self.p.goto(self.url+"illustrated/")
+        self.assertEqual(self.ev("list.length"),28)
+        for i in range(28):
+            self.p.select_option("#move",index=i)
+            self.p.wait_for_function("player.currentTime>0 && player.loop && player.muted")
+            self.assertTrue(self.ev("player.currentSrc === new URL(list.value, location.href).href"))
+        self.p.locator("a").tap()
+        self.p.wait_for_url("**/?review=1&illustrated=1")
+        self.clock()
+        self.ev("choose(1,0);guideStart();advance(115000)")
+        self.p.wait_for_function("document.querySelector('#guided video')?.currentTime>0")
+        self.assertTrue(self.ev("preparing() && document.querySelector('#guided video').src.endsWith('illustrated/push-ups.mp4')"))
+        self.ev("advance(5000)")
+        self.assertFalse(self.ev("preparing()"))
+        self.ev("guideClose();choose(1,2)")
+        self.assertTrue(self.ev("document.querySelector('article video').src.endsWith('illustrated/squats.mp4')"))
+        self.ev("document.querySelector('article video').dispatchEvent(new Event('error'))")
+        self.assertTrue(self.ev("document.querySelector('article video').src.endsWith(library['Bodyweight squats'].file)"))
+        self.assertTrue(self.ev("studies['Step jacks'].endsWith('/step-jacks.mp4')"))
+        self.ev("choose(1,0)")
+        self.ev("document.querySelector('article:last-of-type video').dispatchEvent(new Event('error'))")
+        self.p.wait_for_function("document.querySelector('article:last-of-type img')?.naturalWidth > 0")
+
+    def test_illustrated_offline(self):
+        self.p.wait_for_function("navigator.serviceWorker.controller?.state==='activated'")
+        self.p.goto(self.url+"?review=1")
+        self.p.get_by_role("button",name="Settings").click()
+        self.p.locator("#illustratedSwitch").check()
+        self.p.locator("summary").click()
+        self.p.get_by_text("Save offline",exact=True).click()
+        self.p.wait_for_function("document.querySelector('output').textContent.includes('27 files saved')")
+        self.ctx.set_offline(True)
+        self.p.goto(self.url+"?review=1")
+        self.assertTrue(self.ev("illustrated && Object.keys(studies).length===27"))
+        self.assertTrue(self.ev("""async()=> (await Promise.all(Object.values(studies).map(async file=>{
+            const r=await fetch(file,{headers:{Range:'bytes=0-1'}});
+            return r.status===206 && (await r.blob()).size===2;
+        }))).every(Boolean)"""))
+        self.ev("choose(1,0);guideStart();skipStep()")
+        self.p.wait_for_function("document.querySelector('#guided video')?.videoWidth===960")
+        self.ev("guideClose();setIllustrated(false)")
+        self.assertTrue(self.ev("document.querySelector('article video').src.includes('/assets/')"))
 
     def test_guided_prep(self):
         self.p.emulate_media(reduced_motion="no-preference")

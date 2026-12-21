@@ -256,7 +256,9 @@ function guidePaint() {
       el.innerHTML =
         '<div id="guideControls"></div><div id="demo"></div><div id="guideDetails"></div>';
       el.querySelector("#demo").innerHTML = n
-        ? exerciseMedia(n, true) + "<p>" + esc(cues[n]) + "</p>"
+        ? (timedSides[n] || alternatingSides[n]
+          ? '<div class="sideCue" ' + (timedSides[n] ? 'role="status"' : '') + '></div>' : "") +
+          exerciseMedia(n, true) + "<p>" + esc(cues[n]) + "</p>"
         : scene(idx === 0 ? 7 : 6);
       const video = el.querySelector("video");
       if (video) {
@@ -268,8 +270,13 @@ function guidePaint() {
         };
       }
     }
+    const clip = el.querySelector("#demo video");
+    if (clip && alternatingSides[n]) {
+      if (continuing && clip.dataset.fallback && !clip.dataset.manual) clip.currentTime = 0;
+      clip.ontimeupdate = () => displaySide(el.querySelector("#demo"), n);
+    }
     el.scrollTop = 0;
-    const target = n ? plan[day].find(([name]) => name === n)[1] : "";
+    const target = n ? targetText(n, plan[day].find(([name]) => name === n)[1]) : "";
     const next = steps[idx+1];
     const status = prep ? "Get ready" : step.startsWith("Round ") && n ? step.split(" · ")[0]+" of 2" : days[day];
     el.querySelector("#guideControls").innerHTML = `
@@ -283,9 +290,10 @@ function guidePaint() {
       <button id="playPause" onclick="timer?pause():start()"></button>
       <div class="clock" id="gclock"></div>
       <button onclick="skipStep()">${skipLabel}</button></div>
-      <p>${prep ? "Starting" : "Up next"} · ${esc(next?.[3] || next?.[0] || "Finish")}</p>` : '<div hidden id="gclock"></div>') +
-      (k
-        ? "<label>" +
+      <p id="upNext">${prep ? "Starting" : "Up next"} · ${esc(next?.[3] || next?.[0] || "Finish")}</p>` : '<div hidden id="gclock"></div>') +
+      (k && (timedSides[log[3]] || alternatingSides[log[3]])
+        ? sideFields(log[3], k)
+        : k ? "<label>" +
           esc(log[3]) +
           " · " +
           (day === 6 ? "actual" : "round " + (+k[2] + 1) + " reps / seconds") +
@@ -296,21 +304,32 @@ function guidePaint() {
       (idx >= steps.length
         ? '<button class="primary" onclick="record().done=true;save();guideClose()">Mark mission complete</button>'
         : "");
-    if (k) el.querySelector("#quick").oninput = (e) => put(k, e.target.value);
+    if (el.querySelector("#quick")) el.querySelector("#quick").oninput = (e) => put(k, e.target.value);
+  }
+  const phase = sidePhase();
+  const displayed = phase?.seconds ?? remaining;
+  if (timedSides[n] || alternatingSides[n])
+    displaySide(el.querySelector("#demo"), n, phase?.side || "Right");
+  if (phase) {
+    const next = steps[idx+1];
+    const text = phase.side === "Right" ? "Up next · Switch to left" :
+      "Up next · " + (next?.[3] || next?.[0] || "Finish");
+    const upcoming = el.querySelector("#upNext");
+    if (upcoming.textContent !== text) upcoming.textContent = text;
   }
   const control=el.querySelector("#playPause");
   if(control) {
     const action=timer?"Pause":"Resume";
     if(control.textContent!==action)control.textContent=action;
-    const duration=steps[idx][1];
-    el.querySelector("#gclock").style.setProperty("--elapsed", 360*(1-remaining/(prep?PREP_SECONDS:duration))+"deg");
+    const duration=phase?.duration ?? steps[idx][1];
+    el.querySelector("#gclock").style.setProperty("--elapsed", 360*Math.max(0,1-displayed/(prep?PREP_SECONDS:duration))+"deg");
   }
   el.querySelector("progress").value=900-steps.slice(idx+1).reduce((sum,s)=>sum+s[1],0)-remaining;
   syncPlayback(el);
   el.querySelector("#gclock").textContent =
-    String(Math.floor(remaining / 60)).padStart(2, "0") +
+    String(Math.floor(displayed / 60)).padStart(2, "0") +
     ":" +
-    String(remaining % 60).padStart(2, "0");
+    String(displayed % 60).padStart(2, "0");
 }
 function toggleExercise(button) {
   const body=button.nextElementSibling;

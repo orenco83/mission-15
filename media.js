@@ -49,6 +49,55 @@ function available(name) {
     (reviewing && validAsset(name, entry) && entry.review === "pending")
   );
 }
+const styleKey = "mission15-illustrated";
+let illustrated = new URLSearchParams(location.search).get("illustrated");
+try {
+  illustrated ??= localStorage.getItem(styleKey);
+} catch {}
+illustrated = illustrated === "1";
+
+function setIllustrated(enabled) {
+  illustrated = enabled;
+  const value = enabled ? "1" : "0";
+  try {
+    localStorage.setItem(styleKey, value);
+  } catch {
+    document.querySelector("#preferenceNote").hidden = false;
+  }
+  const url = new URL(location.href);
+  url.searchParams.set("illustrated", value);
+  history.replaceState(null, "", url);
+  initMedia();
+  render();
+}
+
+function studyError(video) {
+  if (!video.isConnected) return;
+  if (!video.dataset.fallback) {
+    video.hidden = true;
+    video.nextElementSibling.hidden = false;
+    return;
+  }
+  video.previousElementSibling.textContent = "AI preview · technique unverified";
+  if (video.dataset.fallback.endsWith(".png")) {
+    const image = new Image();
+    image.className = video.className;
+    image.alt = video.getAttribute("aria-label");
+    image.onerror = () => {
+      image.hidden = true;
+      image.nextElementSibling.hidden = false;
+    };
+    const file = video.dataset.fallback;
+    video.replaceWith(image);
+    image.src = file;
+    return;
+  }
+  video.src = video.dataset.fallback;
+  delete video.dataset.fallback;
+  if (video.dataset.running === "yes" && !video.dataset.manual &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches)
+    video.play().catch(() => {});
+}
 function exerciseMedia(name, inGuide = false) {
   const fallback =
     "<div><small>Schematic · realistic video unavailable</small>" +
@@ -68,16 +117,23 @@ function exerciseMedia(name, inGuide = false) {
   }
   const clip = library[name],
     label = esc(clip.description);
+  const study = reviewing && illustrated
+    ? studies[name] : null;
   const error =
-    'onerror="this.hidden=true;this.nextElementSibling.hidden=false"';
-  const ready = "this.nextElementSibling.hidden=true";
-  const preview = approvedClip(name)
+    'onerror="this.hidden=true;if(this.nextElementSibling)this.nextElementSibling.hidden=false"';
+  const ready = "if(this.nextElementSibling)this.nextElementSibling.hidden=true";
+  const preview = study
+    ? "<small>Illustrated study · technique unverified</small>"
+    : approvedClip(name)
     ? ""
     : "<small>AI preview · technique unverified</small>";
+  const videoError = study
+    ? `data-fallback="${clip.file}" onerror="studyError(this)"`
+    : error;
   const media =
-    clip.seconds === 0
+    !study && clip.seconds === 0
       ? `<img class="pose study" alt="${label}" loading="lazy" src="${clip.file}" onload="${ready}" ${error}>`
-      : `<video class="pose study" controls playsinline muted loop preload="metadata" aria-label="${label}" src="${clip.file}" onloadeddata="${ready}" ${error}></video>`;
+      : `<video class="pose study" controls playsinline muted loop preload="metadata" aria-label="${label}" src="${study || clip.file}" onloadeddata="${ready}" ${videoError}></video>`;
   return (
     "<div>" +
     preview +
@@ -99,13 +155,16 @@ document.addEventListener(
 function initMedia() {
   const files = Object.keys(library)
     .filter(available)
-    .map((k) => library[k].file);
+    .map((k) => reviewing && illustrated ? studies[k] : library[k].file);
+  document.querySelector("#styleChoice").hidden = !reviewing;
+  document.querySelector("#illustratedSwitch").checked = illustrated;
   const panel = document.querySelector("#downloads");
   panel.hidden = !files.length;
   document.querySelector("#review").hidden = !reviewing;
   document.querySelector("#previewSwitch").checked = reviewing;
   if (!files.length) return;
   const status = panel.querySelector("output");
+  status.textContent = "";
   const buttons = panel.querySelectorAll("button");
   async function manage(remove) {
     buttons.forEach((b) => (b.disabled = true));
