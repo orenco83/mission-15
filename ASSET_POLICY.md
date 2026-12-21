@@ -9,3 +9,5 @@ Check anatomical consistency, correct exercise identity, joint positioning, full
 
 ## Illustrated movement studies
 Original fictional character and scenery drawn procedurally by Codex on 2026-12-21 using Pillow and FFmpeg. Source and motion parameters are in `illustrated/render.py` for push-ups.mp4, squats.mp4 and jumping-jacks.mp4. The composite preview.gif uses these three clips synchronized to four seconds for comparison. No third-party media inputs. Review applicable OpenAI terms and codec licensing before commercial distribution. Codex visually checked sample frames. Professional technique review pending for all three studies.
+
+The second illustrated pass uses shared body segment lengths and camera scaling per exercise. The first pass is preserved in commit bbb67cc. The comparison GIF places those original previews on the left and the revised loops on the right. Neither version has professional sign-off.

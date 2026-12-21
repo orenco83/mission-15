@@ -22,10 +22,15 @@ def stroke(c,a,b,r,s=None):
     poly(c,point(a,r,t),point(b,s,t),point(b,-s,t),point(a,-r,t))
     dot(c,a,r)
     dot(c,b,s)
-def joint(a,b,length,sign):
-    mid=mix(a,b,.5)
-    return point(mid,sqrt(max(0,length**2-hypot(a[0]-mid[0],a[1]-mid[1])**2)),
-                 atan2(b[1]-a[1],b[0]-a[0])+sign*pi/2)
+# Shared anatomical lengths in model units, independent of camera scale.
+TORSO, THIGH, SHIN, UPPER, LOWER = 105, 93, 91, 66, 58
+
+def elbow(s,w):
+    d=hypot(w[0]-s[0],w[1]-s[1])
+    assert abs(UPPER-LOWER) <= d <= UPPER+LOWER
+    along=(UPPER**2-LOWER**2+d*d)/(2*d)
+    return point(mix(s,w,along/d),sqrt(UPPER**2-along**2),
+                 atan2(w[1]-s[1],w[0]-s[0])-pi/2)
 
 def landscape():
     dot('#ffb079',(478,130),83)
@@ -46,16 +51,16 @@ def landscape():
     stroke('#82b6a7',(87,359),(553,359),1)
 
 def face(s,t,front=False):
-    h=point(s,39,t)
+    h=point(s,48,t)
     def p(x,y): return point(point(h,x,t+pi/2),-y,t)
-    stroke(shade,s,p(3,10),10)
-    stroke(tan,p(0,-5),p(0,8),17,14)
+    stroke(shade,s,p(3,10),12)
+    stroke(tan,p(0,-5),p(0,8),19,16)
     if not front: poly(tan,p(-14,-3),p(-21,9),p(-10,10))
     for x in ([-7,7] if front else [-12]):
         stroke(ink,p(x-2,0),p(x+2,0),1)
         dot(ink,p(x,4),1.3)
     stroke(shade,p(-4 if front else -13,14),p(3 if front else -8,14),.9)
-    for x,y,r in [(-12,-13,8),(-5,-18,9),(5,-17,9),(13,-11,8),(15,-4,5)]:
+    for x,y,r in [(-12,-13,10),(-5,-18,11),(5,-17,11),(13,-11,10),(15,-4,6)]:
         dot(ink,p(x,y),r)
     if not front:
         stroke(ink,p(9,-9),p(14,8),7,5)
@@ -64,79 +69,99 @@ def face(s,t,front=False):
 
 def arm(s,e,w,far=False,planted=False):
     c=shade if far else tan
-    stroke(c,s,e,13,9)
+    stroke(c,s,mix(s,e,.42),15,13)
+    stroke(c,mix(s,e,.42),e,13,9)
     stroke(c,e,mix(e,w,.28),9,10)
     stroke(c,mix(e,w,.28),w,10,5)
-    if not planted: stroke(c,w,mix(e,w,1.2),6,5)
+    if not planted:
+        stroke(c,w,mix(e,w,1.17),6,7)
+        stroke(c,mix(e,w,1.17),mix(e,w,1.34),7,4)
     stroke(dark if far else mint,mix(e,w,.83),mix(e,w,.89),6)
     if not far: stroke(light,add(s,-4,-3),add(mix(s,e,.49),-4,-3),3,1)
 
 def leg(h,k,a,far=False,angle=0):
     c=shade if far else tan
-    stroke(c,h,k,19,12)
+    stroke(c,h,k,22,12)
     stroke(c,k,mix(k,a,.34),11,14)
     stroke(c,mix(k,a,.34),a,14,7)
-    stroke(ink if far else navy,h,mix(h,k,.69),24,18)
-    stroke(blue if not far else navy,mix(h,k,.57),mix(h,k,.62),19)
+    stroke(ink if far else navy,h,mix(h,k,.62),25,18)
+    stroke(blue if not far else navy,mix(h,k,.57),mix(h,k,.62),18)
     stroke(cream,mix(k,a,.84),a,9,8)
     def p(x,y):return add(a,-x,y) if angle is None else point(point(a,x,angle),y,angle+pi/2)
     stroke(ink,p(4,4),p(-26,10),10,7)
     stroke(cream,p(12,16),p(-31,16),3)
     stroke(mint,p(-5,2),p(-14,7),2)
 
-def shirt(h,s,r):
-    stroke(dark,h,s,r-3,r+4)
-    stroke(teal,add(h,-4,-3),add(s,-4,-2),r-4,r)
-    stroke(navy,h,mix(h,s,.08),r)
-    stroke(mint,mix(h,s,.84),mix(h,s,.89),r+1)
+def shirt(h,s,front=False):
+    # Taper from rib cage through waist, widening again at the pelvis.
+    angle=atan2(h[1]-s[1],h[0]-s[0])
+    def panel(color,profile):
+        poly(color,*(point(point(s,x,angle),y,angle+pi/2) for x,y in profile))
+    if front:
+        panel(dark,[(-14,-34),(-16,34),(18,38),(71,26),(98,31),
+                    (98,-31),(71,-26),(18,-38)])
+        panel(teal,[(-14,-28),(-14,28),(24,32),(78,21),(90,24),
+                    (90,-24),(78,-21),(24,-32)])
+        stroke(navy,add(h,-18,-6),add(h,18,-6),16)
+        stroke(mint,add(s,-27,22),add(s,27,22),3)
+    else:
+        dot(teal,s,24)
+        panel(dark,[(-14,-20),(6,-28),(32,-30),(70,-22),(99,-25),
+                    (98,25),(62,25),(34,34),(10,34),(-15,24),(-24,7)])
+        panel(teal,[(-14,-19),(6,-27),(32,-29),(70,-21),(91,-24),
+                    (85,13),(61,17),(32,27),(9,29),(-14,22),(-22,5)])
+        panel(mint,[(17,-28),(24,-29),(34,33),(27,34)])
+        panel(navy,[(83,-24),(98,-25),(99,25),(85,25)])
 
 def side(push,u):
     if push:
-        a=(485,317)
-        t=-2.74-.23*u
-        s=point(a,318,t)
-        h=mix(a,s,.585)
-        k=mix(a,h,.48)
-        w=(207,345)
-        e=joint(s,w,78,-1)
+        a=(485,318)
+        t=-pi+.34-.23*u
+        k=point(a,SHIN,t)
+        h=point(k,THIGH,t)
+        s=point(h,TORSO,t)
+        w=(222,345)
+        e=elbow(s,w)
     else:
         a=(340,336)
-        k=point(a,87,-1.61-.43*u)
-        h=point(k,87,-1.52+1.49*u)
-        t=-1.61-.69*u
-        s=point(h,100,t)
-        e=point(s,73,1.72+1.3*u)
-        w=point(e,70,1.95+1.29*u)
+        k=point(a,SHIN,-1.61-.49*u)
+        h=point(k,THIGH,-1.52+1.49*u)
+        t=-1.61-.64*u
+        s=point(h,TORSO,t)
+        e=point(s,UPPER,1.72+1.3*u)
+        w=point(e,LOWER,1.95+1.29*u)
     for far in (True,False):
         def shift(p):return add(p,-17,-6) if far else p
         leg(shift(h),shift(k),shift(a),far,-1.08 if push else 0)
         if not far:
-            shirt(h,s,24)
+            shirt(h,s)
             face(s,t)
         arm(shift(s),shift(e),shift(w),far,push)
-        if push: stroke(shade if far else tan,shift(w),shift((180,350)),7,5)
+        if push: stroke(shade if far else tan,shift(w),shift(add(w,-28,5)),7,5)
 
 def jack(t):
-    # Two ballistic flights, with knees flexing at touchdown and takeoff.
     phase=(2*t)%1
     f=min(1,max(0,(phase-.22)/.78))
     spread=(1-cos(pi*f))/2
     if t>=.5: spread=1-spread
     lift=66*f*(1-f)
     bend=sin(pi*min(1,phase/.22))
-    h=(320,169+15*spread+11*bend-lift)
-    s=add(h,0,-98)
+    gap=3+78*spread
+    # Project knee flexion toward the camera on landing.
+    height=sqrt((THIGH+SHIN)**2-gap**2)-10*bend
+    h=(320,336-height-lift)
+    s=add(h,0,-TORSO)
     for i in (-1,1):
-        a=(320+i*(19+78*spread),336-lift)
         hip=add(h,i*18,0)
-        leg(hip,add(mix(hip,a,.5),i*(4+9*bend),0),a,False,0 if i<0 else None)
-    shirt(h,s,32)
+        a=add(hip,i*gap,height)
+        leg(hip,add(mix(hip,a,THIGH/(THIGH+SHIN)),i*6*bend,0),a,False,0 if i<0 else None)
+    shirt(h,s,True)
     face(s,-pi/2,True)
     for i in (-1,1):
-        start=add(s,i*33,0)
-        angle=pi/2-i*(.18+3.02*spread)
-        e=point(start,73,angle)
-        arm(start,e,point(e,72,angle-i*.12))
+        start=add(s,i*34,0)
+        angle=pi/2-i*(.22+3.04*spread)
+        e=point(start,UPPER,angle)
+        arm(start,e,point(e,LOWER,angle-i*.08))
 
 scale,origin=1,(0,0)
 bg=Image.new('RGB',(1920,1200),'#faf4e5')
@@ -151,10 +176,10 @@ for name,frames in [('push-ups',108),('squats',108),('jumping-jacks',120)]:
             d=ImageDraw.Draw(img)
             scale,origin=1,(0,0)
             if name=='jumping-jacks':
-                scale,origin=.72,(89.6,99)
+                scale,origin=.745,(81.6,90.5)
                 jack((i*3/frames)%1)
             else:
-                if name=="squats": scale,origin=.92,(25.6,28.4)
+                if name=="squats": scale,origin=.86,(44.8,49.7)
                 side(name=='push-ups',(1-cos(2*pi*i/frames))/2)
             if i in (0,20,54): img.resize((320,200)).save('/tmp/'+name+str(i)+'.png')
             proc.stdin.write(img.resize((960,600),Image.Resampling.LANCZOS).tobytes())
