@@ -33,3 +33,6 @@ Run the default suite and repeat with the deployed baseline worker by replacing 
 The interval skip update passed all 16 Chromium tests, including running and paused skips, guided logging, recovery and manual completion.
 
 The guided prep update passed all 18 Chromium tests. Additional coverage includes muted autoplay, preserving a manual pause across the prep boundary, timer resume, reduced motion, blocked playback, logging and skipping prep. Verify actual iPhone playback in normal and Low Power Mode.
+
+## Mobile redesign
+All 20 Chromium tests passed locally with python -m unittest -v. The mobile layout test covers day selection, exercise expansion and horizontal overflow at 320 and 390 pixels. On physical iPhone Safari and installed mode, check safe areas, keyboard access during logging, autoplay, audio and offline reopening.

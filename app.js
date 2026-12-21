@@ -170,6 +170,7 @@ function put(k, v) {
 function view(t) {
   if (t !== tab) pause();
   tab = t;
+  window.scrollTo(0, 0);
   render();
 }
 function choose(w, d) {
@@ -184,31 +185,63 @@ function choose(w, d) {
   day = +d;
   view("today");
 }
+function scene(i) {
+  return `<div aria-hidden="true" class="scene" style="background-position:${i%2 ? 99.7 : 0.3}% ${0.15+Math.floor(i/2)*33.23}%"></div>`;
+}
+function workoutHeader(){
+  const work=30+5*Math.floor((week-1)/2);
+  return `<div class="row week">
+    <select aria-label="Week" onchange="choose(this.value,day)">
+      ${Array.from({length:8}).map((_,i)=>`<option ${week===i+1?"selected":""} value="${i+1}">Week ${i+1}</option>`).join("")}
+    </select>
+    <span>${days.filter((_,i)=>data[week+"-"+i]?.done).length} of 7 complete</span>
+    </div>
+    <div class="days">${days.map((d,i)=>`<button aria-label="${d}" aria-pressed="${i===day}" onclick="choose(week,${i})">${d.slice(0,3)}<i>${data[week+"-"+i]?.done?"✓":""}</i></button>`).join("")}</div>
+    <section class="hero">${scene(day)}
+    <div class="intro">
+    <small>${days[day]} · 15 min</small>
+    <h2>${focus[day]}</h2>
+    <p>${day===6?"7 movements · Gentle recovery":`2 rounds · ${work}s work · ${60-work}s rest`}</p>
+    <button class="primary" id="guideStart" onclick="guideStart()">${steps[idx]?"Resume":"Start"} guided workout</button>
+    <div class="timer">
+      <div id="phase" aria-live="polite">Manual timer</div><div class="clock" id="clock">15:00</div>
+      <div class="flex"><button aria-label="Start / resume" onclick="start()">Start timer</button><button onclick="pause()">Pause</button><button id="skip" hidden onclick="skipStep()"></button><button onclick="reset()">Reset</button></div>
+    </div></div></section>
+    <div class="row heading"><h2>Exercises</h2><button class="text" onclick="document.querySelector('dialog').showModal()">${reviewing?"AI previews on":"Video settings"} ›</button></div>`;
+}
 function render() {
+  document.querySelector("#speech").checked=voiceEnabled;
+  document.querySelectorAll("nav button").forEach((b,i)=>b.setAttribute("aria-current",["today","program","progress"][i]===tab?"page":"false"));
+  app.dataset.tab=tab;
   if (tab === "today") {
     let r = record();
     app.innerHTML =
-      `<section><div class=flex><select aria-label="Week" onchange="choose(this.value,day)">${Array.from({ length: 8 }, (_, i) => `<option ${week === i + 1 ? "selected" : ""} value=${i + 1}>Week ${i + 1}</option>`).join("")}</select><select aria-label="Day" onchange="choose(week,this.value)">${days.map((d, i) => `<option value=${i} ${day === i ? "selected" : ""}>${d}</option>`).join("")}</select></div><h2>${focus[day]}</h2><p>15 minutes · ${day === 6 ? "Recovery" : 30 + 5 * Math.floor((week - 1) / 2) + " sec work / " + (30 - 5 * Math.floor((week - 1) / 2)) + " sec rest"}</p><label><input type=checkbox ${voiceEnabled ? "checked" : ""} onchange="toggleVoice(this.checked)"> Voice guidance</label><div id=phase aria-live=polite>Ready</div><div class=clock id=clock>15:00</div><div class=flex><button class=primary onclick="start()">Start / resume</button><button onclick="pause()">Pause</button><button id="skip" hidden onclick="skipStep()"></button><button onclick="reset()">Reset</button></div></section>` +
+      workoutHeader() +
       plan[day]
         .map(
           ([n, t], i) =>
-            `<article><h3>${n}</h3><p>Target: ${t}</p><div class=flex>${Array.from({ length: day === 6 ? 1 : 2 }, (_, j) => `<label>Round ${j + 1} <input aria-label="${n} round ${j + 1} actual" placeholder="Actual" value="${esc(r.results[i + "-" + j])}" onchange="put('${i}-${j}',this.value)"></label>`).join("")}</div></article>`,
+            `<article>
+            <button class="exercise" aria-expanded="false" aria-controls="exercise-${i}" onclick="toggleExercise(this)">
+            <span class="thumb">${String(i+1).padStart(2,"0")}</span>
+            <span>${n}<small>${t}</small></span><span class="arrow">⌄</span></button>
+            <div class="body" id="exercise-${i}" hidden>
+            ${exerciseMedia(n)}<p>${esc(cues[n])}</p>
+            <div class=flex>${Array.from({ length: day === 6 ? 1 : 2 }, (_, j) => `<label>Round ${j + 1} <input aria-label="${n} round ${j + 1} actual" placeholder="Actual" value="${esc(r.results[i + "-" + j])}" onchange="put('${i}-${j}',this.value)"></label>`).join("")}</div></div></article>`,
         )
         .join("") +
-      `<section><label>Effort (1–10) <input type=number min=1 max=10 value="${esc(r.effort)}" onchange="if(this.validity.valid){record().effort=this.value;save()}else{this.reportValidity();this.value=record().effort??''}"></label><label><input type=checkbox ${r.done ? "checked" : ""} onchange="record().done=this.checked;save()"> Mission complete</label><p>Stop at the target or end of work interval. Keep movement pain-free.</p></section>`;
-    decorateWorkout();
+      `<section><h2>Session check-in</h2><label>Effort (1–10) <input type=number min=1 max=10 value="${esc(r.effort)}" onchange="if(this.validity.valid){record().effort=this.value;save()}else{this.reportValidity();this.value=record().effort??''}"></label><label><input type=checkbox ${r.done ? "checked" : ""} onchange="record().done=this.checked;save();render()"> Mission complete</label><p>Stop at the target or end of work interval. Keep movement pain-free.</p></section>`;
+
     if (steps.length) paint();
   } else if (tab === "program") {
     app.innerHTML =
-      "<h2>Training calendar</h2>" +
-      Array.from(
-        { length: 8 },
-        (_, i) =>
-          `<section><h3>Week ${i + 1}</h3>${days.map((d, j) => `<p><button onclick="choose(${i + 1},${j})">${data[i + 1 + "-" + j]?.done ? "✓" : "○"} ${d} · ${focus[j]}</button></p>`).join("")}</section>`,
+      "<h2>Your program</h2><p>8 weeks · 56 sessions</p>" +
+      Array.from({ length: 8 }, (_, i) =>
+        `<div class="weekGrid"><h3>Week ${i+1}</h3>${days.map((d,j)=>`
+        <button onclick="choose(${i+1},${j})">${scene(j)}<small>${d} ${data[i+1+"-"+j]?.done?"✓":""}</small>${focus[j]}</button>`).join("")}</div>`
       ).join("");
   } else {
     let count = Object.values(data).filter((x) => x.done).length;
-    app.innerHTML = `<section><h2>${count} / 56 missions complete</h2><progress max=56 value=${count}></progress>${Array.from(
+    app.innerHTML = `<h2>Your progress</h2><section class="totals"><h2>${count} / 56 missions complete</h2><progress max=56 value=${count}></progress>${Array.from(
       { length: 8 },
       (_, i) => {
         let n = days.filter((_, j) => data[i + 1 + "-" + j]?.done).length;
@@ -260,6 +293,12 @@ function paint() {
     String(Math.floor(remaining / 60)).padStart(2, "0") +
     ":" +
     String(remaining % 60).padStart(2, "0");
+  const manual = p.closest(".timer");
+  manual.classList.add("active");
+  manual.querySelector("[aria-label]").hidden=!!timer;
+  manual.querySelector("[aria-label]").textContent=steps[idx]?"Resume":"Restart";
+  manual.querySelector('[onclick="pause()"]').hidden=!timer;
+  document.querySelector("#guideStart").textContent=steps[idx]?"Open guided workout":"Start guided workout";
   p.textContent = steps[idx]?.[0] || "Session complete";
   const skip = document.getElementById("skip");
   skip.hidden = idx >= steps.length;
@@ -425,11 +464,11 @@ function graph(vals, unit) {
             p[0] +
             '" cy="' +
             p[1] +
-            '" r="4" fill="#b6c99a"/><text x="' +
+            '" r="4" fill="#08766d"/><text x="' +
             p[0] +
             '" y="' +
             (p[1] - 8) +
-            '" fill="#edf0e7" font-size="10" text-anchor="middle">' +
+            '" fill="#173734" font-size="10" text-anchor="middle">' +
             vals[i].toFixed(1) +
             "</text>"
           : "",
@@ -442,7 +481,7 @@ function graph(vals, unit) {
             points[i - 1].join(" ") +
             " L" +
             p.join(" ") +
-            '" stroke="#a8bf82" stroke-width="2"/>'
+            '" stroke="#549e97" stroke-width="2"/>'
           : "",
       )
       .join("") +
@@ -451,7 +490,7 @@ function graph(vals, unit) {
       (_, i) =>
         '<text x="' +
         (30 + i * 37) +
-        '" y="135" fill="#b6c3ad" font-size="10" text-anchor="middle">W' +
+        '" y="135" fill="#516c68" font-size="10" text-anchor="middle">W' +
         (i + 1) +
         "</text>",
     ).join("") +

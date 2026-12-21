@@ -2,175 +2,20 @@
 <html lang="en">
   <meta charset="utf-8" /><meta
     name="viewport"
-    content="width=device-width,initial-scale=1"
-  /><meta name="theme-color" content="#182017" /><link
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  /><meta name="theme-color" content="#f7f8f4" /><link
     rel="manifest"
     href="manifest.json"
   /><link rel="apple-touch-icon" href="apple-touch-icon.png" /><title>
     Mission 15</title
-  ><style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      background: #141a14;
-      color: #edf0e7;
-      font: 16px system-ui;
-    }
-    main {
-      max-width: 650px;
-      margin: auto;
-      padding: 20px;
-    }
-    h1 {
-      letter-spacing: 4px;
-      margin-bottom: 0;
-    }
-    small,
-    p {
-      color: #b6c3ad;
-    }
-    button,
-    select,
-    input {
-      font: inherit;
-      color: inherit;
-      background: #303c2b;
-      border: 1px solid #627154;
-      border-radius: 8px;
-      padding: 10px;
-    }
-    button {
-      cursor: pointer;
-    }
-    nav,
-    .flex {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    nav button {
-      flex: 1;
-    }
-    section,
-    article {
-      background: #20291e;
-      border-radius: 12px;
-      padding: 15px;
-      margin: 12px 0;
-    }
-    h2,
-    h3 {
-      margin: 8px 0;
-    }
-    label {
-      display: block;
-      margin: 8px 0;
-    }
-    input[type="number"] {
-      width: 85px;
-    }
-    .clock {
-      font-size: 52px;
-      font-variant-numeric: tabular-nums;
-      font-weight: bold;
-    }
-    a {
-      color: #c6dda6;
-    }
-    progress {
-      width: 100%;
-      accent-color: #a8bf82;
-    }
-    .muted {
-      color: #b6c3ad;
-    }
-    .primary {
-      background: #a8bf82;
-      color: #142012;
-      font-weight: bold;
-    }
-    svg {
-      width: 100%;
-      height: 150px;
-    }
-    .pose {
-      height: 120px;
-      width: 100%;
-      background: #182017;
-      border-radius: 10px;
-    }
-    .guided {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: #141a14;
-      padding: max(20px, env(safe-area-inset-top)) 20px 30px;
-      overflow: auto;
-      text-align: center;
-    }
-    .guided .pose {
-      height: 220px;
-      max-width: 400px;
-    }
-    .guided .flex {
-      justify-content: center;
-    }
-    .guided input {
-      max-width: 150px;
-    }
-    .guided .clock {
-      font-size: 72px;
-    }
-    .guided button {
-      min-height: 44px;
-    }
-    input,
-    select {
-      max-width: 100%;
-      min-width: 0;
-    }
-    label {
-      max-width: 100%;
-      overflow-wrap: anywhere;
-    }
-    button,
-    select,
-    label {
-      min-height: 44px;
-    }
-    .guided {
-      padding-bottom: max(30px, env(safe-area-inset-bottom));
-    }
-    main {
-      padding-bottom: max(20px, env(safe-area-inset-bottom));
-    }
-    .pose {
-      object-fit: contain;
-    }
-    .pose.study {
-      display: block;
-      width: 100%;
-      height: clamp(170px, 60vw, 320px);
-      margin: 0.5rem auto;
-      object-fit: contain;
-    }
-    .study[hidden] {
-      display: none;
-    }
-    output {
-      display: block;
-      margin-top: 0.5rem;
-    }
-    #review {
-      border-left: 4px solid #b6c99a;
-      padding-left: 1rem;
-    }
-  </style>
-  <main>
-    <h1>MISSION 15</h1>
-    <p>HOME TRAINING / 8 WEEK PROGRAM · V1.3 PREVIEW</p>
+  ><link rel="stylesheet" href="style.css">
+<main>
+<header>
+<h1><svg aria-hidden="true" viewBox="0 0 36 30"><circle cx="23" cy="9" r="8" fill="#ffab73"/><path d="M1 25L12 6L23 25M17 25L24 14L32 25" stroke="#106d65" stroke-width="5" stroke-linejoin="round" fill="none"/></svg>Mission <b>15</b></h1>
+<button class="icon" aria-label="Settings" onclick="document.querySelector('dialog').showModal()"><svg viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h9m4 0h5"/><circle cx="10" cy="7" r="2.3"/><circle cx="14" cy="17" r="2.3"/></svg></button>
+</header>
+<dialog aria-label="Settings"><div class="row"><h2>Settings</h2><button onclick="this.closest('dialog').close()">Done</button></div>
+<label><input id="speech" type="checkbox" onchange="toggleVoice(this.checked)">Voice guidance</label>
     <label
       ><input
         type="checkbox"
@@ -199,11 +44,12 @@
       </div>
       <output></output>
     </details>
-    <nav>
-      <button onclick="view('today')">Workout</button
-      ><button onclick="view('program')">Program</button
-      ><button onclick="view('progress')">Progress</button>
-    </nav>
+</dialog>
+<nav aria-label="Main">
+<button onclick="view('today')"><svg viewBox="0 0 24 24"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg>Workout</button>
+<button onclick="view('program')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2"/></svg>Program</button>
+<button onclick="view('progress')"><svg viewBox="0 0 24 24"><path d="M5 20v-6m7 6V4m7 16V9" stroke-width="3"/></svg>Progress</button>
+</nav>
     <div id="app"></div>
   </main>
   <script src="library.js"></script>
