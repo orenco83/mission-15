@@ -1,4 +1,7 @@
 # mission-15
+## Mobile redesign
+Choose a week and day in Workout, then start a guided session or expand an exercise to review its cue and log results. Settings contains voice, AI preview and offline video options. The new layout uses style.css and locally cached routine illustrations. Workout data and JSON backups still use the existing format.
+
 ## v1.3 development preview
 Open [the gallery](review.html) and read [REVIEW.md](REVIEW.md) for offline setup and technique review. The production baseline is v1.2.1.
 

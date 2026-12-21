@@ -257,7 +257,7 @@ function guidePaint() {
         '<div id="guideControls"></div><div id="demo"></div><div id="guideDetails"></div>';
       el.querySelector("#demo").innerHTML = n
         ? exerciseMedia(n, true) + "<p>" + esc(cues[n]) + "</p>"
-        : "";
+        : scene(idx === 0 ? 7 : 6);
       const video = el.querySelector("video");
       if (video) {
         video.onpause = () => {
@@ -269,20 +269,21 @@ function guidePaint() {
       }
     }
     el.scrollTop = 0;
-    el.querySelector("#guideControls").innerHTML =
-      '<div class="flex"><button onclick="guideClose()">Exit / pause</button><button onclick="pause()">Pause</button><button onclick="start()">Resume</button>' +
-      (idx < steps.length
-        ? '<button onclick="skipStep()">' + skipLabel + "</button>"
-        : "") +
-      "</div><p>GUIDED TRAINING · WEEK " +
-      week +
-      "</p><h2 aria-live=polite>" +
-      esc(step) +
-      "</h2>";
+    const target = n ? plan[day].find(([name]) => name === n)[1] : "";
+    const next = steps[idx+1];
+    const status = prep ? "Get ready" : step.startsWith("Round ") && n ? step.split(" · ")[0]+" of 2" : days[day];
+    el.querySelector("#guideControls").innerHTML = `
+      <div class="row"><button aria-label="Exit / pause" onclick="guideClose()">×</button>
+      <b>Week ${week} · ${Math.min(idx+1,steps.length)} of ${steps.length}</b>
+      <button aria-label="Voice guidance" aria-pressed="${voiceEnabled}" onclick="toggleVoice(!voiceEnabled);this.setAttribute('aria-pressed',voiceEnabled);this.textContent=voiceEnabled?'Voice on':'Voice off'">${voiceEnabled?'Voice on':'Voice off'}</button></div>
+      <progress aria-label="Session progress" max="900"></progress>
+      <small>${status}${n?' · '+target:''}</small><h2 aria-live="polite">${esc(n || step)}</h2>`;
     el.querySelector("#guideDetails").innerHTML =
-      '<div class="clock" id="gclock"></div><p>Next: ' +
-      esc(steps[idx + 1]?.[0] || "Finish") +
-      "</p>" +
+      (idx<steps.length ? `<div class="playback">
+      <button id="playPause" onclick="timer?pause():start()"></button>
+      <div class="clock" id="gclock"></div>
+      <button onclick="skipStep()">${skipLabel}</button></div>
+      <p>${prep ? "Starting" : "Up next"} · ${esc(next?.[3] || next?.[0] || "Finish")}</p>` : '<div hidden id="gclock"></div>') +
       (k
         ? "<label>" +
           esc(log[3]) +
@@ -297,28 +298,25 @@ function guidePaint() {
         : "");
     if (k) el.querySelector("#quick").oninput = (e) => put(k, e.target.value);
   }
+  const control=el.querySelector("#playPause");
+  if(control) {
+    const action=timer?"Pause":"Resume";
+    if(control.textContent!==action)control.textContent=action;
+    const duration=steps[idx][1];
+    el.querySelector("#gclock").style.setProperty("--elapsed", 360*(1-remaining/(prep?PREP_SECONDS:duration))+"deg");
+  }
+  el.querySelector("progress").value=900-steps.slice(idx+1).reduce((sum,s)=>sum+s[1],0)-remaining;
   syncPlayback(el);
   el.querySelector("#gclock").textContent =
     String(Math.floor(remaining / 60)).padStart(2, "0") +
     ":" +
     String(remaining % 60).padStart(2, "0");
 }
-function decorateWorkout() {
-  let cards = app.querySelectorAll("article");
-  cards.forEach((a, i) => {
-    let n = plan[day][i][0];
-    a.insertAdjacentHTML("afterbegin", exerciseMedia(n));
-    a.insertAdjacentHTML(
-      "beforeend",
-      "<small>" + esc(cues[n] || "") + "</small>",
-    );
-  });
-  app
-    .querySelector("section .flex:last-of-type")
-    ?.insertAdjacentHTML(
-      "afterend",
-      '<button id="guideStart" class="primary" style="width:100%;margin-top:12px" onclick="guideStart()">Start guided workout</button>',
-    );
+function toggleExercise(button) {
+  const body=button.nextElementSibling;
+  body.hidden=!body.hidden;
+  button.setAttribute("aria-expanded",String(!body.hidden));
+  if(body.hidden)body.querySelector("video")?.pause();
 }
 function showRecords() {
   let e = document.createElement("section");

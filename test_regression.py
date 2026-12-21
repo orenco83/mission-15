@@ -33,7 +33,7 @@ class Mission(unittest.TestCase):
         cls.root = Path(tmp.name) / "mission-15"
         cls.root.mkdir()
         shutil.copytree("assets", cls.root / "assets")
-        for pattern in ("*.js", "*.html", "*.png", "*.svg", "manifest.json"):
+        for pattern in ("*.css", "*.js", "*.html", "*.png", "*.svg", "manifest.json"):
             for f in Path(".").glob(pattern):
                 shutil.copy(f, cls.root)
         server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=tmp.name))
@@ -66,6 +66,22 @@ class Mission(unittest.TestCase):
 
     def tearDown(self):
         self.assertEqual(self.errors, [])
+
+    def test_mobile_layout(self):
+        for width in (320, 390):
+            self.p.set_viewport_size(dict(width=width, height=667))
+            self.p.get_by_role("button", name="Thursday", exact=True).tap()
+            self.assertEqual(self.ev("day"), 3)
+            exercise = self.p.locator(".exercise").first
+            exercise.tap()
+            self.assertTrue(self.p.locator("#exercise-0").is_visible())
+            exercise.tap()
+            self.assertEqual(exercise.get_attribute("aria-expanded"), "false")
+            for action in ("guideStart()", "guideClose()", "view('program')",
+                           "view('progress')", "choose(1,0)"):
+                self.ev(action)
+                self.assertTrue(self.ev("document.documentElement.scrollWidth <= innerWidth"), action)
+                self.assertTrue(self.ev("!guided || document.getElementById('guided').scrollWidth <= innerWidth"), action)
 
     def test_program(self):
         self.assertEqual(self.ev("new Set(plan.flat().map(x=>x[0])).size"), 27)
@@ -191,7 +207,8 @@ class Mission(unittest.TestCase):
         self.assertTrue(self.ev("document.querySelector('video').paused"))
         self.ev("document.querySelector('video').load()")
         self.p.locator("video").wait_for(state="hidden")
-        self.assertTrue(self.p.locator("article small").first.is_visible())
+        self.p.locator(".exercise").first.click()
+        self.assertTrue(self.p.get_by_text("Schematic · realistic video unavailable").first.is_visible())
         self.assertFalse(self.ev("approvedClip('Push-ups',{...library['Push-ups'],file:'https://example.com/x.mp4'})"))
 
     def wait_async(self, page, condition):
@@ -237,6 +254,7 @@ class Mission(unittest.TestCase):
         self.assertEqual(self.ev("JSON.parse(localStorage.getItem(key))"), self.ev("data"))
 
     def test_form_controls(self):
+        self.p.locator(".exercise").first.click()
         self.p.get_by_label("Push-ups round 1 actual", exact=True).fill("9")
         effort = self.p.get_by_label("Effort (1–10)")
         effort.fill("7")
@@ -273,6 +291,7 @@ class Mission(unittest.TestCase):
         self.p.wait_for_function("navigator.serviceWorker.controller?.state==='activated'")
         self.p.goto(self.url+"?review=1")
         self.ev("choose(1,0);put('0-0','7')")
+        self.p.get_by_role("button",name="Settings").click()
         self.p.locator("summary").click()
         self.p.get_by_text("Save offline",exact=True).click()
         self.p.wait_for_function("document.querySelector('output').textContent.includes('27 files saved')")
@@ -300,7 +319,7 @@ class Mission(unittest.TestCase):
         self.ev("document.querySelector('#guided video').play()")
         self.ev("pause()")
         self.assertTrue(self.ev("document.querySelector('#guided video').paused"))
-        self.ev("guideClose();document.querySelector('details').open=true")
+        self.ev("guideClose();document.querySelector('dialog').showModal();document.querySelector('details').open=true")
         self.p.get_by_text("Remove downloads").click()
         self.wait_async(self.p,"async()=>!(await caches.has(mediaCache))")
         self.assertEqual(self.ev("JSON.parse(localStorage.getItem(key))['1-0'].results['0-0']"),"7")
@@ -314,6 +333,7 @@ class Mission(unittest.TestCase):
         self.assertTrue(self.ev("document.querySelector('video').paused"))
         self.p.locator("a").click()
         self.assertTrue(self.ev("reviewing"))
+        self.p.get_by_role("button",name="Settings").click()
         self.p.get_by_text("Exit preview",exact=True).click()
         self.assertFalse(self.ev("reviewing"))
 
@@ -393,8 +413,10 @@ class Mission(unittest.TestCase):
         self.p.goto(self.url)
         self.ev("choose(1,0)")
         self.assertTrue(self.p.locator("#previewSwitch").is_checked())
+        self.p.locator(".exercise").first.click()
         self.assertTrue(self.p.locator("article video").first.is_visible())
         self.assertFalse(self.ev("approvedClip('Push-ups')"))
+        self.p.get_by_role("button",name="Settings").click()
         self.p.locator("#previewSwitch").uncheck()
         self.p.reload()
         self.assertFalse(self.ev("reviewing"))
