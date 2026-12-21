@@ -1,13 +1,13 @@
 # Architecture
 Static vanilla HTML/CSS/JS PWA hosted on GitHub Pages, no backend. app.js defines plan, state, timer, storage, rendering, speech and charts. guided.js supplies explicit render hooks for guided overlay, schematic poses and records. manifest.json and icon.svg provide install metadata. sw.js caches same-origin assets. Inspect current source before refactoring.
 ## Data contract
-localStorage mission15-v1: object keyed by week-day (week 1–8, day 0–6 Monday–Sunday). Each record has results keyed exerciseIndex-roundIndex, done boolean, optional effort; Monday records may hold metrics {weight,fat,waist}. Values in results are strings; numeric analysis must reject invalid entries. Voice preference separate mission15-voice. Existing JSON export is raw record map. Preserve old backups and migrate explicitly if needed. No personal data in repo.
+localStorage mission15-v1: object keyed by week-day (week 1–8, day 0–6 Monday–Sunday). Each record has results keyed exerciseIndex-roundIndex, done boolean, optional effort; Monday records may hold metrics {weight,fat,waist}. Results can contain strings or finite numbers; numeric analysis must reject invalid entries. Voice preference separate mission15-voice. Existing JSON export is raw record map. Preserve old backups and migrate explicitly if needed. No personal data in repo.
 ## Timer
 Wall-clock deadline with interval polling; foreground/background behavior must be tested. paint calls guidePaint; quick inputs write to existing record. Review lifecycle, pause/resume, final exercise logging, and recovery durations.
 ## Risks
 Global functions and inline handlers are fragile; refactor incrementally with tests. The Apple touch PNG is derived from icon.svg. Test installation on iPhone. Speech and timer background behavior are platform dependent. No cloud synchronization currently.
 ## v1.2 implementation
-Load library.js, media.js, app.js and guided.js in that order before the first render. Schedule tuples contain label, duration in seconds, optional result key and exercise name. Non-work phases reuse the most recent result key in guided mode. A paused session retains milliseconds in memory. Changing tabs pauses it. Changing sessions discards the timer. Elapsed time includes background time while the page survives.
+Load library.js, media.js, history-store.js, app.js and guided.js in that order before the first render. Schedule tuples contain label, duration in seconds, optional result key and exercise name. Non-work phases reuse the most recent result key in guided mode. A paused session retains milliseconds in memory. Changing tabs pauses it. Changing sessions discards the timer. Elapsed time includes background time while the page survives.
 
 ## v1.3 review build
 library.js is a static catalog shared by the page and service worker. media.js validates the exact plan name, local path, provenance and duration. Zero seconds denotes a PNG still. Positive durations denote MP4 loops. Normal sessions require an approved review and a nonempty reviewer ID. Only explicit review mode also displays pending studies. The review URL is a display setting, not an access control. Files on a public host are accessible directly.
@@ -17,3 +17,28 @@ Both views use exerciseMedia. Guided mode requests muted inline playback unless 
 The shell and opt-in downloads have independent cache names. Increment both when replacing media. The worker serves single byte ranges from full offline files. Downloads check content type, response status and a 16 MiB total budget. Interrupted downloads may leave a partial collection. Retry to complete it or remove the saved files. The browser may also evict them. Only the shell installs automatically.
 
 Side guidance uses the shared movement maps in library.js. The active half comes from the work deadline in milliseconds. The original step index and round slot remain stable through the switch. New per-session optional sides maps use existing exercise-round slot keys and Right/Left numeric entries. Existing results, including earlier combined entries, are preserved. Activity totals and session completion remain independent of side logging.
+
+## v2.0 foundation decisions
+
+The current UI remains a static PWA. A gradual React and TypeScript migration keeps one workout engine, one history schema and one exercise catalog. Use Capacitor for native packaging and platform APIs. Use Firebase Hosting, Authentication and Firestore when provisioned. No cloud SDK, account or analytics runs in this foundation.
+
+### Implemented boundary
+
+* src/history-store.ts owns the v1 validator, export, additive import preview and injected storage port. history-store.js is compiled and checked in because Pages serves the repository directly. Load it before app.js. The current plan supplies permitted side slots. The store has no UI or network dependency.
+* Today the adapter is synchronous. Migrate to asynchronous writes before introducing IndexedDB or remote sync. Keep an immediate in-memory view, serialize durable writes and surface pending or failed writes. A timer tick must never wait for the network.
+* npm run build copies an explicit catalog and shell into dist/web and dist/mobile. Web uses the service worker. Mobile loads packaged media, suppresses redundant downloads and skips service worker registration. The mobile output is web content for a future Capacitor webDir, not an APK or IPA.
+* Read [the environment and transfer runbook](CLOUD.md) before changing an origin. Import previews add missing week/day records, including empty placeholders created by navigation. Exact duplicates are ignored. Any difference in an occupied session keeps the entire local session, including unknown fields. No information is inferred or combined across conflicts.
+
+### Target structure
+
+React screens dispatch actions to the same TypeScript session engine. Inject a clock, speech, audio, wake lock, notifications, persistence and identity through narrow interfaces. Web implementations use browser APIs. Native implementations use Capacitor plugins where needed. Keep platform credentials in OS-backed secure storage. Ship local content without a remote server URL. Use stable owner-controlled reverse-DNS identifiers and separate staging and release identities. Native signing, permissions, deep links and store review remain separate for iOS and Android.
+
+### Account and sync design (planned)
+
+1. Guest mode creates no network identity. Separate local storage namespaces by guest or authenticated UID. Ask before attaching guest history or measurements. Avoid uploads during initial sign-in. Avoid storing passwords or copying auth tokens to the history store.
+2. Store each workout under `users/{uid}/cycles/{cycleId}/sessions/{sessionId}`. Snapshot program version, stable exercise IDs, round, side, units, completion and revision. Keep cycle IDs distinct for repeated eight-week programs. Map the first v1 import to one stable legacy cycle, retaining original slot keys for rollback. Store preferences and optional measurements separately. Do not place private data in Hosting, URLs, analytics or crash reports.
+3. Start with deny-all database access. Add rules per collection requiring matching authenticated UID, bounded values, allowed fields and monotonic revisions. Test with two users and no user in the Emulator Suite before provisioning real data. Validate untrusted backups again at the cloud boundary.
+4. Queue local changes durably with unique operation IDs and base revisions. Flush on explicit save or interval boundaries, not on every keystroke. Retry with backoff. Check the remote revision transactionally and deduplicate operations. Merge independent session IDs. For competing edits to a session show both versions and require a choice. Tombstones prevent stale offline edits from restoring deleted records.
+5. Sign-out must stop listeners and isolate pending writes and caches before another account can open. Offer export for unsynced work. Deletion requires recent authentication, server-controlled removal of nested documents and queued data, and revocation of sessions. Deleting a Firebase Auth record alone leaves Firestore data. Test lost connectivity during deletion and prevent re-upload.
+
+Start with Firestore for structured history only. Bundle the shared exercise files or serve them via Hosting. Avoid paid functions, SMS authentication, continuous listeners across all history and duplicate databases until usage demands them. Reassess billing for trusted tasks such as account deletion before enabling sign-up.

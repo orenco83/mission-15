@@ -1,0 +1,51 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import vm from "node:vm";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
+
+const read = file => readFileSync(file, "utf8");
+const history = vm.runInNewContext(read("history-store.js") + "\nMissionHistory");
+const parse = data => history.parse(JSON.stringify(data), (d,i) => d===0 && i===1);
+
+test("existing key and unwrapped backups round trip through an injected store", () => {
+  const map = new Map();
+  const store = history.create(() => ({
+    getItem: key => map.get(key), setItem: (k,v) => map.set(k,v)
+  }), () => true);
+  const legacy = {"1-0": {results:{"0-0":"7"}, done:true, effort:4,
+    metrics:{fat:20}, sides:{"1-0":{Right:"5",Left:"4"}}}};
+  store.write(legacy);
+  assert.equal(map.get("mission15-v1"), JSON.stringify(legacy));
+  assert.deepEqual(JSON.parse(history.exportJSON(store.read())), legacy);
+});
+
+test("preview preserves conflicts, imports over empty cards and is repeatable", () => {
+  const local = parse({"1-0": {results:{},done:false}, "2-0":{results:{"0-0":"8"}},
+    "3-0":{results:{},metrics:{weight:155}}, "4-0":{results:{},future:true}});
+  const incoming = parse({"1-0":{results:{},sides:{"1-0":{Left:4}}},
+    "2-0":{results:{"0-0":"7"}}, "3-0":{metrics:{weight:155},results:{}},
+    "4-0":{results:{},done:true},"5-2":{results:{},done:false}});
+  const {added,conflicts,next} = history.preview(local,incoming);
+  assert.equal(added,1);
+  assert.deepEqual([...conflicts],["2-0","4-0"]);
+  assert.equal(next["2-0"].results["0-0"],"8");
+  assert.equal(local["1-0"].sides,undefined);
+  assert.equal(history.preview(next,incoming).added,0);
+});
+
+test("invalid side slots and unknown keys fail validation", () => {
+  assert.throws(() => parse({"1-0":{results:{},sides:{"0-0":{Left:1}}}}));
+  assert.throws(() => history.parse('{"__proto__":{"results":{}}}', () => true));
+});
+
+test("web and bundled assets use the same library and distinct offline strategies", () => {
+  for (const target of ["web","mobile"]) {
+    const root = "dist/" + target + "/";
+    const files = readdirSync(root,{recursive:true});
+    assert.equal(files.filter(f => f.endsWith(".mp4")).length,49);
+    assert.equal(files.some(f => /\.(py|md|gif|ts)$/.test(f)),false);
+    assert.equal(existsSync(root+"sw.js"),target==="web");
+    assert.equal(read(root+"index.html").includes("data-bundled"),target==="mobile");
+    assert.equal(read(root+"history-store.js"),read("history-store.js"));
+  }
+});

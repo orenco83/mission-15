@@ -14,3 +14,6 @@ After starting, use Skip warm-up or Skip step to advance one interval in either 
 
 ## Guided preparation
 On training days the final five seconds of the warm-up, rest or round recovery immediately before an exercise display the upcoming movement. This time stays within the existing 900 seconds. The previous result field still belongs to the previous exercise. Skip warm-up or skip a lead-in rest to reach preparation, then use Skip prep to start immediately. Recovery day has consecutive movements without lead-in intervals. Gallery and card playback remains manual. Guided video starts muted where supported and honors Reduce Motion.
+
+## v2.0 foundation
+Preserve guest access, offline use, existing records and the raw v1 JSON format. Support user-initiated additive transfer to a separate origin and leave conflicting sessions unchanged. A web build and a bundled mobile asset build must use the same program and media. Login, remote storage, store distribution and any recurring costs are tracked separately in ROADMAP.md.

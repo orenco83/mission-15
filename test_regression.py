@@ -183,6 +183,46 @@ class Mission(unittest.TestCase):
         self.ev("guideClose()")
         self.assertEqual(self.ev("record().results['6-0']"),"120")
 
+    def test_import_missing(self):
+        self.ev("put('0-0','8')")
+        before = self.ev("localStorage.getItem(key)")
+        incoming = {"1-0":{"results":{"0-0":"10"}},
+                    "2-0":{"results":{},"sides":{"1-0":{"Right":"4"}}}}
+        messages = []
+        def respond(dialog):
+            messages.append(dialog.message)
+            if len(messages)==1:
+                dialog.dismiss()
+            else:
+                dialog.accept()
+        self.p.on("dialog",respond)
+        load = "async d=>await importMissing(new File([JSON.stringify(d)],'old.json'))"
+        self.ev(load,incoming)
+        self.assertEqual(self.ev("localStorage.getItem(key)"),before)
+        self.assertIn("Week 1 Monday",messages[0])
+        self.ev("window.write=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error()};void 0")
+        self.ev(load,incoming)
+        self.assertEqual(self.ev("JSON.stringify(data)"),before)
+        self.ev("Storage.prototype.setItem=window.write;void 0")
+        self.ev(load,incoming)
+        self.ev(load,incoming)
+        self.assertIn("No new sessions",messages[-1])
+        self.p.reload()
+        self.assertEqual(self.ev("data['1-0'].results['0-0']"),"8")
+        self.assertEqual(self.ev("data['2-0'].sides['1-0'].Right"),"4")
+
+    def test_import_stale_history(self):
+        self.ev("put('0-0','8')")
+        messages = []
+        def accept(dialog):
+            messages.append(dialog.message)
+            dialog.accept()
+        self.p.on("dialog", accept)
+        self.ev("""localStorage.setItem(key,JSON.stringify({'1-0':{results:{'0-0':'12'}}}));
+            importMissing(new File(['{"2-0":{"results":{},"done":true}}'],'old.json'))""")
+        self.assertIn("another tab",messages[-1])
+        self.assertEqual(self.ev("JSON.parse(localStorage.getItem(key))"),{"1-0":{"results":{"0-0":"12"}}})
+
     def test_restore(self):
         self.p.on("dialog",lambda d:d.accept())
         legacy={"1-0":{"done":True,"results":{"0-0":"8","0-1":"9","1-0":'"><img src=x>'},"effort":"4","metrics":{"fat":20}}}

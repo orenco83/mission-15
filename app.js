@@ -69,60 +69,16 @@ const plan = [
     ["Deep breathing", "2 min"],
   ],
 ];
-const key = "mission15-v1";
-let data = {},
-  blocked = false,
-  voiceEnabled = false;
-const mapObject = (x) =>
-  x !== null && typeof x === "object" && !Array.isArray(x);
-const scalar = (x) => typeof x === "string" || Number.isFinite(x);
-function parseHistory(raw) {
-  const d = JSON.parse(raw);
-  if (!mapObject(d)) throw Error();
-  for (const [id, r] of Object.entries(d)) {
-    if (
-      !/^[1-8]-[0-6]$/.test(id) ||
-      !mapObject(r) ||
-      !mapObject(r.results) ||
-      ("done" in r && typeof r.done !== "boolean") ||
-      ("effort" in r && !scalar(r.effort))
-    )
-      throw Error();
-    if ("sides" in r) {
-      if (!mapObject(r.sides)) throw Error();
-      for (const [slot, pair] of Object.entries(r.sides)) {
-        const d = Number(id[2]);
-        const name = plan[d][Number(slot[0])]?.[0];
-        if (!(d === 6 ? /^[0-6]-0$/ : /^[0-4]-[01]$/).test(slot) ||
-            !(timedSides[name] || alternatingSides[name]) || !mapObject(pair) ||
-            !Object.entries(pair).every(([side, v]) =>
-              ["Right","Left"].includes(side) && validResult(v))) throw Error();
-      }
-    }
-    for (const [slot, value] of Object.entries(r.results)) {
-      if (
-        !(id.endsWith("-6") ? /^[0-6]-0$/ : /^[0-4]-[01]$/).test(slot) ||
-        !scalar(value)
-      )
-        throw Error();
-    }
-    if (
-      "metrics" in r &&
-      (!mapObject(r.metrics) ||
-        !Object.entries(r.metrics).every(
-          ([k, v]) =>
-            ["weight", "waist", "fat"].includes(k) &&
-            Number.isFinite(v) &&
-            v > 0 &&
-            (k !== "fat" || v <= 100),
-        ))
-    )
-      throw Error();
-  }
-  return d;
-}
+const key = MissionHistory.key;
+const validResult = MissionHistory.validResult;
+const historyStore = MissionHistory.create(() => localStorage, (d, i) => {
+  const name = plan[d][i]?.[0];
+  return Boolean(timedSides[name] || alternatingSides[name]);
+});
+const parseHistory = historyStore.parse;
+let data = {}, blocked = false, voiceEnabled = false;
 try {
-  data = parseHistory(localStorage.getItem(key) ?? "{}");
+  data = historyStore.read();
 } catch {
   blocked = true;
   alert(
@@ -132,13 +88,6 @@ try {
 try {
   voiceEnabled = localStorage.getItem("mission15-voice") === "true";
 } catch {}
-function validResult(v) {
-  return (
-    scalar(v) &&
-    /^\d+(?:\.\d+)?$/.test(String(v).trim()) &&
-    +v <= Number.MAX_SAFE_INTEGER
-  );
-}
 function total(a, b) {
   return [a, b].every(validResult) ? +a + +b : null;
 }
@@ -164,7 +113,7 @@ const esc = (s) =>
 function save(next = data) {
   if (blocked && next === data) return false;
   try {
-    localStorage.setItem(key, JSON.stringify(next));
+    historyStore.write(next);
     return true;
   } catch {
     alert("Storage unavailable. Export your backup.");
@@ -335,7 +284,7 @@ function render() {
       },
     ).join(
       "",
-    )}</section><section><button onclick="backup()">Export JSON backup</button><label>Restore backup <input type=file accept=".json" onchange="restore(this.files[0])"></label><p>Data stays in this browser. Export regularly; clearing browser data can erase it.</p></section>`;
+    )}</section><section><button onclick="backup()">Export JSON backup</button><label>Import missing sessions <input type=file accept=".json" onchange="importMissing(this.files[0]);this.value=''"></label><p>Existing sessions stay here. Review conflicts before moving devices.</p><label>Restore backup (replace all) <input type=file accept=".json" onchange="restore(this.files[0])"></label><p>Data stays in this browser. Export regularly; clearing browser data can erase it.</p></section>`;
     app.insertAdjacentHTML("beforeend",sideProgress());
     showMetrics();
     showRecords();
@@ -475,17 +424,40 @@ function reset() {
 function backup() {
   let a = document.createElement("a");
   a.href = URL.createObjectURL(
-    new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+    new Blob([MissionHistory.exportJSON(data)], { type: "application/json" }),
   );
   a.download = "mission15-backup.json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+async function importMissing(file) {
+  if (!file) return;
+  if (blocked) return alert("History unreadable. Export any temporary changes and use Restore backup.");
+  try {
+    const incoming = parseHistory(await file.text());
+    const { next, added, conflicts } = MissionHistory.preview(data, incoming);
+    const kept = conflicts.map(id => {
+      const [w, d] = id.split("-");
+      return "Week " + w + " " + days[d];
+    });
+    const message = kept.length ? "\nKeeping local entries for " + kept.join(", ") + "." : "";
+    if (!added) return alert("No new sessions." + message);
+    if (!confirm("Import " + added + " missing sessions?" + message)) return;
+    if (!historyStore.unchanged())
+      return alert("History changed in another tab. Reload before importing.");
+    if (save(next)) {
+      data = next;
+      render();
+    }
+  } catch {
+    alert("Invalid backup");
+  }
+}
 async function restore(f) {
   if (!f) return;
   try {
     const d = parseHistory(await f.text());
-    if (confirm("Replace current training history?") && save(d)) {
+    if (confirm("Replace all training history on this device? This removes sessions missing from the backup.") && save(d)) {
       blocked = false;
       data = d;
       render();
@@ -650,5 +622,5 @@ function showMetrics() {
   if (!current) app.append(el);
 }
 
-if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
+if (!document.documentElement.hasAttribute("data-bundled") && "serviceWorker" in navigator && location.protocol.startsWith("http"))
   navigator.serviceWorker.register("./sw.js").catch(() => {});
