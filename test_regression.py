@@ -371,10 +371,11 @@ class Mission(unittest.TestCase):
     def test_illustrated(self):
         self.p.emulate_media(reduced_motion="no-preference")
         self.p.goto(self.url+"illustrated/")
-        for name in ("push-ups","squats","jumping-jacks"):
-            self.p.locator(f'[data-file="{name}"]').tap()
+        self.assertEqual(self.ev("list.length"),28)
+        for i in range(28):
+            self.p.select_option("#move",index=i)
             self.p.wait_for_function("player.currentTime>0 && player.loop && player.muted")
-            self.assertTrue(self.ev("player.src").endswith(name+".mp4"))
+            self.assertTrue(self.ev("player.currentSrc === new URL(list.value, location.href).href"))
         self.p.locator("a").tap()
         self.p.wait_for_url("**/?review=1&illustrated=1")
         self.clock()
@@ -387,7 +388,30 @@ class Mission(unittest.TestCase):
         self.assertTrue(self.ev("document.querySelector('article video').src.endsWith('illustrated/squats.mp4')"))
         self.ev("document.querySelector('article video').dispatchEvent(new Event('error'))")
         self.assertTrue(self.ev("document.querySelector('article video').src.endsWith(library['Bodyweight squats'].file)"))
-        self.assertFalse(self.ev("!!studies['Step jacks']"))
+        self.assertTrue(self.ev("studies['Step jacks'].endsWith('/step-jacks.mp4')"))
+        self.ev("choose(1,0)")
+        self.ev("document.querySelector('article:last-of-type video').dispatchEvent(new Event('error'))")
+        self.p.wait_for_function("document.querySelector('article:last-of-type img')?.naturalWidth > 0")
+
+    def test_illustrated_offline(self):
+        self.p.wait_for_function("navigator.serviceWorker.controller?.state==='activated'")
+        self.p.goto(self.url+"?review=1")
+        self.p.get_by_role("button",name="Settings").click()
+        self.p.locator("#illustratedSwitch").check()
+        self.p.locator("summary").click()
+        self.p.get_by_text("Save offline",exact=True).click()
+        self.p.wait_for_function("document.querySelector('output').textContent.includes('27 files saved')")
+        self.ctx.set_offline(True)
+        self.p.goto(self.url+"?review=1")
+        self.assertTrue(self.ev("illustrated && Object.keys(studies).length===27"))
+        self.assertTrue(self.ev("""async()=> (await Promise.all(Object.values(studies).map(async file=>{
+            const r=await fetch(file,{headers:{Range:'bytes=0-1'}});
+            return r.status===206 && (await r.blob()).size===2;
+        }))).every(Boolean)"""))
+        self.ev("choose(1,0);guideStart();skipStep()")
+        self.p.wait_for_function("document.querySelector('#guided video')?.videoWidth===960")
+        self.ev("guideClose();setIllustrated(false)")
+        self.assertTrue(self.ev("document.querySelector('article video').src.includes('/assets/')"))
 
     def test_guided_prep(self):
         self.p.emulate_media(reduced_motion="no-preference")

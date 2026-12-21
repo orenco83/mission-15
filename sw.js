@@ -1,11 +1,12 @@
 importScripts("./library.js");
-const CACHE = "mission15-v1.4.2";
+const CACHE = "mission15-v1.4.3";
 const shell = [
   "./",
   "./index.html",
   "./style.css",
   "./routines.png",
   "./review.html",
+  "./illustrated/index.html",
   "./manifest.json",
   "./icon.svg",
   "./apple-touch-icon.png",
@@ -66,8 +67,8 @@ self.addEventListener("fetch", (event) => {
 });
 
 const mediaURLs = new Set(
-  Object.values(library).map(
-    (entry) => new URL(entry.file, self.registration.scope).href,
+  [...Object.values(library).map(entry => entry.file), ...Object.values(studies)].map(
+    file => new URL(file, self.registration.scope).href,
   ),
 );
 async function mediaResponse(request) {

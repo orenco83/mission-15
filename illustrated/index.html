@@ -15,29 +15,41 @@ button[aria-pressed=true]{background:var(--sea);color:white}
 <h1>Illustrated previews</h1>
 <p>Technique unverified · For visual review only</p>
 <video controls playsinline muted loop aria-label="Push-ups" src="push-ups.mp4"></video>
+<label for="move">Movement</label>
+<select id="move" style="width:100%;padding:12px;background:white;border-radius:14px"></select>
 <div class="choices">
-<button data-file="push-ups" aria-pressed="true">Push-ups</button>
-<button data-file="squats" aria-pressed="false">Squats</button>
-<button data-file="jumping-jacks" aria-pressed="false">Jumping jacks</button>
+<button id="prev">← Previous</button>
+<button id="next">Next →</button>
 </div>
-<p>Try illustrated push-ups on Monday and squats on Wednesday. Jumping jacks are a separate study. Your program keeps the low-impact step jacks.</p>
+<p id="info" aria-live="polite"></p>
 <a href="../?review=1&illustrated=1">Try in Workout →</a>
 </main>
+<script src="../library.js"></script>
 <script>
 const player = document.querySelector("video");
-const choices = document.querySelectorAll(".choices button");
-function playClip() {
-  player.muted = true;
-  player.play().catch(() => {}); // Native controls remain available.
+const list = document.querySelector("#move");
+const info = document.querySelector("#info");
+for (const [name, file] of Object.entries(studies)) {
+  list.add(new Option(name, "../" + file));
 }
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) playClip();
-for (const button of choices) {
-  button.onclick = () => {
-    for (const item of choices) item.setAttribute("aria-pressed", String(item === button));
-    player.setAttribute("aria-label", button.textContent);
-    player.src = button.dataset.file + ".mp4";
-    playClip();
+list.add(new Option("Jumping jacks · bonus", "jumping-jacks.mp4"));
+function show(play) {
+  const name = list.selectedOptions[0].text;
+  info.textContent = library[name]?.description ||
+    "Online bonus only. Your workout keeps the low-impact step jacks.";
+  player.setAttribute("aria-label", name);
+  player.src = list.value;
+  player.muted = true;
+  if (play) player.play().catch(() => {});
+}
+player.onerror = () => {info.textContent = "Preview unavailable. Check your connection or offline downloads."};
+list.onchange = () => show(true);
+for (const [id, direction] of [["prev",-1],["next",1]]) {
+  document.getElementById(id).onclick = () => {
+    list.selectedIndex = (list.selectedIndex + direction + list.length) % list.length;
+    show(true);
   };
 }
+show(!matchMedia("(prefers-reduced-motion: reduce)").matches);
 </script>
 </html>

@@ -39,3 +39,6 @@ All 20 Chromium tests passed locally with python -m unittest -v. The mobile layo
 
 ## Illustrated prototypes
 `test_illustrated` checks all three gallery loops, the guided prep transition, an error-triggered fallback and the step-jack exclusion. On iPhone check inline autoplay, reduced motion, replay at loop boundaries, offline fallback and returning to ordinary workouts. Review all poses with a qualified professional before release.
+
+## Full illustrated library
+The gallery test now starts each of the 27 exercises plus the separate jumping-jack bonus and checks both MP4 and PNG fallback paths. The illustrated offline test checks persistence, all 27 byte range requests, guided playback and switching back. On a physical iPhone check inline playback, the native movement picker, reduced motion, and reopening after downloading each style.

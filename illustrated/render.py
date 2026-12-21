@@ -50,9 +50,9 @@ def landscape():
     poly('#427977',(60,365),(580,365),(558,332),(82,332))
     stroke('#82b6a7',(87,359),(553,359),1)
 
-def face(s,t,front=False):
+def face(s,t,front=False,up=False):
     h=point(s,48,t)
-    def p(x,y): return point(point(h,x,t+pi/2),-y,t)
+    def p(x,y): return point(point(h,-x if up else x,t+pi/2),-y,t)
     stroke(shade,s,p(3,10),12)
     stroke(tan,p(0,-5),p(0,8),19,16)
     if not front: poly(tan,p(-14,-3),p(-21,9),p(-10,10))
@@ -167,20 +167,21 @@ scale,origin=1,(0,0)
 bg=Image.new('RGB',(1920,1200),'#faf4e5')
 d=ImageDraw.Draw(bg)
 landscape()
-for name,frames in [('push-ups',108),('squats',108),('jumping-jacks',120)]:
-    with Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','960x600',
-                '-r','30','-i','-','-c:v','libx264','-crf','17','-pix_fmt','yuv420p',
-                '-movflags','+faststart',name+'.mp4'],stdin=PIPE) as proc:
-        for i in range(frames):
-            img=bg.copy()
-            d=ImageDraw.Draw(img)
-            scale,origin=1,(0,0)
-            if name=='jumping-jacks':
-                scale,origin=.745,(81.6,90.5)
-                jack((i*3/frames)%1)
-            else:
-                if name=="squats": scale,origin=.86,(44.8,49.7)
-                side(name=='push-ups',(1-cos(2*pi*i/frames))/2)
-            if i in (0,20,54): img.resize((320,200)).save('/tmp/'+name+str(i)+'.png')
-            proc.stdin.write(img.resize((960,600),Image.Resampling.LANCZOS).tobytes())
-    if proc.returncode: raise SystemExit(proc.returncode)
+if __name__ == "__main__":
+    for name,frames in [('push-ups',108),('squats',108),('jumping-jacks',120)]:
+        with Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','960x600',
+                    '-r','30','-i','-','-c:v','libx264','-crf','17','-pix_fmt','yuv420p',
+                    '-movflags','+faststart',name+'.mp4'],stdin=PIPE) as proc:
+            for i in range(frames):
+                img=bg.copy()
+                d=ImageDraw.Draw(img)
+                scale,origin=1,(0,0)
+                if name=='jumping-jacks':
+                    scale,origin=.745,(81.6,90.5)
+                    jack((i*3/frames)%1)
+                else:
+                    if name=="squats": scale,origin=.86,(44.8,49.7)
+                    side(name=='push-ups',(1-cos(2*pi*i/frames))/2)
+                if i in (0,20,54): img.resize((320,200)).save('/tmp/'+name+str(i)+'.png')
+                proc.stdin.write(img.resize((960,600),Image.Resampling.LANCZOS).tobytes())
+        if proc.returncode: raise SystemExit(proc.returncode)

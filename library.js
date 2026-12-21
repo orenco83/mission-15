@@ -290,3 +290,9 @@ for (const entry of [
     ...entry,
   };
 }
+
+// Unreviewed illustrated alternatives. Jumping jacks are gallery-only.
+const studies = Object.fromEntries(Object.keys(library).map(name => [
+  name, "illustrated/" + (name === "Bodyweight squats" ? "squats" :
+    name.toLowerCase().replace(/ /g, "-")) + ".mp4"
+]));

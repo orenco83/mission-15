@@ -13,6 +13,9 @@ MISSION 15 is a mobile-first eight-week beginner calisthenics PWA. Version 1.2. 
 See [TEST_PLAN.md](TEST_PLAN.md) for local Chromium setup and [AUDIT.md](AUDIT.md) for findings. Bump the worker cache when changing any shell asset.
 
 ## Illustrated studies
-Open [the prototype gallery](illustrated/index.html) on a local server. Use its Workout link to try the push-up and squat studies during prep and exercise. The URL requires both `review=1` and `illustrated=1` for this opt-in path on a fresh installation. Returning to the standard URL restores normal media selection. The optional illustrations stream online and fall back to the original preview clips. Offline downloads still contain the original library. Jumping jacks are gallery-only. Step jacks remain unchanged.
 
-Run `python render.py` inside illustrated/ with Pillow and FFmpeg (libx264) installed to rebuild the muted H.264 loops.
+Open [the gallery](illustrated/index.html) on a local server to view all 27 exercises and the bonus jumping jacks. Follow the Workout link or enable **Show AI exercise previews** and **Use illustrated instructor** in Settings. The workout still uses step jacks. Each illustration is a visual study awaiting professional review.
+
+An explicit style choice in Settings persists on the device. The link `?review=1&illustrated=1` previews illustrations and `?review=1&illustrated=0` previews the original library. Offline demonstrations saves the selected style. Save each style separately if you want both available offline. Remove downloads clears both. An unavailable illustration falls back to its original clip or still, then to the schematic.
+
+Run `python render.py` and `python movements.py` in illustrated/ with Pillow and FFmpeg (libx264) installed to rebuild all muted H.264 loops. The three GIF contact sheets synchronize each movement cycle for visual comparison. Use the MP4s to assess timing.

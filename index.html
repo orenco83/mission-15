@@ -28,6 +28,10 @@
     <p hidden id="preferenceNote">
       Could not save your preview choice on this device.
     </p>
+    <div id="styleChoice" hidden>
+      <label><input type="checkbox" id="illustratedSwitch" onchange="setIllustrated(this.checked)">Use illustrated instructor</label>
+      <a href="illustrated/index.html">Browse illustrations</a>
+    </div>
     <p hidden id="review">
       AI movement review
       <a href="review.html">All movements</a> ·
@@ -36,7 +40,7 @@
     <details hidden id="downloads">
       <summary>Offline demonstrations</summary>
       <p>
-        Save this library on this device (up to 16 MB). Removing it keeps your
+        Save the selected style (up to 16 MB per style). Removing both styles keeps your
         workout history.
       </p>
       <div class="flex">
