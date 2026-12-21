@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Illustrated previews · Mission 15</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+video{width:100%;border-radius:20px;background:#faf4e5}
+.choices{display:flex;gap:6px;margin:14px 0 28px}
+.choices button{flex:1;padding:8px 4px;background:white;font-size:14px}
+button[aria-pressed=true]{background:var(--sea);color:white}
+</style>
+<main>
+<p>MISSION 15 · MOVEMENT STUDIES</p>
+<h1>Illustrated previews</h1>
+<p>Technique unverified · For visual review only</p>
+<video controls playsinline muted loop aria-label="Push-ups" src="push-ups.mp4"></video>
+<div class="choices">
+<button data-file="push-ups" aria-pressed="true">Push-ups</button>
+<button data-file="squats" aria-pressed="false">Squats</button>
+<button data-file="jumping-jacks" aria-pressed="false">Jumping jacks</button>
+</div>
+<p>Try illustrated push-ups on Monday and squats on Wednesday. Jumping jacks are a separate study. Your program keeps the low-impact step jacks.</p>
+<a href="../?review=1&illustrated=1">Try in Workout →</a>
+</main>
+<script>
+const player = document.querySelector("video");
+const choices = document.querySelectorAll(".choices button");
+function playClip() {
+  player.muted = true;
+  player.play().catch(() => {}); // Native controls remain available.
+}
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) playClip();
+for (const button of choices) {
+  button.onclick = () => {
+    for (const item of choices) item.setAttribute("aria-pressed", String(item === button));
+    player.setAttribute("aria-label", button.textContent);
+    player.src = button.dataset.file + ".mp4";
+    playClip();
+  };
+}
+</script>
+</html>

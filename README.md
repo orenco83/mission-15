@@ -11,3 +11,8 @@ MISSION 15 is a mobile-first eight-week beginner calisthenics PWA. Version 1.2. 
 
 ## Regression tests
 See [TEST_PLAN.md](TEST_PLAN.md) for local Chromium setup and [AUDIT.md](AUDIT.md) for findings. Bump the worker cache when changing any shell asset.
+
+## Illustrated studies
+Open [the prototype gallery](illustrated/index.html) on a local server. Use its Workout link to try the push-up and squat studies during prep and exercise. The URL requires both `review=1` and `illustrated=1` for this opt-in path on a fresh installation. Returning to the standard URL restores normal media selection. The optional illustrations stream online and fall back to the original preview clips. Offline downloads still contain the original library. Jumping jacks are gallery-only. Step jacks remain unchanged.
+
+Run `python render.py` inside illustrated/ with Pillow and FFmpeg (libx264) installed to rebuild the muted H.264 loops.

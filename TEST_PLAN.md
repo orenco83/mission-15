@@ -36,3 +36,6 @@ The guided prep update passed all 18 Chromium tests. Additional coverage include
 
 ## Mobile redesign
 All 20 Chromium tests passed locally with python -m unittest -v. The mobile layout test covers day selection, exercise expansion and horizontal overflow at 320 and 390 pixels. On physical iPhone Safari and installed mode, check safe areas, keyboard access during logging, autoplay, audio and offline reopening.
+
+## Illustrated prototypes
+`test_illustrated` checks all three gallery loops, the guided prep transition, an error-triggered fallback and the step-jack exclusion. On iPhone check inline autoplay, reduced motion, replay at loop boundaries, offline fallback and returning to ordinary workouts. Review all poses with a qualified professional before release.

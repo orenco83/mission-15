@@ -32,6 +32,7 @@ class Mission(unittest.TestCase):
         cls.addClassCleanup(tmp.cleanup)
         cls.root = Path(tmp.name) / "mission-15"
         cls.root.mkdir()
+        shutil.copytree("illustrated", cls.root / "illustrated")
         shutil.copytree("assets", cls.root / "assets")
         for pattern in ("*.css", "*.js", "*.html", "*.png", "*.svg", "manifest.json"):
             for f in Path(".").glob(pattern):
@@ -366,6 +367,27 @@ class Mission(unittest.TestCase):
         self.assertEqual(skip.inner_text(),"Skip step")
         self.ev("for(let i=0;i<7;i++)skipStep()")
         self.assertEqual(self.ev("[idx,remaining,timer,record().done]"),[7,0,None,False])
+
+    def test_illustrated(self):
+        self.p.emulate_media(reduced_motion="no-preference")
+        self.p.goto(self.url+"illustrated/")
+        for name in ("push-ups","squats","jumping-jacks"):
+            self.p.locator(f'[data-file="{name}"]').tap()
+            self.p.wait_for_function("player.currentTime>0 && player.loop && player.muted")
+            self.assertTrue(self.ev("player.src").endswith(name+".mp4"))
+        self.p.locator("a").tap()
+        self.p.wait_for_url("**/?review=1&illustrated=1")
+        self.clock()
+        self.ev("choose(1,0);guideStart();advance(115000)")
+        self.p.wait_for_function("document.querySelector('#guided video')?.currentTime>0")
+        self.assertTrue(self.ev("preparing() && document.querySelector('#guided video').src.endsWith('illustrated/push-ups.mp4')"))
+        self.ev("advance(5000)")
+        self.assertFalse(self.ev("preparing()"))
+        self.ev("guideClose();choose(1,2)")
+        self.assertTrue(self.ev("document.querySelector('article video').src.endsWith('illustrated/squats.mp4')"))
+        self.ev("document.querySelector('article video').dispatchEvent(new Event('error'))")
+        self.assertTrue(self.ev("document.querySelector('article video').src.endsWith(library['Bodyweight squats'].file)"))
+        self.assertFalse(self.ev("!!studies['Step jacks']"))
 
     def test_guided_prep(self):
         self.p.emulate_media(reduced_motion="no-preference")

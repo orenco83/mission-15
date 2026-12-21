@@ -49,6 +49,23 @@ function available(name) {
     (reviewing && validAsset(name, entry) && entry.review === "pending")
   );
 }
+const studies = {
+  "Push-ups": "illustrated/push-ups.mp4",
+  "Bodyweight squats": "illustrated/squats.mp4",
+};
+function studyError(video) {
+  if (!video.dataset.fallback) {
+    video.hidden = true;
+    video.nextElementSibling.hidden = false;
+    return;
+  }
+  video.previousElementSibling.textContent = "AI preview · technique unverified";
+  video.src = video.dataset.fallback;
+  delete video.dataset.fallback;
+  if (video.dataset.running === "yes" && !video.dataset.manual &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches)
+    video.play().catch(() => {});
+}
 function exerciseMedia(name, inGuide = false) {
   const fallback =
     "<div><small>Schematic · realistic video unavailable</small>" +
@@ -68,16 +85,23 @@ function exerciseMedia(name, inGuide = false) {
   }
   const clip = library[name],
     label = esc(clip.description);
+  const study = reviewing && new URLSearchParams(location.search).get("illustrated") === "1"
+    ? studies[name] : null;
   const error =
     'onerror="this.hidden=true;this.nextElementSibling.hidden=false"';
   const ready = "this.nextElementSibling.hidden=true";
-  const preview = approvedClip(name)
+  const preview = study
+    ? "<small>Illustrated study · technique unverified</small>"
+    : approvedClip(name)
     ? ""
     : "<small>AI preview · technique unverified</small>";
+  const videoError = study
+    ? `data-fallback="${clip.file}" onerror="studyError(this)"`
+    : error;
   const media =
     clip.seconds === 0
       ? `<img class="pose study" alt="${label}" loading="lazy" src="${clip.file}" onload="${ready}" ${error}>`
-      : `<video class="pose study" controls playsinline muted loop preload="metadata" aria-label="${label}" src="${clip.file}" onloadeddata="${ready}" ${error}></video>`;
+      : `<video class="pose study" controls playsinline muted loop preload="metadata" aria-label="${label}" src="${study || clip.file}" onloadeddata="${ready}" ${videoError}></video>`;
   return (
     "<div>" +
     preview +
