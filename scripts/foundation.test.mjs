@@ -49,3 +49,17 @@ test("web and bundled assets use the same library and distinct offline strategie
     assert.equal(read(root+"history-store.js"),read("history-store.js"));
   }
 });
+
+import {reconcile} from "../src/sync.mjs";
+
+test("independent sessions merge, simultaneous edits need a choice", () => {
+  const round = value => ({results:{"0-0":value}});
+  const base = {"1-0":round("1"), "1-1":round("2")};
+  const local = {...base,"1-1":round("4"),"1-2":round("5")};
+  const remote = {"1-0":round("3"),"1-1":round("6")};
+  const {result, conflicts} = reconcile(base,local,remote);
+  assert.deepEqual(conflicts,["1-1"]);
+  assert.deepEqual(result, {...remote,"1-2":round("5")});
+  assert.equal(local["1-1"].results["0-0"],"4");
+  assert.deepEqual(reconcile(result,result,result).conflicts,[]);
+});

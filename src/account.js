@@ -1,0 +1,291 @@
+import { initializeApp } from "firebase/app";
+import {
+  getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  sendEmailVerification, sendPasswordResetEmail, signInWithPopup, GoogleAuthProvider,
+  updateProfile, signOut, deleteUser, connectAuthEmulator, reload, getIdToken
+} from "firebase/auth";
+import {
+  getFirestore, doc, getDoc, runTransaction, deleteDoc, connectFirestoreEmulator
+} from "firebase/firestore/lite";
+import {reconcile} from "./sync.mjs";
+
+// app.js owns the existing workout state. This staging-only adapter changes
+// namespaces before any account data is displayed or saved.
+const panel = document.querySelector("#accountPanel");
+const body = panel.querySelector("#accountBody");
+const button = document.querySelector("#accountButton");
+const message = document.querySelector("#accountMessage");
+const closeButton = document.querySelector("#closeAccount");
+const project = "mission15-staging";
+const local = ["localhost","127.0.0.1"].includes(location.hostname);
+let auth, database, user, busy = false, autoTimer, generation = 0;
+const status = text => { message.textContent = text; };
+const namespace = uid => "mission15-account-" + uid;
+const baseKey = () => historyNamespace + "-synced";
+const syncEnabled = () => {
+  try { return !!user?.emailVerified && localStorage.getItem(baseKey()) !== null; }
+  catch { return false; }
+};
+const current = () => user && user.uid === auth.currentUser?.uid && historyNamespace === namespace(user.uid);
+const cycle = () => doc(database, "users", user.uid, "cycles", "legacy");
+const errorText = {
+  "auth/invalid-email":"Check the email address.",
+  "auth/weak-password":"Choose a stronger password with at least eight characters.",
+  "auth/popup-blocked":"Allow pop-ups for this site and try again.",
+  "auth/popup-closed-by-user":"Google sign-in canceled.",
+  "auth/invalid-credential":"Check your credentials or reset your password.",
+  "auth/too-many-requests":"Too many requests. Please wait before trying again.",
+  "auth/network-request-failed":"Check your connection and retry.",
+  "auth/requires-recent-login":"Sign out and sign in again before deleting.",
+  "auth/operation-not-allowed":"This sign-in provider is not enabled on staging yet.",
+  "auth/configuration-not-found":"Firebase sign-in is awaiting setup. Guest workouts still work.",
+  "permission-denied":"Cloud access unavailable. Check email verification and staging setup.",
+  "unavailable":"Cloud unavailable. Your local changes are still here.",
+  "changed":"History changed during sync. Please retry.",
+  "auth/email-already-in-use":"Could not register. Try signing in or resetting your password.",
+};
+
+function controls(disabled) {
+  for (const el of panel.querySelectorAll("button,input")) el.disabled = disabled;
+}
+async function perform(job) {
+  if (busy) return;
+  busy = true;
+  controls(true);
+  status("Working…");
+  try {
+    await job();
+  } catch (error) {
+    status(errorText[error.code] || "Could not finish. Check the connection and try again.");
+  } finally {
+    busy = false;
+    controls(false);
+  }
+}
+function action(id, job) {
+  body.querySelector("#" + id).onclick = () => perform(job);
+}
+function switchUser(next) {
+  clearTimeout(autoTimer);
+  generation++;
+  if (next === null && user === undefined) {
+    user = null;
+    renderAccount();
+    status("");
+    return;
+  }
+  if (guided) guideClose();
+  reset();
+  user = next;
+  historyNamespace = user ? namespace(user.uid) : key;
+  data = {};
+  blocked = false;
+  try { data = historyStore.read(); } catch { blocked = true; }
+  view("today");
+  renderAccount();
+  status(blocked ? "Local history unavailable. Restore a backup before syncing." : "");
+  if (syncEnabled()) schedule();
+}
+function renderAccount(register = false) {
+  button.textContent = user?.displayName || (user ? "Account" : "Sign in");
+  if (!user) {
+    body.innerHTML = `
+      <p>Guest workouts stay on this device. Sign in for a separate profile and optional cloud sync.</p>
+      <button class="wide" id="google">Continue with Google</button>
+      <form id="credentials">
+        <label>Email<input required type="email" autocomplete="email" id="email"></label>
+        <label>Password<input required type="password" autocomplete="${register ? "new-password":"current-password"}"
+          id="password" ${register ? 'minlength="8" placeholder="At least 8 characters"' : ""}></label>
+        <button class="primary wide">${register ? "Create account" : "Sign in with email"}</button>
+      </form>
+      <button id="mode" class="link">${register ? "Already registered? Sign in" : "Create an account"}</button>
+      <button id="forgot" class="link">Reset password</button>
+      <button id="guest" class="wide">Continue as guest</button>`;
+    const email = body.querySelector("#email");
+    const password = body.querySelector("#password");
+    body.querySelector("#guest").onclick = () => panel.close();
+    body.querySelector("#mode").onclick = () => { renderAccount(!register); status(""); };
+    action("google", () => signInWithPopup(auth, new GoogleAuthProvider()));
+    body.querySelector("form").onsubmit = event => {
+      event.preventDefault();
+      perform(async () => {
+        if (register) {
+          const result = await createUserWithEmailAndPassword(auth,email.value.trim(),password.value);
+          await sendEmailVerification(result.user);
+          status("Open the verification email, then tap Check verification.");
+        } else await signInWithEmailAndPassword(auth,email.value.trim(),password.value);
+      });
+    };
+    action("forgot", async () => {
+      if (!email.value.trim() || !email.validity.valid) return status("Enter your email first.");
+      try { await sendPasswordResetEmail(auth,email.value.trim()); }
+      catch (e) { if (e.code !== "auth/user-not-found") throw e; }
+      status("If the email is registered, check your inbox for a reset link.");
+    });
+    return;
+  }
+
+  body.innerHTML = `
+    <p id="identity"></p>
+    <label>Display name<input type="text" id="nickname" autocomplete="nickname" maxlength="40"></label>
+    <button class="link" id="profile">Save name</button>
+    ${user.emailVerified ? `
+      <p>Sync includes workouts, side logs, effort and body measurements. Use test data only.</p>
+      <button class="primary wide" id="sync">${syncEnabled() ? "Sync now" : "Enable cloud sync"}</button>
+      ${syncEnabled() ? '<button class="link" id="stop">Pause automatic sync</button>' : ""}
+    ` : `<p>Verify your email to unlock cloud sync.</p>
+      <button id="check">Check verification</button>
+      <button class="link" id="resend">Resend email</button>`}
+    <button class="wide" id="copyGuest">Copy missing guest sessions</button>
+    <p>Sessions stay on this device under your account after sign-out. Export a backup in Progress before clearing site data.</p>
+    <button id="logout">Sign out</button>
+    <button id="remove" class="link danger">Delete account</button>`;
+  body.querySelector("#identity").textContent = user.email;
+  const nickname = body.querySelector("#nickname");
+  nickname.value = user.displayName || "";
+  action("profile", async () => {
+    await updateProfile(user,{displayName:nickname.value.trim()});
+    renderAccount();
+    status("Name saved.");
+  });
+  if (user.emailVerified) {
+    action("sync", () => sync(true));
+    if (syncEnabled()) action("stop", () => {
+      clearTimeout(autoTimer);
+      localStorage.removeItem(baseKey());
+      renderAccount();
+      status("Automatic sync paused. Cloud history retained.");
+    });
+  } else {
+    action("resend", async () => {
+      await sendEmailVerification(user);
+      status("Verification email sent.");
+    });
+    action("check", async () => {
+      await reload(user);
+      await getIdToken(user,true);
+      renderAccount();
+      status(user.emailVerified ? "Verified." : "Check your inbox and open the link first.");
+    });
+  }
+  action("copyGuest", () => {
+    if (!current() || blocked || !historyStore.unchanged()) return status("Reload before copying.");
+    const guest = parseHistory(localStorage.getItem(key) || "{}");
+    const {added,next,conflicts} = MissionHistory.preview(data,guest);
+    if (!added) return status("No missing guest sessions.");
+    if (confirm(`Copy ${added} sessions including any measurements to this account? ${conflicts.length} conflicts stay unchanged. Enabled sync will upload the copies.`) && save(next)) {
+      data = next;
+      render();
+      status("Guest sessions copied. Originals retained.");
+    } else status("Nothing copied.");
+  });
+  action("logout", () => signOut(auth));
+  action("remove", async () => {
+    if (!current() || !confirm("Delete this account, its cloud history and its local history on this device? Guest data stays.")) return status("Deletion canceled.");
+    const uid = user.uid;
+    if (Date.now()-Date.parse(user.metadata.lastSignInTime) > 270000)
+      return status("Sign out and sign in again before deleting.");
+    clearTimeout(autoTimer);
+    if (user.emailVerified) await deleteDoc(cycle());
+    await deleteUser(user);
+    localStorage.removeItem(namespace(uid));
+    localStorage.removeItem(namespace(uid)+"-synced");
+    status("Account deleted. Clear site data on other devices.");
+  });
+}
+
+async function sync(manual) {
+  if (!current() || blocked || !user.emailVerified || !historyStore.unchanged())
+    return status("Reload before syncing. Local data has changed.");
+  if (!manual && !syncEnabled()) return;
+  if (manual && !syncEnabled() && !confirm("Sync this account’s workouts and measurements with Firebase in the US? Automatic sync can be paused. Guest data stays separate."))
+    return status("Sync remains off.");
+  const version = generation;
+  const ref = cycle();
+  const snapshot = JSON.stringify(data);
+  const check = () => {
+    if ((!manual && (timer || guided || document.activeElement?.matches("input,textarea"))) || version !== generation || !current() || snapshot !== JSON.stringify(data) || !historyStore.unchanged())
+      throw Object.assign(new Error(),{code:"changed"});
+  };
+  const previous = parseHistory(localStorage.getItem(baseKey()) || "{}");
+  const docSnap = await getDoc(ref);
+  check();
+  const revision = docSnap.data()?.revision || 0;
+  const remote = parseHistory(docSnap.exists() ? docSnap.data().history : "{}");
+  const {result, conflicts} = reconcile(previous,data,remote);
+  if (conflicts.length && !manual) return status("Sync needs review. Open Account and tap Sync now.");
+  for (const id of conflicts) {
+    const [w,d] = id.split("-");
+    const choice = prompt(`Week ${w} ${days[d]} changed on both devices. Type LOCAL to keep this device or CLOUD to keep the cloud session. Cancel to leave both unchanged.`);
+    if (choice?.toUpperCase() === "LOCAL") result[id] = data[id];
+    else if (choice?.toUpperCase() !== "CLOUD") return status("Sync canceled.");
+  }
+  const history = JSON.stringify(result);
+  if (history !== JSON.stringify(remote)) {
+    await runTransaction(database, async tx => {
+      const latest = await tx.get(ref);
+      check();
+      if ((latest.data()?.revision || 0) !== revision) throw Object.assign(new Error(),{code:"changed"});
+      tx.set(ref,{revision:revision+1,history});
+    });
+  }
+  check();
+  historyStore.write(result);
+  localStorage.setItem(baseKey(),history);
+  data = result;
+  render();
+  renderAccount();
+  status("Synced just now.");
+}
+function schedule() {
+  clearTimeout(autoTimer);
+  if (!syncEnabled()) return;
+  autoTimer = setTimeout(() => {
+    if (busy || timer || guided || panel.open || document.hidden ||
+        document.activeElement?.matches("input,textarea")) return schedule();
+    perform(() => sync(false));
+  }, 2500);
+}
+
+async function init() {
+  let config = {projectId:"demo-mission15",apiKey:"demo-key",authDomain:"localhost"};
+  if (!local) {
+    // Firebase's public Hosting settings are safe to reuse on offline launches.
+    const cache = "mission15-public-settings";
+    try {
+      config = await fetch("/__/firebase/init.json", {signal:AbortSignal.timeout(8000)})
+        .then(response => response.json());
+    } catch {
+      config = JSON.parse(localStorage.getItem(cache));
+    }
+    if (config?.projectId !== project) throw new Error("Missing staging config");
+    try { localStorage.setItem(cache,JSON.stringify(config)); } catch {}
+  }
+  if (!local && (config.projectId !== project || location.hostname !== project+".web.app"))
+    throw new Error("Unexpected site");
+  const firebase = initializeApp({...config,authDomain:local ? "localhost" : location.hostname});
+  auth = getAuth(firebase);
+  database = getFirestore(firebase);
+  if (local) {
+    connectAuthEmulator(auth,"http://127.0.0.1:9099",{disableWarnings:true});
+    connectFirestoreEmulator(database,"127.0.0.1",8080);
+  }
+  onAuthStateChanged(auth,next => {
+    if (user?.uid !== next?.uid || user === undefined) switchUser(next);
+  });
+  window.addEventListener("mission-saved",schedule);
+  window.addEventListener("online",schedule);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) schedule(); });
+}
+button.onclick = () => {
+  if (timer) return alert("Pause your workout first.");
+  if (steps[idx] && !confirm("Switching accounts ends this paused timer. Continue to your account?")) return;
+  panel.showModal();
+};
+closeButton.onclick = () => panel.close();
+panel.addEventListener("close", () => {
+  if (!user && auth) renderAccount();
+});
+panel.oncancel = event => { if (busy) event.preventDefault(); };
+status("Connecting…");
+init().catch(() => status("Sign-in unavailable. Continue as a guest or reconnect and reload."));

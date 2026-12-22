@@ -1,0 +1,18 @@
+<dialog id="accountPanel" aria-labelledby="accountTitle">
+  <div class="row"><h2 id="accountTitle">Your account</h2><button id="closeAccount">Done</button></div>
+  <div id="accountBody"></div>
+  <p id="accountMessage" role="status"></p>
+</dialog>
+<style>
+#accountPanel{padding:24px;max-width:480px}
+#accountPanel button{margin-top:7px}
+#accountPanel form{margin:10px 0}
+#accountPanel label{font-weight:600}
+#accountPanel .wide{display:block;width:100%}
+#accountPanel .link{background:none;color:var(--sea);padding-inline:4px}
+#accountPanel .danger{color:#943322}
+#accountPanel p{font-size:14px;margin-top:10px;overflow-wrap:anywhere}
+#accountPanel #accountMessage{font-weight:600;color:var(--sea)}
+#accountButton{margin-left:auto;max-width:36%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--sea);background:var(--mint);padding:0 12px;font-size:14px}
+</style>
+<script defer src="./account.js"></script>

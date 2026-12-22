@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
+import { rmSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import { dirname } from "node:path";
 import vm from "node:vm";
 
@@ -23,9 +23,11 @@ for (const target of ["web", "mobile"]) {
   }
   for (const entry of readdirSync(root, { recursive: true })) {
     const path = entry.replaceAll("\\", "/");
+    if (target === "web" && path === "account.js") continue;
     if (!files.some(f => f === path || f.startsWith(path + "/")))
       throw Error("Unexpected build output, inspect before rebuilding " + root + "/" + path);
   }
+  if (target === "web") rmSync(root + "/account.js", {force:true});
   for (const file of files) {
     let body = readFileSync(file);
     if (target === "mobile" && file === "index.html")

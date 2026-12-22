@@ -4,7 +4,7 @@
 
 [Prioritized backlog](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Cloud and native rollout](CLOUD.md) · [Verification](TEST_PLAN.md)
 
-Use Node 22 or 24. Run `npm ci --ignore-scripts` and `npm test` to compile the shared history module and build dist/web and dist/mobile. The checked-in PWA still works without npm. No login or cloud synchronization is active. Progress now offers an additive import for moving between devices or sites. Restore backup remains the full-replacement option.
+Use Node 22 or 24. Run `npm ci --ignore-scripts` and `npm test` to compile the shared history module and build dist/web and dist/mobile. The checked-in PWA still works without npm. Accounts and optional sync are limited to the Firebase staging build. See CLOUD.md for owner setup. Progress now offers an additive import for moving between devices or sites. Restore backup remains the full-replacement option.
 
 ## Mobile redesign
 Choose a week and day in Workout, then start a guided session or expand an exercise to review its cue and log results. Settings contains voice, AI preview and offline video options. The new layout uses style.css and locally cached routine illustrations. Workout data and JSON backups still use the existing format.

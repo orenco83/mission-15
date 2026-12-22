@@ -20,7 +20,7 @@ Side guidance uses the shared movement maps in library.js. The active half comes
 
 ## v2.0 foundation decisions
 
-The current UI remains a static PWA. A gradual React and TypeScript migration keeps one workout engine, one history schema and one exercise catalog. Use Capacitor for native packaging and platform APIs. Use Firebase Hosting, Authentication and Firestore when provisioned. No cloud SDK, account or analytics runs in this foundation.
+The current UI remains a static PWA. A gradual React and TypeScript migration keeps one workout engine, one history schema and one exercise catalog. Use Capacitor for native packaging and platform APIs. Use Firebase Hosting, Authentication and Firestore when provisioned. The separate staging build adds the accounts beta documented in CLOUD.md. The regular build remains guest-only.
 
 ### Implemented boundary
 

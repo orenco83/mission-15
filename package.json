@@ -11,5 +11,9 @@
   },
   "devDependencies": {
     "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "esbuild": "0.27.7",
+    "firebase": "12.19.0"
   }
 }
