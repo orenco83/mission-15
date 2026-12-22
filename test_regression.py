@@ -37,7 +37,10 @@ class Mission(unittest.TestCase):
         for pattern in ("*.css", "*.js", "*.html", "*.png", "*.svg", "manifest.json"):
             for f in Path(".").glob(pattern):
                 shutil.copy(f, cls.root)
-        server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=tmp.name))
+        # Allow parallel worker installation and media range requests.
+        class TestServer(ThreadingHTTPServer):
+            request_queue_size = 64
+        server = TestServer(("127.0.0.1", 0), partial(Handler, directory=tmp.name))
         cls.addClassCleanup(server.server_close)
         cls.addClassCleanup(server.shutdown)
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -565,6 +568,24 @@ class Mission(unittest.TestCase):
           attempts++;return Promise.reject(new Error('blocked'))};
           advance(35000);skipStep();tick();tick()""")
         self.assertEqual(self.ev("[attempts,remaining,document.querySelector('#guided video').controls]"),[1,5,True])
+
+    def test_guided_video_failure(self):
+        self.p.emulate_media(reduced_motion="no-preference")
+        self.p.wait_for_function("!!navigator.serviceWorker.controller")
+        self.assertEqual(self.ev("""async()=>{const r=await fetch(studies['Push-ups'],
+            {headers:{Range:'bytes=0-1'}});return [r.status,(await r.blob()).size]}"""),[206,2])
+        self.ctx.set_offline(True)
+        self.p.goto(self.url+"?review=1&illustrated=1")
+        self.ev("choose(1,0);guideStart();skipStep();skipStep();skipStep();skipStep();skipStep()")
+        self.p.wait_for_function("Number(document.querySelector('#demo canvas')?.dataset.frame)>0")
+        self.assertIn("Shoulder taps", self.p.inner_text("#guideControls"))
+        self.assertEqual(self.p.locator('#demo svg').count(),0)
+        self.ev("pause()")
+        frame = self.ev("document.querySelector('#demo canvas').dataset.frame")
+        self.p.wait_for_timeout(400)
+        self.assertEqual(self.ev("document.querySelector('#demo canvas').dataset.frame"),frame)
+        self.ev("start()")
+        self.p.wait_for_function("document.querySelector('#demo .sideCue').textContent.includes('LEFT')")
 
     def test_instructor_relaunch(self):
         self.p.goto(self.url+"?review=1&illustrated=1")

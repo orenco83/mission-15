@@ -321,10 +321,11 @@ const opposite = side => side === "Right" ? "Left" : "Right";
 function sideText(name, side) {
   return side.toUpperCase() + " · " + (timedSides[name]?.[1] || alternatingSides[name]);
 }
-function movementLabel(name, video) {
-  if (!video?.duration || !video.src.includes("/illustrated/")) return "Alternate sides";
+function movementLabel(name, video, frame) {
+  if (frame === undefined && (!video?.duration || !video.src.includes("/illustrated/"))) return "Alternate sides";
   const first = ["Shoulder taps", "Dead bugs", "Heel taps"].includes(name) ? "Right" : "Left";
-  return sideText(name, video.currentTime < video.duration / 2 ? first : opposite(first));
+  const early = frame === undefined ? video.currentTime < video.duration / 2 : Number(frame) < 20;
+  return sideText(name, early ? first : opposite(first));
 }
 
 // In the gallery and exercise list the user chooses a side. The guided
@@ -333,7 +334,7 @@ function displaySide(container, name, side) {
   const output = container.querySelector(".sideCue");
   if (!output) return;
   const text = timedSides[name] ? sideText(name, side) :
-    movementLabel(name, container.querySelector("video"));
+    movementLabel(name, container.querySelector("video"), container.querySelector("canvas")?.dataset.frame);
   if (output.textContent !== text) output.textContent = text;
   container.classList.toggle("mirror", !!timedSides[name] && timedSides[name][0] !== side);
 }
