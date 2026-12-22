@@ -106,15 +106,42 @@ with sync_playwright() as pw:
     b.wait_for_function("accountMessage.textContent.includes('canceled')")
     assert b.evaluate("record().results['0-0']")=="11"
     assert json.loads(call(url,None,token)["fields"]["history"]["stringValue"])["1-0"]["results"]["0-0"]=="10"
+    a.evaluate("choose(4,1);start();pause()")
     a.click("#logout")
     a.wait_for_selector("#mode")
-    assert a.evaluate("record().results['0-0']")=="8"
+    assert a.evaluate("data['1-0'].results['0-0']")=="8"
+    assert not a.locator("#recovery").count()
     a.fill("#email",email)
     a.click("#forgot")
     a.wait_for_function("accountMessage.textContent.includes('inbox')")
+    reset_code = next(c["oobCode"] for c in codes() if c["email"]==email and c["requestType"]=="PASSWORD_RESET")
+    replacement = uuid.uuid4().hex
+    call(auth_api+"resetPassword?key=demo-key",dict(oobCode=reset_code,newPassword=replacement))
+    try:
+        login()
+    except HTTPError as err:
+        assert err.code == 400
+    else:
+        raise AssertionError("Old password still valid")
+    password = replacement
+    assert login()["localId"] == info["localId"]
+    b.click("#logout")
+    b.wait_for_selector("#mode")
+    submit(b)
+    b.wait_for_selector("#sync")
+    b.evaluate("choose(2,0);start();pause()")
     b.click("#remove")
     b.wait_for_selector("#mode")
     assert b.evaluate("localStorage.getItem(key) === null")
+    assert b.evaluate("uid => !Object.keys(localStorage).some(k => k.includes(uid))",info["localId"])
+    assert not call(auth+"identitytoolkit.googleapis.com/v1/projects/demo-mission15/accounts:lookup",
+                    {"localId":[info["localId"]]},"owner").get("users")
+    try:
+        call(url,None,"owner")
+    except HTTPError as err:
+        assert err.code == 404
+    else:
+        raise AssertionError("Cloud history survives deletion")
     assert not errors,errors
     print("PASS guest isolation, verification, profile, sync, denied reads and writes, conflicts, reset and deletion")
     g = page(browser)
@@ -128,6 +155,7 @@ with sync_playwright() as pw:
     g.wait_for_selector("#sync")
     sync(g)
     g.click("#closeAccount")
+    google_uid = g.evaluate("historyNamespace.slice('mission15-account-'.length)")
     g.context.set_offline(True)
     g.evaluate("choose(2,0);put('0-0','15')")
     g.reload()
@@ -135,5 +163,7 @@ with sync_playwright() as pw:
     g.context.set_offline(False)
     g.wait_for_function("accountMessage.textContent.includes('Synced just now')",timeout=15000)
     assert not errors,errors
+    remote = call(url.replace(info["localId"],google_uid),None,"owner")
+    assert json.loads(remote["fields"]["history"]["stringValue"])["2-0"]["results"]["0-0"]=="15"
     print("PASS Google simulator, offline edits and reconnect")
     browser.close()
