@@ -535,6 +535,27 @@ class Mission(unittest.TestCase):
         self.ev("guideClose();setIllustrated(false)")
         self.assertTrue(self.ev("document.querySelector('article video').src.includes('/assets/')"))
 
+    def test_iphone_bird_dogs(self):
+        self.p.emulate_media(reduced_motion="no-preference")
+        self.p.goto(self.url+"?review=1&illustrated=1")
+        self.clock()
+        self.ev("""Object.defineProperty(navigator,'userAgent',{value:'iPhone'});
+            choose(1,1);guideStart();advance(151000)""")
+        self.p.wait_for_function("document.querySelector('#guided').preparedDemo.image.naturalWidth>0")
+        self.ev("advance(24000)")
+        self.assertEqual(self.ev("[remaining,preparing()]"),[5,True])
+        self.assertIn("Bird dogs",self.p.inner_text("#guideControls"))
+        self.assertEqual(self.p.locator("#guided video").count(),0)
+        self.p.wait_for_function("Number(document.querySelector('#demo canvas').dataset.frame)>0")
+        self.p.locator("#playPause").tap()
+        frame = self.ev("document.querySelector('#demo canvas').dataset.frame")
+        self.p.wait_for_timeout(300)
+        self.assertEqual(self.ev("document.querySelector('#demo canvas').dataset.frame"),frame)
+        self.p.locator("#playPause").tap()
+        self.ev("advance(5000)")
+        self.p.wait_for_function("Number(document.querySelector('#demo canvas').dataset.frame)>1")
+        self.assertEqual(self.ev("[idx,remaining]"),[3,30])
+
     def test_guided_prep(self):
         self.p.emulate_media(reduced_motion="no-preference")
         self.p.goto(self.url+"?review=1")

@@ -42,3 +42,5 @@ Choose **Use illustrated instructor** on the workout screen or during a guided e
 During guided preview workouts, video errors switch to the same exercise in an illustrated backup. The offline app shell includes these animations. Removing optional video downloads leaves them available. If the backup also fails, the written cue remains visible.
 
 Guided workouts use the workout Pause and Resume buttons for demonstrations. The next clip can load during warm-up or rest and starts muted in the five-second prep. With reduced motion enabled the guide keeps a still pose. Exercise cards retain video controls for individual review.
+
+On iPhone and iPad, illustrated guided workouts use locally drawn animation frames during prep and work. When the workout is paused, tap Resume to restart both. Reduce Motion keeps the demonstration still.

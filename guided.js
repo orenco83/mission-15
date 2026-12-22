@@ -276,10 +276,17 @@ function guidePaint() {
         if (prepared?.content === content && !prepared.node.querySelector("video")?.error)
           demo.append(...prepared.node.childNodes);
         else demo.insertAdjacentHTML("beforeend", content);
+        const frames = demo.querySelector("[data-frames]");
+        if (frames) guidedBackup(frames, n, prepared?.name === n ? prepared.image : null);
         demo.insertAdjacentHTML("beforeend", "<p>" + esc(cues[n]) + "</p>");
       } else {
         demo.innerHTML = scene(idx === 0 ? 7 : 6);
-        if (hasLeadIn()) {
+        const nextName = steps[idx+1]?.[3];
+        if (hasLeadIn() && useInstructorFrames(nextName)) {
+          const image = new Image();
+          image.src = instructorSheet(nextName);
+          el.preparedDemo = {image, name: nextName};
+        } else if (hasLeadIn()) {
           const node = document.createElement("div");
           const content = exerciseMedia(steps[idx + 1][3], true);
           node.innerHTML = content;
@@ -301,6 +308,7 @@ function guidePaint() {
         };
       }
     }
+    if (continuing && alternatingSides[n]) el.querySelector("#demo canvas")?.restartLoop?.();
     const clip = el.querySelector("#demo video");
     if (clip && alternatingSides[n]) {
       if (continuing && clip.src.includes("/illustrated/") && !clip.dataset.manual) clip.currentTime = 0;
