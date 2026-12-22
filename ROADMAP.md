@@ -8,10 +8,38 @@ The live GitHub Pages release includes 56 sessions, 27 illustrated and realistic
 | 2.0 foundation | Keep progress when changing devices or domains | One tested history contract, additive backup transfer, reproducible web and mobile assets. Establish a permanent nonproduction URL before changing the public host. |
 | 2.0 shared client | Same workout experience on three platforms | Extract the timer and program, introduce React one screen at a time and run packaged builds on iOS and Android. |
 | 2.1 accounts | Sign in optionally and recover history | Guest workouts remain available offline. Account isolation, migration consent, deletion, recovery and conflict tests pass. |
-| 2.2 experience | Choose a program and build a routine | Onboarding, dashboard, accessible completion summary, calendar, notifications and opt-out controls. |
+| 2.2 experience | Choose a program and build a routine | Onboarding, dashboard, profile, accessible completion summary, achievements, streaks, calendar, notifications and opt-out controls. |
 | 2.3 training | Adjust difficulty safely | Reviewed alternatives and progression preserve the original 15-minute plan. |
 | 3.0 store release | Install a signed app | TestFlight and Play closed testing, privacy disclosures, crash recovery, accessibility and review approval. |
 | Later | Evaluate subscriptions and health integrations | Validate demand, privacy obligations and cost before committing. |
+
+## Delivery status
+
+[Staging](https://mission15-staging.web.app/) through [PR #11](https://github.com/orenco83/mission-15/pull/11) · [Test evidence](TEST_PLAN.md) · [Deployment and rollback](CLOUD.md)
+
+| IDs | Delivered and verified | Still open |
+|---|---|---|
+| F01, F02 | Shared history validation, additive import and web/mobile builds passed local transfer and regression checks. | Native device builds belong to C03. |
+| S01 | Firebase Hosting serves a separate staging build with a commit identifier. | Rehearse rollback and verify the restored build. |
+| S02, S03 | Browser tests cover playback and side cues. Previews remain opt-in. | Record physical device results and obtain professional movement review. |
+| S04, C01–C04 | The existing web timer and local storage remain in use. | Extract the scheduler first to unblock interruption recovery. React, native shells and IndexedDB migration remain pending. |
+| A01–A03 | [PR #9](https://github.com/orenco83/mission-15/pull/9) added staging accounts, owner-only access and optional history sync ahead of C04. Emulator checks cover isolation, conflicts and reconnect. | Verify two-device sync, durable retry after restart, recovery and reauthentication. Complete migration and privacy decisions before rollout. |
+| A04, A05 | Emulator deletion checked. Owner confirmed Google web sign-in after the callback fix in [PR #10](https://github.com/orenco83/mission-15/pull/10). | Validate deletion, export, retention and domain transfer on staging. Apple sign-in, linking and native redirects remain pending. |
+| R01–R03 | Production remains on GitHub Pages. | Production migration, reminders and store testing remain pending. |
+
+**Next checks** — Rehearse staging rollback, then record S02 results. During device testing, opt in with a test account, log a synthetic session on one device and verify it on another. Edit offline, restart, reconnect and check for missing or duplicate entries. Confirm signing out restores the separate guest history. Record build, device, OS and outcome in TEST_PLAN.md.
+
+## v2.2 · Premium fitness experience
+
+All five items are planned and pending implementation. Follow this order within the milestone. Existing P0 and P1 priorities remain in place.
+
+| ID | Priority | Feature and acceptance criteria | Depends on |
+|---|---|---|---|
+| E01 | P2 | **Personalized onboarding** — Choose fitness goals, experience level and preferences. Allow guests to skip setup and revisit it later. Verify choices persist separately for each user. | C04, A01 |
+| E02 | P2 | **Redesigned home dashboard** — Show a personalized greeting, today’s workout and weekly progress. Verify starting a workout takes one tap and progress matches history, including an empty week. | E01, F01 |
+| E03 | P2 | **User profile** — Edit an avatar, measurements and goals, and access account settings. Verify edits survive reopening and stay private when switching accounts. Preserve existing measurements. | E01, A01 |
+| E04 | P2 | **Workout completion experience** — Show an accessible session summary, earned achievements and encouragement. Distinguish skipped steps from completed work and prevent duplicate awards on reload. | C01, F01 |
+| E05 | P2 | **Streaks and calendar** — Show consistency, streaks and milestones on a calendar. Test missed days, multiple sessions on one day and local midnight. Preserve undated history without inventing completion dates. | E04, F01 |
 
 ## Prioritized backlog
 
@@ -19,8 +47,8 @@ Work from the top within each priority. IDs stay stable across releases. Each en
 
 | ID | Priority | Work and acceptance | Depends on |
 |---|---|---|---|
-| F01 | P0 | Shared history validator and storage adapter, additive import and separate-origin transfer test. Existing JSON round-trips. | In this PR |
-| F02 | P0 | Web and bundled assets from one source. Verify offline assumptions and exclude development files. | In this PR |
+| F01 | P0 | Shared history validator and storage adapter, additive import and separate-origin transfer test. Existing JSON round-trips. | None |
+| F02 | P0 | Web and bundled assets from one source. Verify offline assumptions and exclude development files. | None |
 | S01 | P0 | Deploy a separate Firebase Hosting staging site. A tester can open it without a ChatGPT account. Show build SHA and verify rollback. | F02, owner project selection |
 | S02 | P0 | Test staging on iPhone Safari, installed mode and Android. Lock, interrupt, rotate, resume, disconnect and upgrade during a session. Record device and OS. | S01 |
 | S03 | P0 | Review both sides, timing, joint motion and instructions for every exercise. Keep pending media opt-in. | Qualified reviewer |
@@ -35,7 +63,7 @@ Work from the top within each priority. IDs stay stable across releases. Each en
 | A04 | P1 | Validate account deletion, data export, retention and domain migration on staging. | A03, S01 |
 | A05 | P2 | Add Apple and Google sign-in with tested account linking and native redirects. | A01, C03 |
 | R01 | P2 | Promote a tested build to the production domain, keep the old site available for exports and rehearse rollback. | S02, A04 |
-| R02 | P2 | Deliver local reminders, haptics, screen wake controls and accessible onboarding. | C03 |
+| R02 | P2 | Deliver local reminders, haptics, screen wake controls and verify accessible onboarding on both native platforms. | C03, E01 |
 | R03 | P2 | Run TestFlight and Play beta. Validate store policies, data disclosures, offline upgrades and account deletion. | R02, S03, A04 |
 
 P0 protects existing users and validates the platform. P1 builds shared capabilities. P2 covers rollout and product expansion. P0 device and professional review can proceed alongside client engineering.
