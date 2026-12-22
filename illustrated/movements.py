@@ -2,7 +2,7 @@
 import sys
 import render as r
 from render import (add, mix, point, stroke, poly, dot, leg, shirt, face, arm, tan,
-                    navy, ink, dark, mint, cream, teal, THIGH, SHIN, TORSO,
+                    navy, ink, mint, cream, teal, THIGH, SHIN, TORSO,
                     UPPER, LOWER, ImageDraw, Popen, PIPE, hypot, sqrt, atan2, sin, cos, pi)
 
 def bend(a,b,x,y,sign):
@@ -150,7 +150,6 @@ def taps(u,turn):
         e=add(mix(root,hand,.5),i*23*q,44*q)
         arm(root,e,hand,False,True)
         stroke(tan,hand,add(hand,-18*(1-q)-i*9*q,5-11*q),7,6)
-        dot(r.light,hand,3)
 
 def floor(name,u,turn,t):
     if name=='shoulder-taps':

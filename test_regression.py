@@ -158,6 +158,24 @@ class Mission(unittest.TestCase):
         self.ev("advance(240000)")
         self.assertEqual(self.ev("[timer,remaining]"),[None,0])
 
+    def test_side_plank_palette(self):
+        # Sample the centers of both arms and both legs across the complete iOS loop.
+        colors = self.ev("""async()=>{
+          const sheet = new Image();
+          sheet.src = instructorSheet("Side plank");
+          await sheet.decode();
+          const ctx=document.createElement('canvas').getContext('2d');
+          const colors=new Set();
+          for(let i=0;i<40;i++) {
+            for(const [x,y] of [[128,132],[116,190],[233,173],[235,194]]) {
+              ctx.drawImage(sheet,384*(i%5)+x,240*Math.floor(i/5)+y,1,1,0,0,1,1);
+              colors.add(ctx.getImageData(0,0,1,1).data.join(','));
+            }
+          }
+          return [...colors];
+        }""")
+        self.assertEqual(colors,["204,113,69,255"])
+
     def test_side_logs(self):
         self.p.goto(self.url+"?review=1&illustrated=1")
         self.clock()
@@ -346,7 +364,7 @@ class Mission(unittest.TestCase):
         self.p.wait_for_function("navigator.serviceWorker.controller?.state === 'activated'")
         old_cache = self.ev("caches.keys().then(keys=>keys[0])")
         self.ev("""async()=>{const c=await caches.open(mediaCache);
-            await c.put(studies['Side plank'],new Response('old'));
+            await c.put(studies['Side plank'],new Response('old',{headers:{'X-Mission15-Tone':'1'}}));
             await c.put(library['Push-ups'].file,new Response('keep'))}""")
         self.assertTrue(old_cache.startswith('mission15-v1.2'))
         self.ev("put('0-0','9')")
@@ -365,7 +383,7 @@ class Mission(unittest.TestCase):
             self.assertTrue(p.evaluate("""async()=>{
               const c=await caches.open(mediaCache);
               const updated=await c.match(studies['Side plank']);
-              return updated.headers.has('X-Mission15-Tone') && (await updated.blob()).size>1000 &&
+              return updated.headers.get('X-Mission15-Tone')==='2' && (await updated.blob()).size>1000 &&
                 (await (await c.match(library['Push-ups'].file)).text())==='keep' &&
                 (await c.keys()).length===2;
             }"""))
