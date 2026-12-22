@@ -12,7 +12,7 @@ Load library.js, media.js, history-store.js, app.js and guided.js in that order 
 ## v1.3 review build
 library.js is a static catalog shared by the page and service worker. media.js validates the exact plan name, local path, provenance and duration. Zero seconds denotes a PNG still. Positive durations denote MP4 loops. Normal sessions require an approved review and a nonempty reviewer ID. Only explicit review mode also displays pending studies. The review URL is a display setting, not an access control. Files on a public host are accessible directly.
 
-Both views use exerciseMedia. Guided mode requests muted inline playback unless reduced motion is preferred. Cards and the gallery require a gesture. Starting guided mode pauses any card video. Pausing the timer pauses guided playback. Videos resume with the timer unless paused manually. Missing or failed assets fall back to a labelled schematic.
+Both views use exerciseMedia. Guided mode requests muted inline playback unless reduced motion is preferred. Cards and the gallery require a gesture. Starting guided mode pauses any card video. Pausing the timer pauses guided playback. During lead-in intervals the guide prepares one detached video and moves that same element into the demonstration at prep. Guided videos omit native controls. Blocked autoplay uses the illustrated backup. See S02 below.
 
 The shell and opt-in downloads have independent cache names. Increment both when replacing media. The worker serves single byte ranges from full offline files. Downloads check content type, response status and a 16 MiB total budget. Interrupted downloads may leave a partial collection. Retry to complete it or remove the saved files. The browser may also evict them. Only the shell installs automatically.
 

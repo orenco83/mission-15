@@ -211,7 +211,8 @@ function syncPlayback(el) {
   }
   video.muted = true;
   video.play().catch(() => {
-    // Native controls remain available when Safari declines autoplay.
+    if (video.isConnected && timer && video.paused && !video.dataset.manual &&
+        video.dataset.backup) guidedBackup(video, video.dataset.backup);
   });
 }
 function guideStart() {
@@ -264,12 +265,33 @@ function guidePaint() {
     if (!continuing) {
       el.innerHTML =
         '<div id="guideControls"></div><div id="demo"></div><div id="guideDetails"></div>';
-      el.querySelector("#demo").innerHTML = n
-        ? (timedSides[n] || alternatingSides[n]
-          ? '<div class="sideCue" ' + (timedSides[n] ? 'role="status"' : '') + '></div>' : "") +
-          exerciseMedia(n, true) + "<p>" + esc(cues[n]) + "</p>"
-        : scene(idx === 0 ? 7 : 6);
-      const video = el.querySelector("video");
+      const demo = el.querySelector("#demo");
+      const prepared = el.preparedDemo;
+      el.preparedDemo = null;
+      if (n) {
+        const content = exerciseMedia(n, true);
+        if (timedSides[n] || alternatingSides[n])
+          demo.innerHTML = '<div class="sideCue" ' + (timedSides[n] ? 'role="status"' : '') + '></div>';
+        // Move the buffered element itself. Recreating it can restart loading on iOS.
+        if (prepared?.content === content && !prepared.node.querySelector("video")?.error)
+          demo.append(...prepared.node.childNodes);
+        else demo.insertAdjacentHTML("beforeend", content);
+        demo.insertAdjacentHTML("beforeend", "<p>" + esc(cues[n]) + "</p>");
+      } else {
+        demo.innerHTML = scene(idx === 0 ? 7 : 6);
+        if (hasLeadIn()) {
+          const node = document.createElement("div");
+          const content = exerciseMedia(steps[idx + 1][3], true);
+          node.innerHTML = content;
+          const nextVideo = node.querySelector("video");
+          if (nextVideo) {
+            nextVideo.muted = true;
+            nextVideo.load();
+            el.preparedDemo = {node, content};
+          }
+        }
+      }
+      const video = demo.querySelector("video");
       if (video) {
         video.onpause = () => {
           if (timer && video.paused) video.dataset.manual = "yes";
