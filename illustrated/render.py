@@ -53,7 +53,7 @@ def landscape():
 def face(s,t,front=False,up=False):
     h=point(s,48,t)
     def p(x,y): return point(point(h,-x if up else x,t+pi/2),-y,t)
-    stroke(shade,s,p(3,10),12)
+    stroke(tan,s,p(3,10),12)
     stroke(tan,p(0,-5),p(0,8),19,16)
     if not front: poly(tan,p(-14,-3),p(-21,9),p(-10,10))
     for x in ([-7,7] if front else [-12]):
@@ -68,7 +68,7 @@ def face(s,t,front=False,up=False):
     stroke(navy,p(-12,-16),p(-6,-20),1.6)
 
 def arm(s,e,w,far=False,planted=False):
-    c=shade if far else tan
+    c=tan
     stroke(c,s,mix(s,e,.42),15,13)
     stroke(c,mix(s,e,.42),e,13,9)
     stroke(c,e,mix(e,w,.28),9,10)
@@ -80,7 +80,7 @@ def arm(s,e,w,far=False,planted=False):
     if not far: stroke(light,add(s,-4,-3),add(mix(s,e,.49),-4,-3),3,1)
 
 def leg(h,k,a,far=False,angle=0):
-    c=shade if far else tan
+    c=tan
     stroke(c,h,k,22,12)
     stroke(c,k,mix(k,a,.34),11,14)
     stroke(c,mix(k,a,.34),a,14,7)
@@ -137,7 +137,7 @@ def side(push,u):
             shirt(h,s)
             face(s,t)
         arm(shift(s),shift(e),shift(w),far,push)
-        if push: stroke(shade if far else tan,shift(w),shift(add(w,-28,5)),7,5)
+        if push: stroke(tan,shift(w),shift(add(w,-28,5)),7,5)
 
 def jack(t):
     phase=(2*t)%1

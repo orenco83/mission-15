@@ -345,6 +345,9 @@ class Mission(unittest.TestCase):
         self.ev("navigator.serviceWorker.ready.then(()=>true)")
         self.p.wait_for_function("navigator.serviceWorker.controller?.state === 'activated'")
         old_cache = self.ev("caches.keys().then(keys=>keys[0])")
+        self.ev("""async()=>{const c=await caches.open(mediaCache);
+            await c.put(studies['Side plank'],new Response('old'));
+            await c.put(library['Push-ups'].file,new Response('keep'))}""")
         self.assertTrue(old_cache.startswith('mission15-v1.2'))
         self.ev("put('0-0','9')")
         worker = self.root / 'sw.js'
@@ -356,9 +359,16 @@ class Mission(unittest.TestCase):
             self.p.close()
             p=self.ctx.new_page()
             p.goto(self.url)
-            self.wait_async(p, f"async()=> (await caches.keys()).length===1 && !(await caches.has('{old_cache}'))")
+            self.wait_async(p, f"async()=> (await caches.keys()).length===2 && !(await caches.has('{old_cache}'))")
             p.wait_for_function("navigator.serviceWorker.controller?.state === 'activated'")
             self.assertTrue(p.evaluate("async()=>!!(await caches.match('./app.js'))"))
+            self.assertTrue(p.evaluate("""async()=>{
+              const c=await caches.open(mediaCache);
+              const updated=await c.match(studies['Side plank']);
+              return updated.headers.has('X-Mission15-Tone') && (await updated.blob()).size>1000 &&
+                (await (await c.match(library['Push-ups'].file)).text())==='keep' &&
+                (await c.keys()).length===2;
+            }"""))
             self.ctx.set_offline(True)
             p.close()
             p=self.ctx.new_page()

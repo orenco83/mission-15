@@ -2,7 +2,7 @@
 import sys
 import render as r
 from render import (add, mix, point, stroke, poly, dot, leg, shirt, face, arm, tan,
-                    shade, navy, ink, dark, mint, cream, teal, THIGH, SHIN, TORSO,
+                    navy, ink, dark, mint, cream, teal, THIGH, SHIN, TORSO,
                     UPPER, LOWER, ImageDraw, Popen, PIPE, hypot, sqrt, atan2, sin, cos, pi)
 
 def bend(a,b,x,y,sign):
@@ -14,7 +14,7 @@ def bend(a,b,x,y,sign):
 def knee(h,a): return bend(h,a,THIGH,SHIN,1)
 def straight(s,w,far=False,plant=False):
     arm(s,mix(s,w,UPPER/(UPPER+LOWER)),w,far,plant)
-    if plant: stroke(shade if far else tan,w,add(w,-26,5),7,5)
+    if plant: stroke(tan,w,add(w,-26,5),7,5)
 
 def wall(x):
     poly('#b8cec1',(x,5),(x+12,5),(x+12,355),(x,355))
@@ -267,7 +267,7 @@ def prone(u):
         leg(hip,add(hip,91,i*6),add(hip,181,i*10),False,-pi/2)
     poly(teal,(259,162),(354,174),(374,171),(374,229),(354,226),(259,238))
     stroke(mint,(284,166),(284,234),4)
-    stroke(shade,s,(224,200),12)
+    stroke(tan,s,(224,200),12)
     dot(tan,(222,200),17,23)
     dot(ink,(218,200),25,20)
     for i in (-1,1):
