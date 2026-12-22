@@ -65,5 +65,16 @@ jobs:
         run: |
           "$RUNNER_TEMP/firebase/node_modules/.bin/firebase" deploy --only hosting --project mission15-staging --non-interactive
           url=https://mission15-staging.web.app
-          curl -fsS --retry 5 --retry-all-errors "$url/?sha=$GITHUB_SHA" | cmp - dist/web/index.html
+          # Hosting can still serve the previous HTML immediately after release.
+          for attempt in {1..6}; do
+            if curl -fsS --max-time 10 "$url/?sha=$GITHUB_SHA&attempt=$attempt" -o "$RUNNER_TEMP/live.html" &&
+               cmp "$RUNNER_TEMP/live.html" dist/web/index.html; then
+              break
+            fi
+            if [ "$attempt" = 6 ]; then
+              echo "::error::Staging did not serve the expected index.html"
+              exit 1
+            fi
+            sleep 5
+          done
           echo "[Open staging](${url}/?review=1&illustrated=1) · $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

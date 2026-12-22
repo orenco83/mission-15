@@ -20,7 +20,7 @@ The live GitHub Pages release includes 56 sessions, 27 illustrated and realistic
 | IDs | Delivered and verified | Still open |
 |---|---|---|
 | F01, F02 | Shared history validation, additive import and web/mobile builds passed local transfer and regression checks. | Native device builds belong to C03. |
-| S01 | Firebase Hosting serves a separate staging build with a commit identifier. | Rehearse rollback and verify the restored build. |
+| S01 | Firebase Hosting serves a separate staging build with a commit identifier. Build b6c028d passed live offline recovery in Chromium. Deployment verification retries stale HTML before failing. | Rehearse rollback and verify the restored build. |
 | S02, S03 | Browser tests cover playback and side cues. Previews remain opt-in. | Record physical device results and obtain professional movement review. |
 | S04, C01–C04 | S04 uses a separate JavaScript schedule builder so interrupted workouts can reopen paused ahead of the full TypeScript migration. | Verify physical process termination and complete the C01 TypeScript scheduler. React, native shells and IndexedDB migration remain pending. |
 | A01–A03 | [PR #9](https://github.com/orenco83/mission-15/pull/9) added staging accounts, owner-only access and optional history sync ahead of C04. Emulator checks cover isolation, conflicts, password replacement and server persistence after offline reload. | Verify real two-device sync, cold restart, recovery and reauthentication. Complete migration and privacy decisions before rollout. |
