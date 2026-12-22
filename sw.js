@@ -1,5 +1,5 @@
 importScripts("./library.js");
-const CACHE = "mission15-v1.5.9";
+const CACHE = "mission15-v1.5.10";
 const shell = [
   "./",
   "./index.html",
@@ -20,6 +20,28 @@ const shell = [
 const urls = new Set(
   shell.map((file) => new URL(file, self.registration.scope).href),
 );
+// Refresh only previously downloaded illustrations. Keep the old copy on failure.
+async function refreshIllustrations() {
+  if (!await caches.has(mediaCache)) return;
+  const cache = await caches.open(mediaCache);
+  for (const path of Object.values(studies)) {
+    const url = new URL(path, self.registration.scope).href;
+    const old = await cache.match(url);
+    if (!old || old.headers.has("X-Mission15-Tone")) continue;
+    try {
+      const clip = await fetch(url, {cache:"reload"});
+      if (clip.status !== 200 || !clip.headers.get("Content-Type")?.startsWith("video/mp4")) continue;
+      const headers = new Headers(clip.headers);
+      headers.set("X-Mission15-Tone", "1");
+      const body = await clip.blob();
+      if (body.size && await cache.match(url))
+        await cache.put(url, new Response(body, {headers}));
+    } catch {
+      // Retry on the next worker upgrade without blocking offline access.
+    }
+  }
+}
+
 // Let open workouts finish on the old worker before activating the new shell.
 self.addEventListener("install", (event) =>
   event.waitUntil(
@@ -28,7 +50,7 @@ self.addEventListener("install", (event) =>
       .then((cache) =>
         cache.addAll(
           [...urls].map((url) => new Request(url, { cache: "reload" })),
-        ),
+        ).then(refreshIllustrations),
       ),
   ),
 );

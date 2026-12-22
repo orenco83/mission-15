@@ -110,3 +110,8 @@ S02 iPhone autoplay. A screenshot on c5cf768 showed a native play button and Res
 Passed locally against the staging package built from a675a1f using Firebase Auth, Firestore and Hosting emulators. Run the staging accounts command above to repeat. The test closes a persistent Chromium browser during an offline guided interval. A second browser records another session before the first restarts offline. The original browser recovers the correct account, session, step and paused timer without marking completion. After reconnecting, resuming and exiting the guide, automatic sync merges both edits. The second browser uses Sync now to retrieve the first edit. Its timer remains empty. Repeating sync leaves the server revision and history unchanged. The existing conflict, isolation, password reset, deletion and Google simulator checks also passed.
 
 A browser close permits orderly shutdown. Forced process termination on physical hardware and live cross-device sync still require the physical checks above. The timer is local to its device. Only logged workout data should transfer.
+
+A03 owner confirmed cross-device sync on staging 7cc0469. This confirms ordinary history transfer. Offline forced termination on physical devices remains open.
+
+S02/S03 instructor consistency. Verified the mirrored side plank frame from the iOS sheet and compared all 28 MP4s with the prior release using ffprobe. Dimensions, duration, frame rate and frame count were unchanged. The offline upgrade regression seeds an outdated illustrated download and checks that it is replaced while other downloads and workout history survive.
+Local results were 32 passing Chromium regressions and 5 passing Node tests.
