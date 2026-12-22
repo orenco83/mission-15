@@ -3,6 +3,7 @@ import json
 import os
 import shutil
 import uuid
+import tempfile
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 from playwright.sync_api import sync_playwright
@@ -65,6 +66,62 @@ def sync(p):
     p.wait_for_function("accountMessage.textContent.includes('Synced just now')")
 
 
+def restart_sync(pw, peer, url, token):
+    """Restart Chromium with its on-disk profile and no network."""
+    with tempfile.TemporaryDirectory() as profile:
+        def launch(offline):
+            context = pw.chromium.launch_persistent_context(
+                profile, executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"),
+                viewport=dict(width=390,height=844), is_mobile=True, has_touch=True,
+                offline=offline)
+            p = context.pages[0]
+            p.set_default_timeout(15000)
+            p.on("pageerror",lambda e:errors.append(str(e)))
+            p.on("dialog",lambda d:d.accept())
+            p.goto(site)
+            return p
+
+        mobile = launch(False)
+        mobile.wait_for_function("!!navigator.serviceWorker.controller")
+        mobile.click("#accountButton")
+        mobile.wait_for_selector("#mode")
+        submit(mobile)
+        mobile.wait_for_selector("#sync")
+        sync(mobile)
+        mobile.click("#closeAccount")
+        mobile.context.set_offline(True)
+        mobile.evaluate("choose(3,1);put('0-0','12');guideStart();skipStep();skipStep()")
+        mobile.wait_for_function("remaining < 35")
+        saved = mobile.evaluate("JSON.parse(localStorage.getItem(checkpointKey()))")
+        assert saved["idx"] == 1 and saved["guided"]
+        mobile.context.close()
+
+        # The other device records a different session while the phone is offline.
+        peer.evaluate("choose(2,2);put('0-0','7')")
+        sync(peer)
+        assert peer.evaluate("!data['3-1'] && !localStorage.getItem(checkpointKey())")
+        mobile = launch(True)
+        mobile.wait_for_selector("#recovery")
+        assert mobile.evaluate("historyNamespace !== key && data['3-1'].results['0-0']==='12'")
+        mobile.locator("#recovery button").first.click()
+        assert mobile.evaluate("[week,day,idx,guided,timer,!!record().done]")==[3,1,1,True,None,False]
+        assert 0 < mobile.evaluate("pausedMs") <= saved["ms"]
+        mobile.context.set_offline(False)
+        mobile.click("#playPause")
+        mobile.wait_for_function("!!timer")
+        mobile.click('[aria-label="Exit / pause"]')
+        mobile.wait_for_function("data['2-2']?.results['0-0']==='7'")
+        assert mobile.evaluate("data['3-1'].results['0-0']==='12' && !timer")
+        sync(peer)
+        assert peer.evaluate("data['3-1'].results['0-0']==='12' && !localStorage.getItem(checkpointKey())")
+        before = call(url,None,token)["fields"]
+        sync(peer)
+        assert call(url,None,token)["fields"] == before
+        assert set(json.loads(before["history"]["stringValue"])) == {"1-0","2-2","3-1"}
+        mobile.context.close()
+        print("PASS offline browser restart, guided recovery, two-way merge, local timer isolation and repeat sync")
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"))
     a = page(browser)
@@ -99,6 +156,7 @@ with sync_playwright() as pw:
     assert b.input_value("#nickname")=="Test runner"
     sync(b)
     assert b.evaluate("data['1-0'].results['0-0']")=="8"
+    restart_sync(pw, b, url, token)
     a.evaluate("choose(1,0);put('0-0','10')")
     b.evaluate("choose(1,0);put('0-0','11')")
     sync(a)
