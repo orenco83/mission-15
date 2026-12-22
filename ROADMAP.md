@@ -13,14 +13,32 @@ The live GitHub Pages release includes 56 sessions, 27 illustrated and realistic
 | 3.0 store release | Install a signed app | TestFlight and Play closed testing, privacy disclosures, crash recovery, accessibility and review approval. |
 | Later | Evaluate subscriptions and health integrations | Validate demand, privacy obligations and cost before committing. |
 
+## Delivery status
+
+[Staging](https://mission15-staging.web.app/) through [PR #11](https://github.com/orenco83/mission-15/pull/11) · [Test evidence](TEST_PLAN.md) · [Deployment and rollback](CLOUD.md)
+
+| IDs | Delivered and verified | Still open |
+|---|---|---|
+| F01, F02 | Shared history validation, additive import and web/mobile builds passed local transfer and regression checks. | Native device builds belong to C03. |
+| S01 | Firebase Hosting serves a separate staging build with a commit identifier. | Rehearse rollback and verify the restored build. |
+| S02, S03 | Browser tests cover playback and side cues. Previews remain opt-in. | Record physical device results and obtain professional movement review. |
+| S04, C01–C04 | The existing web timer and local storage remain in use. | Extract the scheduler first to unblock interruption recovery. React, native shells and IndexedDB migration remain pending. |
+| A01–A03 | [PR #9](https://github.com/orenco83/mission-15/pull/9) added staging accounts, owner-only access and optional history sync ahead of C04. Emulator checks cover isolation, conflicts and reconnect. | Verify two-device sync, durable retry after restart, recovery and reauthentication. Complete migration and privacy decisions before rollout. |
+| A04, A05 | Emulator deletion checked. Owner confirmed Google web sign-in after the callback fix in [PR #10](https://github.com/orenco83/mission-15/pull/10). | Validate deletion, export, retention and domain transfer on staging. Apple sign-in, linking and native redirects remain pending. |
+| R01–R03 | Production remains on GitHub Pages. | Production migration, reminders and store testing remain pending. |
+
+**Next checks** — Rehearse staging rollback, then record S02 results. During device testing, opt in with a test account, log a synthetic session on one device and verify it on another. Edit offline, restart, reconnect and check for missing or duplicate entries. Confirm signing out restores the separate guest history. Record build, device, OS and outcome in TEST_PLAN.md.
+
+**Proposed for 2.2** — Collect goals and preferences through optional onboarding, show today’s workout and weekly progress on the dashboard, and group profile and account controls together. These ideas remain uncommitted. Assign backlog IDs and acceptance criteria before implementation.
+
 ## Prioritized backlog
 
 Work from the top within each priority. IDs stay stable across releases. Each entry names a testable completion condition.
 
 | ID | Priority | Work and acceptance | Depends on |
 |---|---|---|---|
-| F01 | P0 | Shared history validator and storage adapter, additive import and separate-origin transfer test. Existing JSON round-trips. | In this PR |
-| F02 | P0 | Web and bundled assets from one source. Verify offline assumptions and exclude development files. | In this PR |
+| F01 | P0 | Shared history validator and storage adapter, additive import and separate-origin transfer test. Existing JSON round-trips. | None |
+| F02 | P0 | Web and bundled assets from one source. Verify offline assumptions and exclude development files. | None |
 | S01 | P0 | Deploy a separate Firebase Hosting staging site. A tester can open it without a ChatGPT account. Show build SHA and verify rollback. | F02, owner project selection |
 | S02 | P0 | Test staging on iPhone Safari, installed mode and Android. Lock, interrupt, rotate, resume, disconnect and upgrade during a session. Record device and OS. | S01 |
 | S03 | P0 | Review both sides, timing, joint motion and instructions for every exercise. Keep pending media opt-in. | Qualified reviewer |

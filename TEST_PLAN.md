@@ -56,7 +56,7 @@ See CLOUD.md for installation and build order. On Node 24.22.3, Python 3.12, Pla
 | python scripts/check_builds.py | Passed cross-origin export, missing-session import, reload, bundled guided playback and worker separation |
 | python -m unittest -v | 26 passed, including canceled and repeated imports, stale-tab detection, quota failure, legacy restore and offline upgrade |
 
-The browser smoke check uses local HTTP origins. Firebase Hosting emulator and cloud deploy, real accounts, native projects, signing, physical devices and store distribution remain untested. Run the full suite again for any change to history-store.js or service worker caching.
+The browser smoke check uses local HTTP origins. Firebase Hosting emulator and cloud deploy, real accounts, native projects, signing, physical devices and store distribution were untested at this foundation checkpoint. See the staging results below. Run the full suite again for any change to history-store.js or service worker caching.
 
 ## Staging accounts
 
@@ -73,3 +73,9 @@ The account check uses two independent browser contexts and a simulated Google p
 
 ### Staging Google OAuth check
 After packaging staging, run `python scripts/check_google_callback.py --candidate` against the live Firebase configuration. After deployment run the same command without the flag. This checks the callback URL and the actual Google sign-in screen without submitting credentials. Firebase's emulator cannot check Google's OAuth client redirect allowlist. Keep the public web.app origin and Firebase-provided firebaseapp.com authDomain distinct. Complete a real sign-in separately on a test device.
+
+### Staging evidence through PR #11
+
+The account emulator suite passed with simulated users. The live OAuth smoke check reached Google’s sign-in screen. The owner separately confirmed successful Google web sign-in on staging. Device and OS were not recorded. This confirms only the web sign-in portion of A05.
+
+Pending S01, S02 and A03 checks include a Hosting rollback rehearsal, physical phone testing and a two-device sync test with an offline restart. Record each result with the deployed commit, device, OS, browser or installed mode, steps and observed outcome. Use synthetic workout data and omit account identifiers.
