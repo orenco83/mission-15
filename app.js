@@ -230,6 +230,7 @@ function workoutHeader(){
     <h2>${focus[day]}</h2>
     <p>${day===6?"7 movements · Gentle recovery":`2 rounds · ${work}s work · ${60-work}s rest`}</p>
     <button class="primary" id="guideStart" onclick="guideStart()">${steps[idx]?"Resume":"Start"} guided workout</button>
+    ${!reviewing ? '<button class="instructorChoice" onclick="enableInstructor()">Use illustrated instructor</button><small>AI preview · technique unverified</small>' : ""}
     <div class="timer"><p id="timerWarning" hidden>Timer recovery unavailable on this device.</p>
       <div id="phase" aria-live="polite">Manual timer</div><div class="clock" id="clock">15:00</div>
       <div class="flex"><button aria-label="Start / resume" onclick="start()">Start timer</button><button onclick="pause()">Pause</button><button id="skip" hidden onclick="skipStep()"></button><button onclick="reset()">Reset</button></div>
@@ -346,6 +347,7 @@ function offerRecovery() {
     lastCountdown = -1;
     document.getElementById("recovery")?.remove();
     guided = wasGuided;
+    if (guided) rememberInstructor();
     document.querySelector("main").inert = guided;
     paint();
     document.querySelector(guided ? "#playPause" : ".timer [aria-label]").focus();

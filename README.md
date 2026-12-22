@@ -36,3 +36,5 @@ Right and left entries are optional and saved separately. Progress counts rounds
 
 ## Paused workout recovery
 Switching away pauses the timer when the browser signals that the page is hidden. After reopening, choose **Open paused workout**, check your position and tap **Resume**. **Discard timer** leaves logged results intact. Each guest or signed-in profile has one timer on this device. Starting a new timer replaces it. Other devices and JSON backups only receive workout history. If the browser closes abruptly, you may repeat the last second of an interval.
+
+Choose **Use illustrated instructor** on the workout screen or during a guided exercise. Starting or reopening a guided workout from the illustrated review link also remembers that choice in this browser. Home Screen installations may have separate storage. Select the instructor once inside the installed app if needed. Settings lets you change styles or turn previews off. Technique review remains pending.

@@ -566,12 +566,24 @@ class Mission(unittest.TestCase):
           advance(35000);skipStep();tick();tick()""")
         self.assertEqual(self.ev("[attempts,remaining,document.querySelector('#guided video').controls]"),[1,5,True])
 
+    def test_instructor_relaunch(self):
+        self.p.goto(self.url+"?review=1&illustrated=1")
+        self.ev("choose(1,0);guideStart();skipStep();pause()")
+        self.p.goto(self.url)
+        self.p.locator("#recovery button").first.tap()
+        self.assertTrue(self.ev("document.querySelector('#guided video').src.endsWith('illustrated/push-ups.mp4')"))
+        self.ev("guideClose();reset();setPreview(false)")
+        self.p.goto(self.url)
+        self.assertFalse(self.ev("reviewing"))
+        self.p.get_by_text("Use illustrated instructor",exact=True).filter(visible=True).tap()
+        self.assertTrue(self.ev("illustrated && reviewing"))
+
     def test_preview_switch(self):
         self.clock()
         self.p.emulate_media(reduced_motion="no-preference")
         self.ev("choose(1,0);put('0-0','8');guideStart();skipStep()")
         self.assertTrue(self.p.locator("#guided svg").is_visible())
-        self.p.get_by_text("Show unverified AI previews").tap()
+        self.p.locator("#guided").get_by_text("Use illustrated instructor").tap()
         self.p.wait_for_function("document.querySelector('#guided video')?.currentTime>0")
         self.assertEqual(self.ev("[remaining,idx,record().results['0-0']]"),[5,0,"8"])
         self.p.goto(self.url)

@@ -56,6 +56,25 @@ try {
 } catch {}
 illustrated = illustrated === "1";
 
+// Remember the review link only when the user actually starts a guided workout.
+// A plain launch (including Home Screen) has no query string.
+function rememberInstructor() {
+  const params = new URLSearchParams(location.search);
+  if (!reviewing || !illustrated || params.get("review") !== "1" ||
+      params.get("illustrated") !== "1") return;
+  try {
+    localStorage.setItem(styleKey, "1");
+    localStorage.setItem(previewKey, "true");
+  } catch {
+    document.querySelector("#preferenceNote").hidden = false;
+  }
+}
+
+function enableInstructor() {
+  setIllustrated(true);
+  setPreview(true);
+}
+
 function setIllustrated(enabled) {
   illustrated = enabled;
   const value = enabled ? "1" : "0";
@@ -109,7 +128,7 @@ function exerciseMedia(name, inGuide = false) {
         "<div><small>Schematic · AI previews off</small>" +
         illustration(name) +
         (inGuide
-          ? '<button onclick="setPreview(true)">Show unverified AI previews</button>'
+          ? '<button onclick="enableInstructor()">Use illustrated instructor</button>'
           : "") +
         "</div>"
       );

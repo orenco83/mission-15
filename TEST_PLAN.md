@@ -94,3 +94,5 @@ Physical checks pending on iPhone Safari, Home Screen and Android Chrome. Record
 Local verification passed 5 Node tests, the cross-origin build check and all 28 Chromium regressions. Coverage includes restoring guided and manual intervals paused, discard without history loss, invalid checkpoints, completion cleanup and a 320-pixel layout.
 
 S01 and S04 on staging b6c028d passed a delayed byte comparison, mobile Chromium offline reload, landscape layout, explicit resume and Google callback checks. The first immediate HTML comparison failed after Firebase published. The revised workflow passed Bash syntax and simulated stale-then-current and persistently stale responses. It still requires an exact match.
+
+S02/S03 instructor relaunch regression. Reproduced the loss of illustrated playback on staging 4f2474a when returning via the plain URL. Locally 29 Chromium and 5 Node tests passed. Relaunch, layout and in-workout selection passed again after styling. Verify the Home Screen storage boundary separately on physical iOS.
