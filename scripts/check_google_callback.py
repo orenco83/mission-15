@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     google = popup.value
     google.wait_for_url("https://accounts.google.com/**")
     assert callback in redirects, "Wrong OAuth redirect URI"
-    google.locator('input[type=email]').first.wait_for(state="visible", timeout=15000)
+    google.locator('input#identifierId, input[type=email]').first.wait_for(state="visible", timeout=15000)
     assert "/oauth/error" not in urlsplit(google.url).path
     print("PASS Google accepted the callback and displayed sign-in")
     browser.close()
