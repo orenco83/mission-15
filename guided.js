@@ -207,6 +207,7 @@ function syncPlayback(el) {
   });
 }
 function guideStart() {
+  rememberInstructor();
   document.querySelectorAll("main video").forEach((v) => v.pause());
   guided = true;
   document.querySelector("main").inert = true;

@@ -115,3 +115,6 @@ body:has(.guided){overflow:hidden}
 .sideLog>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .sideLog input{min-width:0;width:100%}
 #guideDetails .sideLog label{display:block;text-align:left;padding:8px}
+
+.instructorChoice{width:100%;margin-top:10px;color:var(--sea)}
+.instructorChoice+small{display:block;text-align:center;margin:7px 0}
