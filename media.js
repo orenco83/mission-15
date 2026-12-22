@@ -191,10 +191,13 @@ function exerciseMedia(name, inGuide = false) {
     ? `data-fallback="${clip.file}" onerror="studyError(this)"`
     : error;
   const backupName = backup ? `data-backup="${esc(name)}"` : "";
+  const playback = inGuide
+    ? 'preload="auto" disablepictureinpicture webkit-playsinline'
+    : 'controls preload="metadata"';
   const media =
     !study && clip.seconds === 0
       ? `<img class="pose study" alt="${label}" loading="lazy" src="${clip.file}" onload="${ready}" ${error}>`
-      : `<video class="pose study" controls playsinline muted loop preload="metadata" aria-label="${label}" src="${study || clip.file}" ${backupName} onloadeddata="${ready}" ${videoError}></video>`;
+      : `<video class="pose study" ${playback} playsinline muted loop aria-label="${label}" src="${study || clip.file}" ${backupName} onloadeddata="${ready}" ${videoError}></video>`;
   return (
     "<div>" +
     preview +

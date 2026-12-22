@@ -539,11 +539,13 @@ class Mission(unittest.TestCase):
         self.p.emulate_media(reduced_motion="no-preference")
         self.p.goto(self.url+"?review=1")
         self.clock()
-        self.ev("choose(1,0);guideStart();advance(115000)")
+        self.ev("choose(1,0);guideStart();window.bufferedDemo=document.querySelector('#guided').preparedDemo.node.querySelector('video');advance(115000)")
         self.assertEqual(self.ev("[idx,remaining,preparing()]"),[0,5,True])
         self.p.wait_for_function("document.querySelector('#guided video')?.currentTime>0")
         self.ev("window.demoClip=document.querySelector('#guided video');pause()")
         self.assertTrue(self.ev("demoClip.paused&&demoClip.muted"))
+        self.assertTrue(self.ev("demoClip===bufferedDemo && !demoClip.controls && demoClip.playsInline"))
+        self.assertTrue(self.ev("document.querySelector('article video').controls"))
         self.ev("start()")
         self.p.wait_for_function("!demoClip.paused")
         self.ev("demoClip.pause()")
@@ -551,7 +553,11 @@ class Mission(unittest.TestCase):
         self.ev("advance(5000)")
         self.assertEqual(self.ev("[idx,remaining,demoClip.isConnected,demoClip.paused]"),[1,30,True,True])
         self.p.fill("#quick","9")
-        self.ev("advance(30000);pause();skipStep()")
+        self.ev("advance(30000);pause()")
+        self.ev("window.upcoming=document.querySelector('#guided').preparedDemo.node.querySelector('video')")
+        self.assertTrue(self.ev("upcoming.paused && upcoming.preload==='auto' && !upcoming.controls"))
+        self.ev("skipStep()")
+        self.assertTrue(self.ev("upcoming===document.querySelector('#demo video') && upcoming.paused"))
         self.assertEqual(self.ev("[idx,remaining,timer,preparing()]"),[2,5,None,True])
         self.assertEqual(self.p.input_value("#quick"),"9")
         self.ev("start();advance(5000)")
@@ -568,7 +574,8 @@ class Mission(unittest.TestCase):
         self.ev("""window.attempts=0;HTMLMediaElement.prototype.play=()=>{
           attempts++;return Promise.reject(new Error('blocked'))};
           advance(35000);skipStep();tick();tick()""")
-        self.assertEqual(self.ev("[attempts,remaining,document.querySelector('#guided video').controls]"),[1,5,True])
+        self.p.wait_for_function("Number(document.querySelector('#demo canvas')?.dataset.frame)>0")
+        self.assertEqual(self.ev("[attempts,remaining]"),[1,5])
 
     def test_guided_stalled_media(self):
         self.p.emulate_media(reduced_motion="no-preference")
