@@ -105,6 +105,7 @@ let week = 1,
   remaining = 0,
   idx = 0,
   steps = [];
+let accountsReady = !document.getElementById("accountButton");
 const app = document.getElementById("app");
 const esc = (s) =>
   String(s ?? "").replace(
@@ -229,7 +230,7 @@ function workoutHeader(){
     <h2>${focus[day]}</h2>
     <p>${day===6?"7 movements · Gentle recovery":`2 rounds · ${work}s work · ${60-work}s rest`}</p>
     <button class="primary" id="guideStart" onclick="guideStart()">${steps[idx]?"Resume":"Start"} guided workout</button>
-    <div class="timer">
+    <div class="timer"><p id="timerWarning" hidden>Timer recovery unavailable on this device.</p>
       <div id="phase" aria-live="polite">Manual timer</div><div class="clock" id="clock">15:00</div>
       <div class="flex"><button aria-label="Start / resume" onclick="start()">Start timer</button><button onclick="pause()">Pause</button><button id="skip" hidden onclick="skipStep()"></button><button onclick="reset()">Reset</button></div>
     </div></div></section>
@@ -262,6 +263,7 @@ function render() {
       if (body.querySelector(".sideCue")) bindPreviewSides(body,plan[day][i][0]);
     });
     if (steps.length) paint();
+    else if (accountsReady) offerRecovery();
   } else if (tab === "program") {
     app.innerHTML =
       "<h2>Your program</h2><p>8 weeks · 56 sessions</p>" +
@@ -295,13 +297,72 @@ function render() {
     showRecords();
   }
 }
+// One local, versioned timer per history namespace. Never sync a running clock.
+function checkpointKey() {
+  return historyNamespace + "-timer-v1";
+}
+function discardTimer() {
+  try { localStorage.removeItem(checkpointKey()); } catch {}
+  document.getElementById("recovery")?.remove();
+}
+let lastWrite = "";
+function checkpoint(force = false) {
+  if (!steps.length) return;
+  if (!steps[idx]) return discardTimer();
+  const ms = timer ? timeLeftMs : pausedMs || remaining * 1000;
+  if (ms <= 0) return;
+  const stamp = [historyNamespace, week, day, idx, remaining].join("/");
+  if (!force && stamp === lastWrite) return;
+  try {
+    localStorage.setItem(checkpointKey(), JSON.stringify({week, day, idx, ms, guided}));
+    lastWrite = stamp;
+  } catch {
+    // Storage failure must not break playback or history.
+    document.getElementById("timerWarning")?.removeAttribute("hidden");
+  }
+}
+function offerRecovery() {
+  if (steps.length || tab !== "today" || document.getElementById("recovery")) return;
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(checkpointKey())); } catch { return; }
+  if (!saved) return;
+  const {week:w, day:d, idx:i, ms, guided:wasGuided} = saved;
+  if (![w,d,i,ms].every(Number.isSafeInteger) || w<1 || w>8 || d<0 || d>6 ||
+      typeof wasGuided !== "boolean") return discardTimer();
+  const step = scheduleFor(w,d)[i];
+  if (!step || ms<=0 || ms>step[1]*1000) return discardTimer();
+  const card = document.createElement("section");
+  card.id = "recovery";
+  card.innerHTML = '<h2>Workout paused</h2><p></p><button>Open paused workout</button> <button>Discard timer</button>';
+  card.querySelector("p").textContent = "Week " + w + " · " + days[d] + " · " + step[0] + " · " + Math.ceil(ms/1000) + "s left";
+  const [open, discard] = card.querySelectorAll("button");
+  discard.onclick = discardTimer;
+  open.onclick = () => {
+    choose(w,d);
+    build();
+    idx = i;
+    pausedMs = timeLeftMs = ms;
+    remaining = Math.ceil(ms/1000);
+    lastCountdown = -1;
+    document.getElementById("recovery")?.remove();
+    guided = wasGuided;
+    document.querySelector("main").inert = guided;
+    paint();
+    document.querySelector(guided ? "#playPause" : ".timer [aria-label]").focus();
+  };
+  app.prepend(card);
+}
+
 function build() {
-  steps = [];
+  steps = scheduleFor(week,day);
+}
+function scheduleFor(week,day) {
+  const steps = [];
   if (day === 6) {
     plan[6].forEach(([n], i) =>
       steps.push([n, i === 0 ? 180 : 120, i + "-0", n]),
     );
-    return;
+    return steps;
   }
   let work = 30 + 5 * Math.floor((week - 1) / 2);
   steps.push(["Warm-up", 120]);
@@ -315,6 +376,7 @@ function build() {
     if (!r) steps.push(["Round recovery", 60]);
   }
   steps.push(["Cool-down", 120]);
+  return steps;
 }
 function paint() {
   let c = document.getElementById("clock"),
@@ -353,6 +415,7 @@ function tick(silent = false) {
     remaining = 0;
   } else remaining = Math.ceil((end - now) / 1000);
   timeLeftMs = Math.max(0, end - now);
+  checkpoint();
   paint();
   if (silent) return;
   if (previous !== idx) speak(phaseTitle());
@@ -364,9 +427,12 @@ function tick(silent = false) {
   }
 }
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && timer) tick();
+  if (document.hidden) pause();
+  else if (timer) tick();
 });
+window.addEventListener("pagehide", pause);
 function start() {
+  document.getElementById("recovery")?.remove();
   if (timer) return;
   if (!steps.length || idx >= steps.length) {
     build();
@@ -379,6 +445,7 @@ function start() {
   end = Date.now() + timeLeftMs;
   pausedMs = 0;
   timer = setInterval(tick, 200);
+  checkpoint(true);
   paint();
   speak(preparing() ? "Get ready. " + steps[idx + 1][3] : phaseTitle());
 }
@@ -391,7 +458,8 @@ function skipStep() {
       tick();
     } else {
       remaining = PREP_SECONDS;
-      pausedMs = remaining * 1000;
+      pausedMs = timeLeftMs = remaining * 1000;
+      checkpoint(true);
       paint();
     }
     return;
@@ -406,6 +474,7 @@ function skipStep() {
     idx++;
     remaining = steps[idx]?.[1] ?? 0;
     timeLeftMs = remaining * 1000;
+    checkpoint(true);
     paint();
   }
 }
@@ -413,14 +482,16 @@ function pause() {
   if (window.speechSynthesis) speechSynthesis.cancel();
   if (timer) {
     tick(true);
-    pausedMs = Math.max(0, end - Date.now());
+    pausedMs = timeLeftMs;
     clearInterval(timer);
     timer = null;
+    checkpoint(true);
     paint();
   }
 }
 function reset() {
   pause();
+  discardTimer();
   if (window.speechSynthesis) speechSynthesis.cancel();
   steps = [];
   idx = 0;

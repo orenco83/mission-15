@@ -68,6 +68,37 @@ class Mission(unittest.TestCase):
     def tearDown(self):
         self.assertEqual(self.errors, [])
 
+    def test_interrupted_guided(self):
+        self.clock()
+        self.ev("choose(3,1);guideStart();advance(300500);Object.defineProperty(document,'hidden',{value:true});document.dispatchEvent(new Event('visibilitychange'))")
+        self.assertEqual(self.ev("[timer,pausedMs]"),[None,34500])
+        self.p.reload()
+        self.p.locator("#recovery button").first.tap()
+        self.assertEqual(self.ev("[week,day,idx,pausedMs,timer,guided,!!record().done]"),
+                         [3,1,7,34500,None,True,False])
+        self.p.locator("#playPause").tap()
+        self.ev("guideClose();reset()")
+        self.p.reload()
+        self.assertFalse(self.p.locator("#recovery").count())
+
+    def test_recovery_manual(self):
+        self.clock()
+        self.ev("put('0-0','9');start();advance(500);pause();skipStep()")
+        self.p.reload()
+        self.p.set_viewport_size(dict(width=320,height=640))
+        self.assertTrue(self.ev("document.documentElement.scrollWidth<=innerWidth"))
+        self.p.locator("#recovery button").first.tap()
+        self.assertEqual(self.ev("[remaining,pausedMs,timer,guided]"),[30,30000,None,False])
+        self.p.reload()
+        self.p.locator("#recovery button").last.tap()
+        self.assertEqual(self.ev("data['1-0'].results['0-0']"),"9")
+        self.ev("localStorage.setItem(checkpointKey(),JSON.stringify({week:1,day:0,idx:99,ms:1,guided:true}))")
+        self.p.reload()
+        self.assertFalse(self.p.locator("#recovery").count())
+        self.clock()
+        self.ev("start();advance(900000)")
+        self.assertIsNone(self.ev("localStorage.getItem(checkpointKey())"))
+
     def test_mobile_layout(self):
         for width in (320, 390):
             self.p.set_viewport_size(dict(width=width, height=667))

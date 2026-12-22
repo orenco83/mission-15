@@ -68,14 +68,18 @@ function action(id, job) {
 function switchUser(next) {
   clearTimeout(autoTimer);
   generation++;
+  accountsReady = true;
   if (next === null && user === undefined) {
     user = null;
+    offerRecovery();
     renderAccount();
     status("");
     return;
   }
   if (guided) guideClose();
-  reset();
+  pause();
+  steps = [];
+  idx = 0;
   user = next;
   historyNamespace = user ? namespace(user.uid) : key;
   data = {};
@@ -188,6 +192,7 @@ function renderAccount(register = false) {
     clearTimeout(autoTimer);
     if (user.emailVerified) await deleteDoc(cycle());
     await deleteUser(user);
+    localStorage.removeItem(namespace(uid)+"-timer-v1");
     localStorage.removeItem(namespace(uid));
     localStorage.removeItem(namespace(uid)+"-synced");
     status("Account deleted. Clear site data on other devices.");
@@ -279,7 +284,7 @@ async function init() {
 }
 button.onclick = () => {
   if (timer) return alert("Pause your workout first.");
-  if (steps[idx] && !confirm("Switching accounts ends this paused timer. Continue to your account?")) return;
+  if (steps[idx] && !confirm("This paused timer stays on this device with the current profile. Continue to your account?")) return;
   panel.showModal();
 };
 closeButton.onclick = () => panel.close();

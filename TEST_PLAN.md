@@ -79,3 +79,16 @@ After packaging staging, run `python scripts/check_google_callback.py --candidat
 The account emulator suite passed with simulated users. The live OAuth smoke check reached Google’s sign-in screen. The owner separately confirmed successful Google web sign-in on staging. Device and OS were not recorded. This confirms only the web sign-in portion of A05.
 
 Pending S01, S02 and A03 checks include a Hosting rollback rehearsal, physical phone testing and a two-device sync test with an offline restart. Record each result with the deployed commit, device, OS, browser or installed mode, steps and observed outcome. Use synthetic workout data and omit account identifiers.
+
+### Phase 1 recovery and account verification
+
+Local Firebase emulators passed scripts/check_accounts.py with two isolated Chromium contexts. Checks included password replacement and rejection of the previous password, signing back in, account and cloud document removal, local account key removal, guest isolation, conflict cancellation, denied access and server verification of an offline edit after reload. These checks use simulated identities.
+
+Physical checks pending on iPhone Safari, Home Screen and Android Chrome. Record device, OS, browser mode and staging build for each outcome.
+
+1. Start a guided side hold, rotate, lock and unlock. Confirm the timer stays paused and the side is correct. Repeat after a call interruption.
+2. Close the app mid-session, reopen offline and resume. Check the step, side, remaining time and logged values. Repeat in manual mode and discard the timer.
+3. Sync synthetic results across two devices. Edit offline, close completely, reopen and reconnect. Confirm one copy on the other device. Check sign-out isolation, reset email delivery and deletion using a disposable test account.
+4. Test a staging upgrade during a paused workout and rehearse Hosting rollback. Check the build identifier, cached playback and retained history.
+
+Local verification passed 5 Node tests, the cross-origin build check and all 28 Chromium regressions. Coverage includes restoring guided and manual intervals paused, discard without history loss, invalid checkpoints, completion cleanup and a 320-pixel layout.
