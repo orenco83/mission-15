@@ -1,0 +1,44 @@
+name: Staging infrastructure
+on:
+  push:
+    branches: [staging-infra]
+permissions:
+  contents: read
+concurrency:
+  group: staging-infrastructure
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          bash -n authorize
+          python3 scripts/test_infra.py
+          python3 scripts/check_authorize.py
+  configure:
+    if: github.repository == 'orenco83/mission-15' && startsWith(github.event.head_commit.message, '[apply staging]')
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - id: google
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77
+        with:
+          project_id: mission15-staging
+          workload_identity_provider: projects/51555941406/locations/global/workloadIdentityPools/m15-infra-v1/providers/github
+          service_account: m15-stage-infra@mission15-staging.iam.gserviceaccount.com
+          create_credentials_file: false
+          token_format: access_token
+          access_token_lifetime: 600s
+      - run: python3 -I scripts/configure_infra.py
+        env:
+          STAGING_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
