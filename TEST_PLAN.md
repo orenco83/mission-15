@@ -45,3 +45,15 @@ The gallery test now starts each of the 27 exercises plus the separate jumping-j
 
 ## Side guidance
 Test a paused 35-second side plank on either side of 17.5 seconds, a single speech cue, the three two-minute recovery exercises, animation direction, skips, alternating labels, partial and paired entries and JSON round trips with legacy results. On device check voice timing, inline media controls in both orientations, and switching the physical support side safely.
+
+## v2.0 foundation verification
+
+See CLOUD.md for installation and build order. On Node 24.22.3, Python 3.12, Playwright 1.62.0 and Chromium 156.0.8078.79 on Linux the following checks passed locally.
+
+| Command | Result |
+|---|---|
+| npm test | TypeScript strict compilation, two builds, 4 Node tests passed |
+| python scripts/check_builds.py | Passed cross-origin export, missing-session import, reload, bundled guided playback and worker separation |
+| python -m unittest -v | 26 passed, including canceled and repeated imports, stale-tab detection, quota failure, legacy restore and offline upgrade |
+
+The browser smoke check uses local HTTP origins. Firebase Hosting emulator and cloud deploy, real accounts, native projects, signing, physical devices and store distribution remain untested. Run the full suite again for any change to history-store.js or service worker caching.

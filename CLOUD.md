@@ -1,0 +1,46 @@
+# Cloud and native rollout
+
+## Operating model
+
+Use one repository and one Firebase provider with isolated environments. This PR prepares files locally. It creates no Firebase projects, store registrations, login providers, billing commitments or DNS changes. GitHub Pages remains the live origin. A release to a different hostname cannot read its history.
+
+| Environment | Destination | Data and release policy |
+|---|---|---|
+| Development | Loopback servers, later Firebase Emulator Suite | Synthetic fixtures only. No production credentials. |
+| Staging | Dedicated Firebase project with a stable Hosting URL | Push reviewed candidate builds automatically after tests. Use test accounts only. The URL is public, even if obscure. |
+| Production | Current Pages site, later separate Firebase project and domain | Promote an identified tested artifact after approval. Restrict deploy identity to this environment. |
+
+## Reproducible build
+
+Use Node 22 or 24, npm and Python 3.12. Install Chromium and Playwright as described in TEST_PLAN.md.
+
+```sh
+npm ci --ignore-scripts
+npm test
+python scripts/check_builds.py
+python -m unittest -v
+```
+
+Commit history-store.js with src/history-store.ts. After compilation check for drift with `git diff --exit-code -- history-store.js`. Keep dist/ disposable and never add secrets to the checkout. The build rejects unexpected files under its targets. To inspect the candidate locally, serve with `python -m http.server 8000 --bind 127.0.0.1 --directory dist/web`. Serve dist/mobile on port 8001 to simulate the bundled origin. Browser testing cannot validate a native bridge.
+
+## Next release sequence
+
+1. Confirm the owner-controlled Google account, staging and production project names, data residency requirements, custom domain ownership and native application identifiers. Choose the database region before creating Firestore. Start with Hosting alone on a no-billing plan where supported.
+2. With the Firebase CLI installed, use `firebase emulators:start --only hosting --project demo-mission15` from the built checkout. Verify root navigation, manifest, install, both galleries, MP4 range requests and the worker upgrade. firebase.json only points at dist/web. Do not deploy repository files or dist/mobile.
+3. Set up the staging project. Use a separate deployment identity with least privilege and short-lived workload federation. Keep credentials out of pull requests and client bundles. Use explicit project IDs on deploy, with no default production target. Record commit, build digest, previous release and URL. Do not expose real user data through staging.
+4. Require the build and regression commands above before deployment. Validate on devices and rehearse rollback to the previous Hosting release. A service worker update may wait for all open clients to close. Verify cached assets as well as the server response.
+5. For iOS and Android, add Capacitor with webDir set to dist/mobile and no live server URL. Build once, sync both platforms, then use Xcode on macOS and Android Studio for device tests. Verify local file access, native authorization redirects, speech, interruptions and signing on each platform. Store binaries need separate release pipelines.
+6. Keep database access disabled until owner-only security rules and emulator tests pass. Follow ARCHITECTURE.md for consent, guest migration and conflict policy. Before accepting real accounts verify password recovery, export, deletion, data retention, region and privacy disclosures. Release a stable transfer flow before changing the main domain.
+
+## Data transfer and rollback
+
+1. In the original browser or installed app, open Progress and export a JSON backup. Protect it like personal fitness data. Keep the old installation and its site data.
+2. At the destination export any existing history, then choose **Progress → Import missing sessions**. Check the number being added and the list of conflicting days before confirming. The destination keeps conflicting sessions intact. A second import should add nothing. **Restore backup** replaces all records and is a separate operation.
+3. Verify completion counts, sample rounds, side values, effort and metrics. Device preferences, offline downloads and running clocks are outside the history file. Export the combined history at the destination. Keep both originals until verified. Never send backups in URLs or telemetry.
+4. If migration fails, return to the old origin. Do not clear storage or force a redirect. Before rolling back a release, preserve new data with a fresh backup. Resolve conflicting sessions individually before overwriting any history.
+
+## Cost controls
+
+Use the local toolchain first. Track [Firebase pricing and quotas](https://firebase.google.com/pricing) before activating services. Hosting transfer, database reads, SMS, backend jobs, CI minutes and native signing are separate cost drivers. Estimate monthly transfer using measured bytes per active device multiplied by fresh downloads and update frequency. The bundled variant includes both libraries. Avoid uploading videos to Firestore. Verify eligibility and current [Apple](https://developer.apple.com/programs/enroll/) and [Google Play](https://support.google.com/googleplay/android-developer/answer/6112435) fees before enrollment.
+
+Keep paid services disabled by default. Before attaching billing agree on a monthly budget, resource limits and alerts at 50%, 80% and 100%. Budget alerts do not cap spending. Review transfer and database operations weekly during beta. Pause costly features if thresholds are exceeded.

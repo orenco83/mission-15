@@ -159,7 +159,7 @@ function initMedia() {
   document.querySelector("#styleChoice").hidden = !reviewing;
   document.querySelector("#illustratedSwitch").checked = illustrated;
   const panel = document.querySelector("#downloads");
-  panel.hidden = !files.length;
+  panel.hidden = !files.length || document.documentElement.hasAttribute("data-bundled");
   document.querySelector("#review").hidden = !reviewing;
   document.querySelector("#previewSwitch").checked = reviewing;
   if (!files.length) return;
