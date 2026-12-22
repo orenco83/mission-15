@@ -20,6 +20,6 @@ Codex checked rendered samples for framing and exercise identity. All movements 
 
 The revised shoulder-taps.mp4 uses movements.py taps() for a three-quarter view with the right hand first. The first contact sheet was refreshed. In the player, the four timed side exercises use a horizontal reflection for the opposite view. Side labels and movement paths still require professional verification.
 
-The 27 WebP sheets are derived solely from the corresponding MISSION 15 illustrated videos. Run python illustrated/backups.py with FFmpeg and ffprobe to regenerate the 40 frames per cycle. They retain the source review status.
+The 27 WebP sheets are rendered losslessly from the original MISSION 15 pose functions. Run python illustrated/backups.py with Pillow to regenerate the 40 frames per cycle. They retain the source review status.
 
-The instructor uses the same base skin color for the face, neck, arms, hands and legs regardless of limb depth. Clothing, wristbands and small highlights retain contrast. The original renderer produced all 28 revised clips and 27 workout sheets. Historical GIF comparisons are excluded from the app builds.
+The instructor uses the same base skin color for the face, neck, arms, hands and legs regardless of limb depth. Both sides use matching wristbands and shorts. The skin has no painted highlights. The original renderer produced all 28 revised clips and 27 workout sheets. Historical GIF comparisons are excluded from the app builds.

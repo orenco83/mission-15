@@ -5,10 +5,12 @@
       "**/.*",
       "**/node_modules/**"
     ],
+    "rewrites": [{"source": "/latest", "destination": "/index.html"}],
     "headers": [
       {
         "source": "**",
-        "headers": [
+        "rewrites": [{"source": "/latest", "destination": "/index.html"}],
+    "headers": [
           {
             "key": "X-Content-Type-Options",
             "value": "nosniff"

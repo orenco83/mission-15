@@ -1,15 +1,13 @@
-"""Build 40-frame WebP sheets from the original review loops with FFmpeg."""
+"""Create lossless iOS sheets directly from the original vector poses."""
 from pathlib import Path
-import subprocess
+from PIL import Image
+from render import base_frame
+from movements import moves, frame
 
-for video in sorted(Path(__file__).parent.glob("*.mp4")):
-    if video.stem == "jumping-jacks":
-        continue
-    duration = subprocess.check_output([
-        "ffprobe", "-v", "error", "-show_entries", "format=duration",
-        "-of", "csv=p=0", str(video)], text=True).strip()
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(video),
-                    "-vf", f"fps=40/{duration},scale=384:240,tile=5x8",
-                    "-frames:v", "1", "-quality", "76", str(video.with_suffix(".webp"))],
-                   check=True)
-    print(video.stem, duration)
+for name in [*moves, "push-ups", "squats"]:
+    draw = frame if name in moves else base_frame
+    sheet = Image.new("RGB", (384*5, 240*8))
+    for i in range(40):
+        pose = draw(name, i/40).resize((384,240), Image.Resampling.BOX)
+        sheet.paste(pose, (384*(i%5),240*(i//5)))
+    sheet.save(Path(__file__).with_name(name+".webp"), lossless=True, method=2)

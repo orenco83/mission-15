@@ -27,3 +27,23 @@ replace("index.html", '<button class="icon" aria-label="Settings"',
   '<button id="accountButton">Sign in</button><button class="icon" aria-label="Settings"');
 replace("index.html", "</html>", readFileSync("src/account.html", "utf8")+"\n</html>");
 replace("sw.js", '  "./app.js",', '  "./app.js",\n  "./account.js",');
+
+// /latest bypasses older cache-first workers. Keep the same origin for history.
+// Version the shell and frame requests together so old tabs cannot mix releases.
+const revision = "?build=" + sha.slice(0, 12);
+for (const file of ["style.css", "library.js", "media.js", "history-store.js", "app.js", "guided.js", "account.js"]) {
+  replace("index.html", file + '"', file + revision + '"');
+  const entry = `  "./${file}",`;
+  const shared = ["style.css","library.js"].includes(file);
+  replace("sw.js", entry, (shared ? entry + "\n" : "") + `  "./${file}${revision}",`);
+}
+for (const file of ["media.js", "sw.js"])
+  replace(file, '".webp"', '".webp' + revision + '"');
+replace("sw.js", 'if (request.mode === "navigate") url.search = "";',
+  `if (request.mode === "navigate") {
+    url.search = "";
+    if (url.pathname === "/latest") {
+      event.respondWith(fetch(request).catch(() => caches.match(self.registration.scope)));
+      return;
+    }
+  }`);

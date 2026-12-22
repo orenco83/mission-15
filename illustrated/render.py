@@ -4,7 +4,7 @@ from subprocess import Popen, PIPE
 from PIL import Image, ImageDraw
 
 ink, navy, blue = '#142f42','#234562','#315978'
-tan, shade, light = '#cc7145','#9f4b33','#ef9458'
+tan, shade = '#cc7145','#9f4b33'
 teal, dark, mint = '#05877c','#04625f','#8ddcca'
 cream = '#fff9e6'
 
@@ -64,7 +64,6 @@ def face(s,t,front=False,up=False):
         dot(ink,p(x,y),r)
     if not front:
         stroke(ink,p(9,-9),p(14,8),7,5)
-        dot(light,p(4,6),4)
     stroke(navy,p(-12,-16),p(-6,-20),1.6)
 
 def arm(s,e,w,far=False,planted=False):
@@ -76,16 +75,15 @@ def arm(s,e,w,far=False,planted=False):
     if not planted:
         stroke(c,w,mix(e,w,1.17),6,7)
         stroke(c,mix(e,w,1.17),mix(e,w,1.34),7,4)
-    stroke(dark if far else mint,mix(e,w,.83),mix(e,w,.89),6)
-    if not far: stroke(light,add(s,-4,-3),add(mix(s,e,.49),-4,-3),3,1)
+    stroke(mint,mix(e,w,.83),mix(e,w,.89),6)
 
 def leg(h,k,a,far=False,angle=0):
     c=tan
     stroke(c,h,k,22,12)
     stroke(c,k,mix(k,a,.34),11,14)
     stroke(c,mix(k,a,.34),a,14,7)
-    stroke(ink if far else navy,h,mix(h,k,.62),25,18)
-    stroke(blue if not far else navy,mix(h,k,.57),mix(h,k,.62),18)
+    stroke(navy,h,mix(h,k,.62),25,18)
+    stroke(blue,mix(h,k,.57),mix(h,k,.62),18)
     stroke(cream,mix(k,a,.84),a,9,8)
     def p(x,y):return add(a,-x,y) if angle is None else point(point(a,x,angle),y,angle+pi/2)
     stroke(ink,p(4,4),p(-26,10),10,7)
@@ -98,7 +96,7 @@ def shirt(h,s,front=False):
     def panel(color,profile):
         poly(color,*(point(point(s,x,angle),y,angle+pi/2) for x,y in profile))
     if front:
-        panel(dark,[(-14,-34),(-16,34),(18,38),(71,26),(98,31),
+        panel(teal,[(-14,-34),(-16,34),(18,38),(71,26),(98,31),
                     (98,-31),(71,-26),(18,-38)])
         panel(teal,[(-14,-28),(-14,28),(24,32),(78,21),(90,24),
                     (90,-24),(78,-21),(24,-32)])
@@ -106,7 +104,7 @@ def shirt(h,s,front=False):
         stroke(mint,add(s,-27,22),add(s,27,22),3)
     else:
         dot(teal,s,24)
-        panel(dark,[(-14,-20),(6,-28),(32,-30),(70,-22),(99,-25),
+        panel(teal,[(-14,-20),(6,-28),(32,-30),(70,-22),(99,-25),
                     (98,25),(62,25),(34,34),(10,34),(-15,24),(-24,7)])
         panel(teal,[(-14,-19),(6,-27),(32,-29),(70,-21),(91,-24),
                     (85,13),(61,17),(32,27),(9,29),(-14,22),(-22,5)])
@@ -167,21 +165,26 @@ scale,origin=1,(0,0)
 bg=Image.new('RGB',(1920,1200),'#faf4e5')
 d=ImageDraw.Draw(bg)
 landscape()
+def base_frame(name,t):
+    global d,scale,origin
+    img=bg.copy()
+    d=ImageDraw.Draw(img)
+    scale,origin=1,(0,0)
+    if name=='jumping-jacks':
+        scale,origin=.745,(81.6,90.5)
+        jack((t*3)%1)
+    else:
+        if name=="squats": scale,origin=.86,(44.8,49.7)
+        side(name=='push-ups',(1-cos(2*pi*t))/2)
+    return img
+
 if __name__ == "__main__":
     for name,frames in [('push-ups',108),('squats',108),('jumping-jacks',120)]:
         with Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','960x600',
                     '-r','30','-i','-','-c:v','libx264','-crf','17','-pix_fmt','yuv420p',
                     '-movflags','+faststart',name+'.mp4'],stdin=PIPE) as proc:
             for i in range(frames):
-                img=bg.copy()
-                d=ImageDraw.Draw(img)
-                scale,origin=1,(0,0)
-                if name=='jumping-jacks':
-                    scale,origin=.745,(81.6,90.5)
-                    jack((i*3/frames)%1)
-                else:
-                    if name=="squats": scale,origin=.86,(44.8,49.7)
-                    side(name=='push-ups',(1-cos(2*pi*i/frames))/2)
+                img=base_frame(name,i/frames)
                 if i in (0,20,54): img.resize((320,200)).save('/tmp/'+name+str(i)+'.png')
                 proc.stdin.write(img.resize((960,600),Image.Resampling.LANCZOS).tobytes())
         if proc.returncode: raise SystemExit(proc.returncode)

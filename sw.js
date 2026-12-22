@@ -1,5 +1,5 @@
 importScripts("./library.js");
-const CACHE = "mission15-v1.5.10";
+const CACHE = "mission15-v1.5.11";
 const shell = [
   "./",
   "./index.html",
@@ -27,12 +27,12 @@ async function refreshIllustrations() {
   for (const path of Object.values(studies)) {
     const url = new URL(path, self.registration.scope).href;
     const old = await cache.match(url);
-    if (!old || old.headers.has("X-Mission15-Tone")) continue;
+    if (!old || old.headers.get("X-Mission15-Tone") === "2") continue;
     try {
       const clip = await fetch(url, {cache:"reload"});
       if (clip.status !== 200 || !clip.headers.get("Content-Type")?.startsWith("video/mp4")) continue;
       const headers = new Headers(clip.headers);
-      headers.set("X-Mission15-Tone", "1");
+      headers.set("X-Mission15-Tone", "2");
       const body = await clip.blob();
       if (body.size && await cache.match(url))
         await cache.put(url, new Response(body, {headers}));
