@@ -190,10 +190,11 @@ function exerciseMedia(name, inGuide = false) {
   const videoError = study && !backup
     ? `data-fallback="${clip.file}" onerror="studyError(this)"`
     : error;
+  const backupName = backup ? `data-backup="${esc(name)}"` : "";
   const media =
     !study && clip.seconds === 0
       ? `<img class="pose study" alt="${label}" loading="lazy" src="${clip.file}" onload="${ready}" ${error}>`
-      : `<video class="pose study" controls playsinline muted loop preload="metadata" aria-label="${label}" src="${study || clip.file}" onloadeddata="${ready}" ${videoError}></video>`;
+      : `<video class="pose study" controls playsinline muted loop preload="metadata" aria-label="${label}" src="${study || clip.file}" ${backupName} onloadeddata="${ready}" ${videoError}></video>`;
   return (
     "<div>" +
     preview +

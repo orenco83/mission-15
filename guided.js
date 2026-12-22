@@ -201,6 +201,14 @@ function syncPlayback(el) {
     matchMedia("(prefers-reduced-motion: reduce)").matches
   )
     return;
+  // A stalled request can leave a blank player without firing an error.
+  if (video.dataset.backup && video.readyState < 2) {
+    clearTimeout(video.loadWatch);
+    video.loadWatch = setTimeout(() => {
+      if (video.isConnected && timer && !video.dataset.manual && video.readyState < 2)
+        guidedBackup(video, video.dataset.backup);
+    }, 2500);
+  }
   video.muted = true;
   video.play().catch(() => {
     // Native controls remain available when Safari declines autoplay.

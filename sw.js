@@ -1,5 +1,5 @@
 importScripts("./library.js");
-const CACHE = "mission15-v1.5.6";
+const CACHE = "mission15-v1.5.7";
 const shell = [
   "./",
   "./index.html",
@@ -75,7 +75,11 @@ const mediaURLs = new Set(
 );
 async function mediaResponse(request) {
   // Some hosts ignore Range on the first network request. Safari probes bytes 0-1.
-  const hit = await caches.match(request.url, { cacheName: mediaCache }) || await fetch(request);
+  const cached = await caches.match(request.url, { cacheName: mediaCache });
+  // Keep ordinary streaming requests on the browser's native response path.
+  if (!cached && !/^bytes=\d+-\d+$/i.test(request.headers.get("range") || ""))
+    return fetch(request);
+  const hit = cached || await fetch(request);
   if (hit.status !== 200) return hit;
   const range = request.headers.get("range");
   if (!range) return hit;
