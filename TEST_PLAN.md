@@ -92,3 +92,5 @@ Physical checks pending on iPhone Safari, Home Screen and Android Chrome. Record
 4. Test a staging upgrade during a paused workout and rehearse Hosting rollback. Check the build identifier, cached playback and retained history.
 
 Local verification passed 5 Node tests, the cross-origin build check and all 28 Chromium regressions. Coverage includes restoring guided and manual intervals paused, discard without history loss, invalid checkpoints, completion cleanup and a 320-pixel layout.
+
+S01 and S04 on staging b6c028d passed a delayed byte comparison, mobile Chromium offline reload, landscape layout, explicit resume and Google callback checks. The first immediate HTML comparison failed after Firebase published. The revised workflow passed Bash syntax and simulated stale-then-current and persistently stale responses. It still requires an exact match.
