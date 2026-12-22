@@ -4,3 +4,5 @@ dist/
 .firebase/
 .env*
 *.log
+gha-creds-*.json
+.venv/
