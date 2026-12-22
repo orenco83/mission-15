@@ -258,12 +258,12 @@ async function init() {
     } catch {
       config = JSON.parse(localStorage.getItem(cache));
     }
-    if (config?.projectId !== project) throw new Error("Missing staging config");
+    // The authorized app origin and Google OAuth callback host are distinct.
+    if (config?.projectId !== project || config.authDomain !== project + ".firebaseapp.com" ||
+        location.hostname !== project + ".web.app") throw new Error("Unexpected staging config");
     try { localStorage.setItem(cache,JSON.stringify(config)); } catch {}
   }
-  if (!local && (config.projectId !== project || location.hostname !== project+".web.app"))
-    throw new Error("Unexpected site");
-  const firebase = initializeApp({...config,authDomain:local ? "localhost" : location.hostname});
+  const firebase = initializeApp(config);
   auth = getAuth(firebase);
   database = getFirestore(firebase);
   if (local) {

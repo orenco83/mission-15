@@ -70,3 +70,6 @@ firebase emulators:exec --project demo-mission15 --only auth,firestore,hosting "
 ```
 
 The account check uses two independent browser contexts and a simulated Google provider. It checks guest isolation, verification, denied reads by unverified and unrelated users, invalid revisions, guest copy, nickname sync, concurrent conflict cancellation, reset request, deletion, offline edits and reconnection. Repeat the provider and two-device workflow on real staging once owner configuration is complete.
+
+### Staging Google OAuth check
+After packaging staging, run `python scripts/check_google_callback.py --candidate` against the live Firebase configuration. After deployment run the same command without the flag. This checks the callback URL and the actual Google sign-in screen without submitting credentials. Firebase's emulator cannot check Google's OAuth client redirect allowlist. Keep the public web.app origin and Firebase-provided firebaseapp.com authDomain distinct. Complete a real sign-in separately on a test device.
