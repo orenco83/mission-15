@@ -66,6 +66,7 @@ class Mission(unittest.TestCase):
             old = os.getenv("OLD_WORKER")
             worker.write_text(Path(old).read_text() if old else re.sub(r"mission15-v[0-9.]+", "mission15-v1.2", source, count=1))
         self.p.goto(self.url)
+        self.p.wait_for_function("!!navigator.serviceWorker.controller",timeout=15000)
         self.ev("choose(1,0)")
 
     def tearDown(self):
@@ -569,6 +570,16 @@ class Mission(unittest.TestCase):
           advance(35000);skipStep();tick();tick()""")
         self.assertEqual(self.ev("[attempts,remaining,document.querySelector('#guided video').controls]"),[1,5,True])
 
+    def test_guided_stalled_media(self):
+        self.p.emulate_media(reduced_motion="no-preference")
+        self.p.goto(self.url+"?review=1&illustrated=1")
+        self.clock()
+        self.ev("""Object.defineProperty(HTMLVideoElement.prototype, 'readyState', {get:()=>0});
+            HTMLVideoElement.prototype.play=()=>new Promise(()=>{});
+            choose(1,0);guideStart();advance(180000)""")
+        self.p.wait_for_function("Number(document.querySelector('#demo canvas')?.dataset.frame)>0")
+        self.assertEqual(self.ev("[idx,remaining]"),[3,30])
+
     def test_guided_video_failure(self):
         self.p.emulate_media(reduced_motion="no-preference")
         self.p.wait_for_function("!!navigator.serviceWorker.controller")
@@ -576,7 +587,9 @@ class Mission(unittest.TestCase):
             {headers:{Range:'bytes=0-1'}});return [r.status,(await r.blob()).size]}"""),[206,2])
         self.ctx.set_offline(True)
         self.p.goto(self.url+"?review=1&illustrated=1")
-        self.ev("choose(1,0);guideStart();skipStep();skipStep();skipStep();skipStep();skipStep()")
+        self.clock()
+        self.ev("""choose(1,0);guideStart();advance(180000);
+            document.querySelector('#demo video')?.dispatchEvent(new Event('error'))""")
         self.p.wait_for_function("Number(document.querySelector('#demo canvas')?.dataset.frame)>0")
         self.assertIn("Shoulder taps", self.p.inner_text("#guideControls"))
         self.assertEqual(self.p.locator('#demo svg').count(),0)
