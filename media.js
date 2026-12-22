@@ -117,10 +117,18 @@ function studyError(video) {
       !matchMedia("(prefers-reduced-motion: reduce)").matches)
     video.play().catch(() => {});
 }
-// Guided fallback uses the same 40 poses even if the browser rejects every MP4.
-function guidedBackup(media, name) {
+// WebKit can put its own play button over a paused inline video on iOS.
+function useInstructorFrames(name) {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  return ios && reviewing && illustrated && studies[name] && available(name);
+}
+function instructorSheet(name) {
+  return studies[name].replace(".mp4", ".webp");
+}
+function guidedBackup(media, name, preparedImage) {
   if (!media.isConnected || !studies[name]) return;
-  const image = new Image();
+  const image = preparedImage || new Image();
   const canvas = document.createElement("canvas");
   canvas.className = "pose study";
   canvas.width = 384;
@@ -128,7 +136,8 @@ function guidedBackup(media, name) {
   canvas.setAttribute("role", "img");
   canvas.setAttribute("aria-label", name + " illustrated demonstration");
   const label = media.previousElementSibling;
-  label.textContent = "Illustrated backup · technique unverified";
+  label.textContent = media.hasAttribute("data-frames")
+    ? "Illustrated study · technique unverified" : "Illustrated backup · technique unverified";
   media.replaceWith(canvas);
   if (media.tagName === "VIDEO") media.pause();
   const context = canvas.getContext("2d");
@@ -136,6 +145,7 @@ function guidedBackup(media, name) {
   const duration = alternatingSides[name] || name === "Thoracic rotations" ? 6000 :
     ["Push-ups", "Bodyweight squats"].includes(name) ? 3600 : 4000;
   let elapsed = 0, last = 0, frame = -1;
+  canvas.restartLoop = () => { elapsed = last = 0; };
   function draw(now) {
     if (!canvas.isConnected) return;
     if (timer && !reduced.matches && last) elapsed += Math.min(now-last, 200);
@@ -149,12 +159,16 @@ function guidedBackup(media, name) {
     }
     requestAnimationFrame(draw);
   }
-  image.onload = () => draw(performance.now());
+  image.onload = () => { image.onload = null; draw(performance.now()); };
   image.onerror = () => {
     label.textContent = "Demonstration unavailable · check your connection";
     canvas.remove();
   };
-  image.src = studies[name].replace(".mp4", ".webp");
+  if (!preparedImage) image.src = instructorSheet(name);
+  else if (image.complete) {
+    if (image.naturalWidth) image.onload();
+    else image.src = instructorSheet(name);
+  }
 }
 
 function exerciseMedia(name, inGuide = false) {
@@ -174,6 +188,8 @@ function exerciseMedia(name, inGuide = false) {
       );
     return fallback;
   }
+  if (inGuide && useInstructorFrames(name))
+    return '<div><small></small><span data-frames></span></div>';
   const clip = library[name],
     label = esc(clip.description);
   const study = reviewing && illustrated
