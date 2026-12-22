@@ -117,6 +117,46 @@ function studyError(video) {
       !matchMedia("(prefers-reduced-motion: reduce)").matches)
     video.play().catch(() => {});
 }
+// Guided fallback uses the same 40 poses even if the browser rejects every MP4.
+function guidedBackup(media, name) {
+  if (!media.isConnected || !studies[name]) return;
+  const image = new Image();
+  const canvas = document.createElement("canvas");
+  canvas.className = "pose study";
+  canvas.width = 384;
+  canvas.height = 240;
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", name + " illustrated demonstration");
+  const label = media.previousElementSibling;
+  label.textContent = "Illustrated backup · technique unverified";
+  media.replaceWith(canvas);
+  if (media.tagName === "VIDEO") media.pause();
+  const context = canvas.getContext("2d");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const duration = alternatingSides[name] || name === "Thoracic rotations" ? 6000 :
+    ["Push-ups", "Bodyweight squats"].includes(name) ? 3600 : 4000;
+  let elapsed = 0, last = 0, frame = -1;
+  function draw(now) {
+    if (!canvas.isConnected) return;
+    if (timer && !reduced.matches && last) elapsed += Math.min(now-last, 200);
+    last = now;
+    const next = Math.floor((elapsed % duration) * 40 / duration);
+    if (frame !== next) {
+      frame = next;
+      context.drawImage(image, (frame%5)*384, Math.floor(frame/5)*240, 384,240,0,0,384,240);
+      canvas.dataset.frame = String(frame);
+      if (alternatingSides[name]) displaySide(canvas.closest("#demo"), name);
+    }
+    requestAnimationFrame(draw);
+  }
+  image.onload = () => draw(performance.now());
+  image.onerror = () => {
+    label.textContent = "Demonstration unavailable · check your connection";
+    canvas.remove();
+  };
+  image.src = studies[name].replace(".mp4", ".webp");
+}
+
 function exerciseMedia(name, inGuide = false) {
   const fallback =
     "<div><small>Schematic · realistic video unavailable</small>" +
@@ -138,7 +178,8 @@ function exerciseMedia(name, inGuide = false) {
     label = esc(clip.description);
   const study = reviewing && illustrated
     ? studies[name] : null;
-  const error =
+  const backup = inGuide && reviewing && studies[name];
+  const error = backup ? `onerror="guidedBackup(this, '${esc(name)}')"` :
     'onerror="this.hidden=true;if(this.nextElementSibling)this.nextElementSibling.hidden=false"';
   const ready = "if(this.nextElementSibling)this.nextElementSibling.hidden=true";
   const preview = study
@@ -146,7 +187,7 @@ function exerciseMedia(name, inGuide = false) {
     : approvedClip(name)
     ? ""
     : "<small>AI preview · technique unverified</small>";
-  const videoError = study
+  const videoError = study && !backup
     ? `data-fallback="${clip.file}" onerror="studyError(this)"`
     : error;
   const media =
@@ -157,7 +198,7 @@ function exerciseMedia(name, inGuide = false) {
     "<div>" +
     preview +
     media +
-    fallback.replace("<div>", "<div hidden>") +
+    (backup ? "" : fallback.replace("<div>", "<div hidden>")) +
     "</div>"
   );
 }

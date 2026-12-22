@@ -23,7 +23,7 @@ See [TEST_PLAN.md](TEST_PLAN.md) for local Chromium setup and [AUDIT.md](AUDIT.m
 
 Open [the gallery](illustrated/index.html) on a local server to view all 27 exercises and the bonus jumping jacks. Follow the Workout link or enable **Show AI exercise previews** and **Use illustrated instructor** in Settings. The workout still uses step jacks. Each illustration is a visual study awaiting professional review.
 
-An explicit style choice in Settings persists on the device. The link `?review=1&illustrated=1` previews illustrations and `?review=1&illustrated=0` previews the original library. Offline demonstrations saves the selected style. Save each style separately if you want both available offline. Remove downloads clears both. An unavailable illustration falls back to its original clip or still, then to the schematic.
+An explicit style choice in Settings persists on the device. The link `?review=1&illustrated=1` previews illustrations and `?review=1&illustrated=0` previews the original library. Offline demonstrations saves the selected style. Save each style separately if you want both available offline. Remove downloads clears both. Outside guided mode, an unavailable illustration falls back to its original clip or still, then to the schematic.
 
 Run `python render.py` and `python movements.py` in illustrated/ with Pillow and FFmpeg (libx264) installed to rebuild all muted H.264 loops. The three GIF contact sheets synchronize each movement cycle for visual comparison. Use the MP4s to assess timing.
 
@@ -38,3 +38,5 @@ Right and left entries are optional and saved separately. Progress counts rounds
 Switching away pauses the timer when the browser signals that the page is hidden. After reopening, choose **Open paused workout**, check your position and tap **Resume**. **Discard timer** leaves logged results intact. Each guest or signed-in profile has one timer on this device. Starting a new timer replaces it. Other devices and JSON backups only receive workout history. If the browser closes abruptly, you may repeat the last second of an interval.
 
 Choose **Use illustrated instructor** on the workout screen or during a guided exercise. Starting or reopening a guided workout from the illustrated review link also remembers that choice in this browser. Home Screen installations may have separate storage. Select the instructor once inside the installed app if needed. Settings lets you change styles or turn previews off. Technique review remains pending.
+
+During guided preview workouts, video errors switch to the same exercise in an illustrated backup. The offline app shell includes these animations. Removing optional video downloads leaves them available. If the backup also fails, the written cue remains visible.

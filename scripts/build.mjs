@@ -10,6 +10,7 @@ for (const file of catalog) {
     throw Error("Unexpected catalog path " + file);
 }
 const common = [
+  ...catalog.filter(path => path.startsWith("illustrated/")).map(path => path.replace(".mp4", ".webp")),
   "index.html", "review.html", "illustrated/index.html", "illustrated/jumping-jacks.mp4",
   "style.css", "routines.png", "apple-touch-icon.png", "icon.svg", "manifest.json",
   "library.js", "media.js", "history-store.js", "app.js", "guided.js", ...catalog,

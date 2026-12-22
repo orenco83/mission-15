@@ -1,5 +1,5 @@
 importScripts("./library.js");
-const CACHE = "mission15-v1.5.5";
+const CACHE = "mission15-v1.5.6";
 const shell = [
   "./",
   "./index.html",
@@ -15,6 +15,7 @@ const shell = [
   "./media.js",
   "./library.js",
   "./guided.js",
+  ...Object.values(studies).map(file => file.replace(".mp4", ".webp")),
 ];
 const urls = new Set(
   shell.map((file) => new URL(file, self.registration.scope).href),
@@ -73,8 +74,9 @@ const mediaURLs = new Set(
   ),
 );
 async function mediaResponse(request) {
-  const hit = await caches.match(request.url, { cacheName: mediaCache });
-  if (!hit) return fetch(request);
+  // Some hosts ignore Range on the first network request. Safari probes bytes 0-1.
+  const hit = await caches.match(request.url, { cacheName: mediaCache }) || await fetch(request);
+  if (hit.status !== 200) return hit;
   const range = request.headers.get("range");
   if (!range) return hit;
   // iOS can probe the first two bytes before requesting the rest of a movie.

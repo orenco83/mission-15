@@ -273,7 +273,7 @@ function guidePaint() {
     }
     const clip = el.querySelector("#demo video");
     if (clip && alternatingSides[n]) {
-      if (continuing && clip.dataset.fallback && !clip.dataset.manual) clip.currentTime = 0;
+      if (continuing && clip.src.includes("/illustrated/") && !clip.dataset.manual) clip.currentTime = 0;
       clip.ontimeupdate = () => displaySide(el.querySelector("#demo"), n);
     }
     el.scrollTop = 0;
