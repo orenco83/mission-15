@@ -8,7 +8,7 @@ The live GitHub Pages release includes 56 sessions, 27 illustrated and realistic
 | 2.0 foundation | Keep progress when changing devices or domains | One tested history contract, additive backup transfer, reproducible web and mobile assets. Establish a permanent nonproduction URL before changing the public host. |
 | 2.0 shared client | Same workout experience on three platforms | Extract the timer and program, introduce React one screen at a time and run packaged builds on iOS and Android. |
 | 2.1 accounts | Sign in optionally and recover history | Guest workouts remain available offline. Account isolation, migration consent, deletion, recovery and conflict tests pass. |
-| 2.2 experience | Choose a program and build a routine | Onboarding, dashboard, accessible completion summary, calendar, notifications and opt-out controls. |
+| 2.2 experience | Choose a program and build a routine | Onboarding, dashboard, profile, accessible completion summary, achievements, streaks, calendar, notifications and opt-out controls. |
 | 2.3 training | Adjust difficulty safely | Reviewed alternatives and progression preserve the original 15-minute plan. |
 | 3.0 store release | Install a signed app | TestFlight and Play closed testing, privacy disclosures, crash recovery, accessibility and review approval. |
 | Later | Evaluate subscriptions and health integrations | Validate demand, privacy obligations and cost before committing. |
@@ -29,7 +29,17 @@ The live GitHub Pages release includes 56 sessions, 27 illustrated and realistic
 
 **Next checks** — Rehearse staging rollback, then record S02 results. During device testing, opt in with a test account, log a synthetic session on one device and verify it on another. Edit offline, restart, reconnect and check for missing or duplicate entries. Confirm signing out restores the separate guest history. Record build, device, OS and outcome in TEST_PLAN.md.
 
-**Proposed for 2.2** — Collect goals and preferences through optional onboarding, show today’s workout and weekly progress on the dashboard, and group profile and account controls together. These ideas remain uncommitted. Assign backlog IDs and acceptance criteria before implementation.
+## v2.2 · Premium fitness experience
+
+All five items are planned and pending implementation. Follow this order within the milestone. Existing P0 and P1 priorities remain in place.
+
+| ID | Priority | Feature and acceptance criteria | Depends on |
+|---|---|---|---|
+| E01 | P2 | **Personalized onboarding** — Choose fitness goals, experience level and preferences. Allow guests to skip setup and revisit it later. Verify choices persist separately for each user. | C04, A01 |
+| E02 | P2 | **Redesigned home dashboard** — Show a personalized greeting, today’s workout and weekly progress. Verify starting a workout takes one tap and progress matches history, including an empty week. | E01, F01 |
+| E03 | P2 | **User profile** — Edit an avatar, measurements and goals, and access account settings. Verify edits survive reopening and stay private when switching accounts. Preserve existing measurements. | E01, A01 |
+| E04 | P2 | **Workout completion experience** — Show an accessible session summary, earned achievements and encouragement. Distinguish skipped steps from completed work and prevent duplicate awards on reload. | C01, F01 |
+| E05 | P2 | **Streaks and calendar** — Show consistency, streaks and milestones on a calendar. Test missed days, multiple sessions on one day and local midnight. Preserve undated history without inventing completion dates. | E04, F01 |
 
 ## Prioritized backlog
 
@@ -53,7 +63,7 @@ Work from the top within each priority. IDs stay stable across releases. Each en
 | A04 | P1 | Validate account deletion, data export, retention and domain migration on staging. | A03, S01 |
 | A05 | P2 | Add Apple and Google sign-in with tested account linking and native redirects. | A01, C03 |
 | R01 | P2 | Promote a tested build to the production domain, keep the old site available for exports and rehearse rollback. | S02, A04 |
-| R02 | P2 | Deliver local reminders, haptics, screen wake controls and accessible onboarding. | C03 |
+| R02 | P2 | Deliver local reminders, haptics, screen wake controls and verify accessible onboarding on both native platforms. | C03, E01 |
 | R03 | P2 | Run TestFlight and Play beta. Validate store policies, data disclosures, offline upgrades and account deletion. | R02, S03, A04 |
 
 P0 protects existing users and validates the platform. P1 builds shared capabilities. P2 covers rollout and product expansion. P0 device and professional review can proceed alongside client engineering.
