@@ -1,3 +1,4 @@
+import "./build.mjs";
 // Run only on the disposable Hosting output, never on the Pages source.
 import { readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -17,3 +18,12 @@ replace("index.html", "<main>", `<main>
 const sourceCache = readFileSync(root + "sw.js", "utf8").match(/const CACHE = "mission15-v[0-9.]+";/);
 assert.ok(sourceCache);
 replace("sw.js", sourceCache[0], `const CACHE = "mission15-v0.${BigInt("0x" + sha)}";`);
+
+// Only the staging build loads the account UI. Bundle the SDK locally for offline use.
+const {build} = await import("esbuild");
+await build({entryPoints:["src/account.js"], bundle:true, format:"iife", target:"es2020",
+  outfile:root+"account.js", minify:true, legalComments:"inline"});
+replace("index.html", '<button class="icon" aria-label="Settings"',
+  '<button id="accountButton">Sign in</button><button class="icon" aria-label="Settings"');
+replace("index.html", "</html>", readFileSync("src/account.html", "utf8")+"\n</html>");
+replace("sw.js", '  "./app.js",', '  "./app.js",\n  "./account.js",');

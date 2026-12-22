@@ -57,3 +57,16 @@ See CLOUD.md for installation and build order. On Node 24.22.3, Python 3.12, Pla
 | python -m unittest -v | 26 passed, including canceled and repeated imports, stale-tab detection, quota failure, legacy restore and offline upgrade |
 
 The browser smoke check uses local HTTP origins. Firebase Hosting emulator and cloud deploy, real accounts, native projects, signing, physical devices and store distribution remain untested. Run the full suite again for any change to history-store.js or service worker caching.
+
+## Staging accounts
+
+Use Java 25, Firebase CLI 16, Python Playwright, Chromium and Node 24. Use an emulator-only project ID. Never substitute live credentials.
+
+```sh
+npm ci --ignore-scripts
+npm test
+GITHUB_SHA=$(git rev-parse HEAD) node scripts/stage.mjs
+firebase emulators:exec --project demo-mission15 --only auth,firestore,hosting "python scripts/check_accounts.py"
+```
+
+The account check uses two independent browser contexts and a simulated Google provider. It checks guest isolation, verification, denied reads by unverified and unrelated users, invalid revisions, guest copy, nickname sync, concurrent conflict cancellation, reset request, deletion, offline edits and reconnection. Repeat the provider and two-device workflow on real staging once owner configuration is complete.

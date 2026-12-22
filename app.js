@@ -71,7 +71,11 @@ const plan = [
 ];
 const key = MissionHistory.key;
 const validResult = MissionHistory.validResult;
-const historyStore = MissionHistory.create(() => localStorage, (d, i) => {
+let historyNamespace = key;
+const historyStore = MissionHistory.create(() => ({
+  getItem: () => localStorage.getItem(historyNamespace),
+  setItem: (_, value) => localStorage.setItem(historyNamespace, value),
+}), (d, i) => {
   const name = plan[d][i]?.[0];
   return Boolean(timedSides[name] || alternatingSides[name]);
 });
@@ -114,6 +118,7 @@ function save(next = data) {
   if (blocked && next === data) return false;
   try {
     historyStore.write(next);
+    window.dispatchEvent(new Event("mission-saved"));
     return true;
   } catch {
     alert("Storage unavailable. Export your backup.");
@@ -434,7 +439,9 @@ async function importMissing(file) {
   if (!file) return;
   if (blocked) return alert("History unreadable. Export any temporary changes and use Restore backup.");
   try {
+    const originStore = historyNamespace;
     const incoming = parseHistory(await file.text());
+    if (originStore !== historyNamespace) return;
     const { next, added, conflicts } = MissionHistory.preview(data, incoming);
     const kept = conflicts.map(id => {
       const [w, d] = id.split("-");
@@ -456,7 +463,9 @@ async function importMissing(file) {
 async function restore(f) {
   if (!f) return;
   try {
+    const originStore = historyNamespace;
     const d = parseHistory(await f.text());
+    if (originStore !== historyNamespace) return;
     if (confirm("Replace all training history on this device? This removes sessions missing from the backup.") && save(d)) {
       blocked = false;
       data = d;

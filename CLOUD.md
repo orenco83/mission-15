@@ -56,3 +56,19 @@ The dedicated Firebase Hosting project is `mission15-staging` (51555941406). Pro
 5. Roll back using Firebase Hosting release history. For access revocation disable the github provider in m15-gh-staging and remove the staging service account's Hosting Admin grant. Do not change production.
 
 To rehearse packaging locally, run `npm test` then `GITHUB_SHA=$(git rev-parse HEAD) node scripts/stage.mjs` and `python scripts/check_builds.py`. Run a normal build to restore unlabeled output.
+
+## Accounts beta on staging only
+
+The GitHub identity still only manages Hosting. No service-account key or administrator token belongs in this repository or the client. Use synthetic data only.
+
+1. Under Authentication in the mission15-staging Firebase console, enable email/password (password sign-in) and Google. Choose an authorized support email. Verify mission15-staging.web.app appears under authorized domains. No phone or billing setup is needed.
+2. From the reviewed staging checkout in Google Cloud Shell, run `bash scripts/setup-accounts.sh`. The owner script checks project 51555941406, enables Firestore and Rules APIs, creates the default Standard database in us-central1 if the project has no databases and publishes owner-only rules if there is no release. It stops on another region or different rules. Never switch to test mode. Confirm permission restrictions before entering anything sensitive.
+3. Test registration, verification and sign-out with a test address. A second device must sign in to the same account and independently enable sync. Test Google popups in Safari and installed mode. Check reset links, export, deletion and quota usage. Local emulators do not establish that hosted OAuth, email or production mobile behavior works.
+
+### Data model and limits
+
+Display names live in Firebase Authentication. A signed-in account opens its own browser storage namespace. Guest records remain under mission15-v1 and are copied only on request. There is no background upload until the verified user enables sync on that device. Profile names, voice and media preferences are outside workout sync. Sync includes measurements and side logs. Signing out hides local account history but retains it on this browser. Avoid shared devices.
+
+This beta stores one bounded JSON snapshot and a monotonically increasing revision at users/{uid}/cycles/legacy. Owner-only Firestore rules gate verified users and disallow queries. They validate the envelope, revision and size. Clients validate the v1 payload before use. This is a temporary design for a single eight-week cycle. Do not enable public production registration until backend payload validation, deletion across devices, revocation and retention policies are reviewed.
+
+After opt-in, sync runs on launch, foregrounding, reconnect and idle saves, with a manual Sync now button. Independent days merge. Conflicting days require a manual choice. Restoring a local backup does not delete absent remote sessions. Export before resolving conflicts. A single write transaction checks the remote revision. Local edits persist offline. This is not live collaborative editing. Avoid writing from two tabs of the same browser. A recent sign-in is required to delete the cloud snapshot and account. Those two operations are not atomic. Clear local history on other devices after deletion.

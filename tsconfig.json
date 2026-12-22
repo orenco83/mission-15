@@ -3,6 +3,7 @@
     "target": "ES2022",
     "module": "none",
     "strict": true,
+    "types": [],
     "noEmitOnError": true,
     "outFile": "history-store.js"
   },
