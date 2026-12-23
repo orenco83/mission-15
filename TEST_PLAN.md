@@ -225,3 +225,7 @@ All 14 JavaScript tests passed locally. At 320 pixels, Chromium passed creation 
 ### L03 · Duplicate prevention
 
 All 14 JavaScript tests and three focused Chromium routine tests passed locally. Checks covered repeat taps, filtering already-added moves from favorites and the full picker, restoring a move after removal, and validating edits to older routines with repeats. A saved workout with two differently timed entries for the same movement still resumed with both original intervals through the existing checkpoint flow.
+
+### L03 · Saved workout cards
+
+All 14 JavaScript tests and three focused Chromium routine tests passed locally. At 320 pixels the tests checked the illustrated card, readable duration, focus after saving and closing, workout preview, editing and offline recovery. A separate 390-pixel browser check passed for opening a card, starting the workout, saving and exiting, and using Resume from the same card.

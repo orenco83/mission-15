@@ -73,23 +73,77 @@ function customDuration(routine) {
   return customSchedule(routine).reduce((total, step) => total + step[1], 0);
 }
 
+function latestCustomPosition(positions, routineId) {
+  return Object.entries(positions).filter(([,position])=>position.routine.id===routineId)
+    .sort((a,b)=>b[1].updated-a[1].updated)[0];
+}
+
+function customRoutineArt(routine) {
+  // The card artwork is decorative. Reuse the first movement's program artwork.
+  const index = plan.findIndex(moves=>moves.some(([name])=>name===routine.moves[0].name));
+  return scene(index < 0 ? 6 : index);
+}
+
+function customRoutineMeta(routine) {
+  const seconds = customDuration(routine);
+  const minutes = Math.floor(seconds/60);
+  const remainder = seconds%60;
+  const time = minutes + " min" + (remainder ? " " + remainder + " sec" : "");
+  return time + " · " + routine.moves.length + (routine.moves.length===1?" exercise":" exercises");
+}
+
 function customRoutineCards() {
   const {routines, positions} = customState();
-  return `<section class="customRoutines">
-    <div class="row"><h3>My routines</h3><button type="button" onclick="editCustomRoutine()">Create routine</button></div>
+  return `<div class="customRoutines">
+    <div class="row"><h3>My routines</h3><button type="button" class="createCustomRoutine" onclick="editCustomRoutine()">Create routine</button></div>
     <small>Saved on this device</small>
     ${Object.values(routines).map(routine => {
-      const saved = Object.entries(positions).filter(([,p])=>p.routine.id===routine.id)
-        .sort((a,b)=>b[1].updated-a[1].updated)[0];
-      return `<div class="customRoutine">
-        <b>${esc(routine.name)}</b><small>${routine.moves.length} ${routine.moves.length===1?"exercise":"exercises"} · ${customTime(customDuration(routine))}</small>
-        <div class="flex">
-          ${saved ? `<button onclick="resumeCustomRoutine('${saved[0]}')">Resume routine</button>` :
-            `<button onclick="startCustomRoutine('${routine.id}')">Start routine</button>`}
-          <button class="text" onclick="editCustomRoutine('${routine.id}')">Edit</button>
-        </div>
-      </div>`;
-    }).join("")}</section>`;
+      const saved = latestCustomPosition(positions, routine.id);
+      return `<button class="routine customRoutineCard" type="button" data-routine="${routine.id}" onclick="showCustomRoutine(this)">
+        ${customRoutineArt(routine)}
+        <span>${esc(routine.name)}<small>${customRoutineMeta(routine)}</small>
+          ${saved ? '<small class="customPaused">In progress</small>' : ""}</span>
+        <span class="customCardArrow" aria-hidden="true">›</span>
+      </button>`;
+    }).join("")}</div>`;
+}
+
+function showCustomRoutine(card) {
+  const {routines, positions} = customState();
+  const routine = routines[card.dataset.routine];
+  if (!routine) return render();
+  const saved = latestCustomPosition(positions, routine.id);
+  const workout = saved?.[1].routine || routine;
+  const sheet = document.createElement("dialog");
+  sheet.className = "routineSheet customRoutineSheet";
+  sheet.setAttribute("aria-labelledby", "customRoutineTitle");
+  sheet.innerHTML = `<div class="row"><h2 id="customRoutineTitle">${esc(routine.name)}</h2>
+      <button type="button" aria-label="Close" autofocus>×</button></div>
+    ${customRoutineArt(workout)}
+    <small>${customRoutineMeta(workout)}${saved?" · In progress":""}</small>
+    <ol class="customRoutinePreview">${workout.moves.map((move,index)=>`<li>
+      <b>${esc(move.name)}</b><small>${move.work} sec work${index<workout.moves.length-1 && move.rest ? " · "+move.rest+" sec rest" : ""}</small>
+    </li>`).join("")}</ol>
+    ${saved && JSON.stringify(workout.moves)!==JSON.stringify(routine.moves) ?
+      "<p>Your paused workout keeps its original exercises and timing.</p>" : ""}
+    <button class="primary">${saved?"Resume workout":"Start workout"}</button>
+    <button type="button" class="other text">Edit routine</button>`;
+  sheet.querySelector("[aria-label=Close]").onclick = () => sheet.close();
+  sheet.querySelector(".primary").onclick = () => {
+    sheet.close();
+    if (saved) resumeCustomRoutine(saved[0]);
+    else startCustomRoutine(routine.id);
+  };
+  sheet.querySelector(".other").onclick = () => {
+    sheet.close();
+    editCustomRoutine(routine.id);
+  };
+  sheet.onclose = () => {
+    sheet.remove();
+    if (card.isConnected && !guided && !document.querySelector(".customEditor[open]")) card.focus();
+  };
+  document.body.append(sheet);
+  sheet.showModal();
 }
 
 function editCustomRoutine(id) {
@@ -220,7 +274,8 @@ function editCustomRoutine(id) {
     sheet.remove();
     if (saved && historyNamespace === profile && tab === "explore") {
       explore();
-      app.querySelector(".customRoutines button")?.focus();
+      const card = app.querySelector(`.customRoutineCard[data-routine="${draft.id}"]`);
+      (card || app.querySelector(".createCustomRoutine"))?.focus();
     }
   };
   showMoves();
