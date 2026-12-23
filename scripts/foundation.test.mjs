@@ -109,3 +109,35 @@ test("session summaries distinguish exercises, lead-ins and skipped time",()=>{
     assert.equal(engine.summarize(steps,removed),null);
   }
 });
+
+test("local calendar counts distinct days, respects gaps, leap years and legacy records",()=>{
+  const log=(session,date)=>history.checkIn(session,date,true);
+  const legacy={results:{},done:true};
+  const one=log(legacy,"2024-02-28");
+  const two=log(log(one,"2024-02-29"),"2024-03-01");
+  const records=parse({"1-0":two,"1-1":log({results:{}},"2024-03-01"),"1-2":legacy});
+  const stats=history.consistency(records,"2024-03-02");
+  assert.equal(stats.current,3);
+  assert.equal(stats.sessions["2024-03-01"].length,2);
+  assert.equal(stats.undated,2);
+  assert.equal(history.consistency(records,"2024-03-03").current,0);
+  assert.equal(history.consistency(records,"2024-03-03").best,3);
+  assert.equal(history.consistency(records,"2024-02-29").best,2);
+  assert.equal(history.checkIn(one,"2024-02-28",false).done,true);
+  assert.equal(log(two,"2024-03-01").workoutDates.length,3);
+  for(const dates of [["2023-02-29"],["2024-01-01","2024-01-01"],["x"],{}])
+    assert.throws(()=>parse({"1-0":{results:{},workoutDates:dates}}));
+  for(const dates of [["2025-12-31","2026-01-01"],["2026-03-08","2026-03-09"],["2026-11-01","2026-11-02"]])
+    assert.equal(history.consistency({"1-0":{done:true,workoutDates:dates}},dates[1]).current,2);
+});
+
+test("undo of the last dated check-in survives a sync round trip",()=>{
+  const day="2026-03-01";
+  const original=history.checkIn({results:{}},day,true);
+  const undone=history.checkIn(original,day,false);
+  const base={"1-0":original};
+  const local={"1-0":undone};
+  const cloud=reconcile(base,local,base).result;
+  assert.equal(cloud["1-0"].done,false);
+  assert.equal(history.consistency(reconcile(base,base,cloud).result,day).current,0);
+});

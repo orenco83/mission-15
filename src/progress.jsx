@@ -1,3 +1,4 @@
+import Calendar from "./calendar";
 import React from "react";
 import {createRoot} from "react-dom/client";
 import {flushSync} from "react-dom";
@@ -64,7 +65,7 @@ export function achievements(data) {
     next:milestones.find(([target])=>count<target)};
 }
 
-function Progress({data,plan,validResult,backup,restore,importMissing,metric}) {
+function Progress({data,plan,days,focus,validResult,backup,restore,importMissing,metric}) {
   const {count,earned,next}=achievements(data);
   const pairs=Object.values(data).flatMap(r=>Object.values(r.sides || {}));
   const complete=pairs.filter(p=>p.Left!=null && p.Right!=null).length;
@@ -79,6 +80,7 @@ function Progress({data,plan,validResult,backup,restore,importMissing,metric}) {
   const reps=rounds(0,(a,b)=>a+b);
   return <>
     <h2>Your progress</h2>
+    <Calendar data={data} days={days} focus={focus}/>
     <section className="totals"><h2>{count} / 56 missions complete</h2>
       <progress aria-label="Missions complete" max={56} value={count}/>
       {weeks.map(w=>{

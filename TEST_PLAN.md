@@ -151,3 +151,10 @@ Local checks passed for all seven foundation tests, the initial 38-test Chromium
 A simulated 375px mobile session skipped the warm-up and prep and skipped an exercise after ten seconds. The recap showed 12m 40s, nine finished intervals and one skipped interval. Explicit confirmation earned one milestone that survived offline reload. Automated cases cover guided restart after a paused skip, all seven recovery intervals skipped, a full replay without duplicate credit, a pre-upgrade checkpoint without skip history and refusal to overwrite a newer local record.
 
 Pending physical checks include VoiceOver and TalkBack focus order at the last transition, large text, installed offline resume and native builds. Confirm the recap remains readable with the final quick entry open. Track live deployment and smoke checks in the E04 staging PR. Production remains unchanged.
+
+### E05 calendar and streaks
+Nine local foundation checks passed, including leap days, year boundaries, DST labels, gaps, duplicate prevention, malformed dates and sync after undo. Cross-origin backup transfer and packaged playback passed. Capacitor sync completed on both projects. The Firebase emulator suite passed, including a dated guest mission imported to an account and verified on another browser.
+
+The first 41-test Chromium run exposed two ambiguous test selectors. The repeat action now targets its button and the records assertion targets Personal records. Both and the 320px midnight test passed together after those corrections. See the E05 PR for the complete staging workflow result. In a 390px Chromium session using Los Angeles time, the calendar displayed March 9 when UTC was March 10, counted four consecutive days across the spring DST change and retained five active dates offline.
+
+Pending physical verification includes iPhone and Android near midnight, backgrounding, travel, enlarged text, screen readers, and real account sync on the custom domain. Use test data only on staging. No production migration.

@@ -29,14 +29,14 @@ The live GitHub Pages release includes 56 sessions, 27 illustrated and realistic
 | E02 | Time-based greeting, current workout and progress from the selected week. Start remains one tap. | Check live device layouts and large text. |
 | E03 | Four original avatars, editable greeting and goals, selected-week measurement editing via Progress and access to settings. | Check on physical phones. Preferences are local to this device, account and origin. |
 | E04 | Guided and manual timer recaps, explicit completion, and six milestones derived from unique completed missions. Paused recovery preserves skips for new timers. | Check VoiceOver, TalkBack and installed mode on physical devices. Older checkpoints lack skip details. |
-| E05 | Pending. E04 keeps the existing undated history intact. | Next add dated consistency, streaks and a calendar. Verify local midnight, missed days and multiple sessions. |
+| E05 | Progress calendar with monthly activity, date details, current and best streaks and milestones. Repeats on a new local date preserve existing mission credit. | Verify local midnight, timezone changes and accessibility on real phones. Undated history stays outside the calendar. |
 | R01–R03 | Production remains on GitHub Pages. | Production migration, reminders and store testing remain pending. |
 
 **Next checks** — Rehearse staging rollback, then record S02 results. For the remaining device sync check, edit a synthetic session offline, restart, reconnect and check for missing or duplicate entries. Confirm signing out restores the separate guest history. Record build, device, OS and outcome in TEST_PLAN.md.
 
 ## v2.2 · Premium fitness experience
 
-E01–E04 are implemented for staging and the shared client. E05 is pending. The owner requested experience work alongside ongoing device and migration checks. Production is unchanged. Follow this order within the milestone. Existing P0 and P1 priorities remain in place.
+E01–E05 are implemented for staging and the shared client. Next verify the five flows on physical devices and complete the open P0 and P1 checks. The owner requested experience work alongside ongoing device and migration checks. Production is unchanged. Follow this order within the milestone. Existing P0 and P1 priorities remain in place.
 
 | ID | Priority | Feature and acceptance criteria | Depends on |
 |---|---|---|---|

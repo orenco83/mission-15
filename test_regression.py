@@ -52,7 +52,7 @@ class Mission(unittest.TestCase):
 
     def setUp(self):
         self.ctx = self.browser.new_context(viewport=dict(width=375, height=667),
-                                            is_mobile=True, has_touch=True, reduced_motion="reduce")
+                                            is_mobile=True, has_touch=True, reduced_motion="reduce", timezone_id="UTC")
         self.addCleanup(self.ctx.close)
         self.errors = []
         self.p = self.ctx.new_page()
@@ -253,6 +253,49 @@ class Mission(unittest.TestCase):
         self.assertTrue(self.ev("JSON.parse(localStorage.getItem(key))['2-0'].done"))
         self.assertFalse(self.p.locator(".missionNotice").count())
 
+    def test_calendar(self):
+        p=self.p
+        p.set_viewport_size(dict(width=320,height=667))
+        p.clock.install(time="2026-01-31T23:59:55Z")
+        self.ev("choose(1,0)")
+        p.get_by_label("Mission complete").check()
+        self.ev("choose(1,1)")
+        p.get_by_label("Mission complete").check()
+        self.ev("view('progress')")
+        self.assertEqual(p.locator(".dayLog p").count(),2)
+        self.assertEqual(p.locator(".streak strong").all_text_contents(),["1 day","1 day"])
+        self.assertTrue(self.ev("document.documentElement.scrollWidth<=innerWidth"))
+        p.clock.fast_forward(10000)
+        p.wait_for_selector('.month [aria-current=date][aria-label^="February 1, 2026"]')
+        self.assertIn("No workouts",p.inner_text(".dayLog"))
+        self.ev("choose(1,0)")
+        p.get_by_text("Log another workout today").tap()
+        self.ev("view('progress')")
+        self.assertEqual(p.locator(".streak strong").all_text_contents(),["2 days","2 days"])
+        self.assertIn("2 / 56",p.inner_text(".totals"))
+        p.get_by_label("Previous month").tap()
+        p.locator(".trained").tap()
+        self.assertEqual(p.locator(".dayLog p").count(),2)
+        p.get_by_text("Today",exact=True).tap()
+        self.assertIn("Upper body",p.inner_text(".dayLog"))
+        self.ev("choose(1,0)")
+        p.get_by_label("Mission complete").click()
+        self.assertEqual(self.ev("record().workoutDates"),["2026-01-31"])
+        self.assertTrue(self.ev("record().done"))
+
+    def test_calendar_legacy_repeat(self):
+        self.clock()
+        self.ev("record().done=true;save();view('progress')")
+        self.assertIn("1 undated mission",self.p.inner_text(".calendar"))
+        self.assertEqual(self.p.locator(".trained").count(),0)
+        self.ev("choose(1,0);guideStart();advance(900000)")
+        self.p.get_by_role("button",name="Log today’s workout",exact=True).tap()
+        self.p.reload()
+        self.ev("view('progress')")
+        self.assertEqual(self.p.locator(".trained").count(),1)
+        self.assertIn("1 / 56",self.p.inner_text(".totals"))
+        self.assertIn("1 undated mission",self.p.inner_text(".calendar"))
+
     def test_session_summary(self):
         self.clock()
         self.ev("guideStart();skipStep();skipStep();advance(10000);pause();skipStep()")
@@ -314,7 +357,7 @@ class Mission(unittest.TestCase):
         self.p.get_by_text("Mark mission complete").tap()
         self.p.reload()
         self.ev("choose(1,0)")
-        self.assertEqual(self.ev("record()"),dict(done=True,results={"0-0":"8","4-1":"18"}))
+        self.assertEqual(self.ev("record()"),dict(done=True,results={"0-0":"8","4-1":"18"},workoutDates=[self.ev("MissionHistory.localDay()")]))
         self.clock()
         self.ev("choose(2,6);guideStart();advance(900000)")
         self.p.fill("#quick","120")
@@ -399,7 +442,7 @@ class Mission(unittest.TestCase):
         for bad in ["-20"," ","1e3","0x20","NaN","7 reps"]:
             self.ev("s=>{put('0-0',s);render()}",bad)
             self.assertIn("Week 1: Not logged",self.p.inner_text("#app"))
-            self.assertEqual(self.p.locator("strong").first.inner_text(),"7 reps")
+            self.assertEqual(self.p.locator("section").filter(has_text="Personal records").locator("strong").first.inner_text(),"7 reps")
             self.assertEqual(self.p.locator("#metrics circle").count(),2)
 
     def test_indexeddb_migration(self):
@@ -535,7 +578,7 @@ class Mission(unittest.TestCase):
         self.p.reload()
         self.ev("choose(1,0)")
         self.assertEqual(self.ev("record()"),dict(results={"0-0":"9"},done=True,
-                                                  effort="7",metrics={"weight":140}))
+                                                  effort="7",metrics={"weight":140},workoutDates=[self.ev("MissionHistory.localDay()")]))
 
     def test_review_library(self):
         self.p.goto(self.url+"?review=1")

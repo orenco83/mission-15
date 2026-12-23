@@ -52,3 +52,8 @@ Run `npm ci --ignore-scripts` and `npm test` with Node 24. Commit the generated 
 When the guided or manual timer ends, review timer time, finished and skipped exercise intervals and any shortened breaks or other steps. Timer time includes rests and excludes pauses and skipped time. Only mark a mission complete if you finished it. Leaving without marking preserves your logged results.
 
 Progress shows achievements for 1, 7, 14, 28, 42 and 56 distinct program days marked complete. Repeating a day counts once. Changing a check-in updates your achievements. The detailed timer summary lasts until you leave the session.
+
+### Workout calendar
+Open **Progress** and tap a date to see the missions you logged that day. Use the arrows to browse months and **Today** to return. Confirm a guided or manual workout, or use the session check-in. For an already completed mission, choose **Log another workout today** to record a repeat. Unchecking removes today's entry first. If only earlier dates exist, the app asks before removing the latest date.
+
+Each mission can appear once per local day. Several missions on one date still count as one active day. A streak remains current through the day after your last workout. Missing a full day ends the current streak. Rest when you need to. Older undated missions keep their original program credit.
