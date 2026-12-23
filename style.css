@@ -254,3 +254,15 @@ progress::-webkit-progress-value{background:var(--sea);border-radius:12px}
 .calendar .streak strong{color:#ffbd86}
 main>aside{font-size:12px;border-radius:12px;margin-bottom:5px}
 .streakLabel{display:inline-block;background:#ffead6;color:#914422;padding:4px 12px;border-radius:24px;font-weight:700}
+
+.exploreSections{display:flex;gap:6px;padding:4px;margin:14px 0 18px;background:#e9efea;border-radius:18px}
+.exploreSections button{flex:1;background:transparent}
+.exploreSections button[aria-pressed=true]{background:white;color:var(--sea);box-shadow:var(--shadow)}
+.exerciseSearch{display:grid;gap:6px;font-size:14px;font-weight:700}
+.exerciseSearch input{width:100%;min-height:48px;background:white;border:1px solid #cfdcd7;border-radius:15px;padding:10px 14px;font-size:16px}
+.exerciseCount{margin:12px 0 8px;font-size:14px}
+.exerciseResults{margin:0;padding:0;list-style:none}
+.exerciseResults .routine{min-height:64px;padding:12px 16px}
+.exerciseResults .exerciseArrow{flex:0;color:var(--sea)}
+.exerciseSheet .body{padding:10px 0 0}
+.exerciseSheet .row button{flex:none}

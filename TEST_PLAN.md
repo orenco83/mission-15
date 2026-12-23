@@ -205,3 +205,7 @@ Owner confirmed on staging that they started a guided workout, used Save & exit,
 2. Pause, choose Save & exit, and start and save a second workout. Return to the first through Progress → In progress and check the exercise, time and any typed reps.
 3. Open the app online from your Home Screen once, then turn on airplane mode, close the app and reopen it. Resume a saved workout. Report the phone model, OS version and what happened. Repeat in the browser if Home Screen launch fails.
 4. Check one turn through the main tabs with VoiceOver or TalkBack and larger text. Test locking the phone and returning to the same workout. Signed-in sync between two physical devices is tracked separately.
+
+### L01 · Exercise discovery
+
+All 14 JavaScript tests and the focused 320-pixel Chromium library test passed locally. The test checked 27 unique entries, name and workout search, an empty result, timed-side switching, focus on close, and opening a cached exercise offline with an iPhone user agent. Opening previews preserved the existing rep history and saved workout timer. Actual device accessibility remains part of the end-to-end pass.

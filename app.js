@@ -158,10 +158,95 @@ function launchWorkout(asGuide) {
   if (asGuide) guideStart();
   else start();
 }
+const exerciseCatalog = new Map();
+plan.forEach((routine, index) => {
+  for (const [name] of routine) {
+    if (!exerciseCatalog.has(name)) exerciseCatalog.set(name, new Set());
+    exerciseCatalog.get(name).add(focus[index]);
+  }
+});
+const exerciseNames = [...exerciseCatalog.keys()].sort((a,b) => a.localeCompare(b));
+let exploreSection = "workouts";
+let exerciseQuery = "";
+
+function exploreNavigation() {
+  return `<div class="exploreSections" role="group" aria-label="Explore sections">
+    <button aria-pressed="${exploreSection === "workouts"}" data-explore="workouts" onclick="switchExplore(this)">Workouts</button>
+    <button aria-pressed="${exploreSection === "exercises"}" data-explore="exercises" onclick="switchExplore(this)">Exercises</button>
+  </div>`;
+}
+
+function switchExplore(button) {
+  exploreSection = button.dataset.explore;
+  explore();
+  app.querySelector(`[data-explore="${exploreSection}"]`).focus();
+}
+
+function renderExerciseLibrary() {
+  app.innerHTML = `<h2>Explore</h2>${exploreNavigation()}
+    <label class="exerciseSearch">Search exercises
+      <input type="search" value="${esc(exerciseQuery)}" placeholder="Try squats or lower body" maxlength="80">
+    </label>
+    <p class="exerciseCount" role="status"></p>
+    <ul class="exerciseResults" aria-label="Exercises"></ul>`;
+  const search = app.querySelector("input");
+  const results = app.querySelector(".exerciseResults");
+  const count = app.querySelector(".exerciseCount");
+  const normalize = value => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+  function filter() {
+    exerciseQuery = search.value;
+    const query = normalize(exerciseQuery);
+    const names = exerciseNames.filter(name =>
+      [name, ...exerciseCatalog.get(name)].some(value => normalize(value).includes(query))
+    );
+    count.textContent = names.length ? `${names.length} ${names.length===1?"exercise":"exercises"}` :
+      "No exercises found. Try another name or workout.";
+    results.innerHTML = names.map(name => `<li><button class="routine" type="button" value="${esc(name)}">
+      <span>${esc(name)}<small>${esc([...exerciseCatalog.get(name)].join(" · "))}</small></span>
+      <span aria-hidden="true" class="exerciseArrow">›</span></button></li>`).join("");
+  }
+  search.addEventListener("input", filter);
+  results.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (button && results.contains(button)) showExerciseDetails(button);
+  });
+  filter();
+}
+
+function showExerciseDetails(button) {
+  const name = button.value;
+  const sheet = document.createElement("dialog");
+  sheet.className = "exerciseSheet";
+  sheet.setAttribute("aria-labelledby", "exerciseDetailTitle");
+  sheet.innerHTML = `<div class="row">
+      <h2 id="exerciseDetailTitle">${esc(name)}</h2><button type="button" aria-label="Close" autofocus>×</button>
+    </div>
+    <div class="body">
+      <div class="sideCue" role="status"></div>
+      ${exerciseMedia(name)}
+      <button type="button" class="changeSide">Switch sides</button>
+      <p>${esc(cues[name])}</p>
+      <small>In ${esc([...exerciseCatalog.get(name)].join(", "))}</small>
+    </div>`;
+  sheet.querySelector("[aria-label=Close]").onclick = () => sheet.close();
+  sheet.onclose = () => {
+    sheet.querySelector("video")?.pause();
+    sheet.querySelector("canvas")?.setPlaying?.(false);
+    sheet.remove();
+    if (button.isConnected) button.focus();
+  };
+  document.body.append(sheet);
+  const body = sheet.querySelector(".body");
+  bindPreviewSides(body, name);
+  sheet.showModal();
+  openCardFrames(body);
+}
+
 function explore(category="All"){
+  if (exploreSection === "exercises") return renderExerciseLibrary();
   const groups={All:[0,1,2,3,4,5,6],Strength:[0,1,2,4],Cardio:[3,5],Mobility:[6]};
   const saved=savedWorkouts();
-  app.innerHTML=`<h2>Explore</h2><p>Find a 15-minute routine for today.</p>
+  app.innerHTML=`<h2>Explore</h2>${exploreNavigation()}
     <div class="filters">${Object.keys(groups).map(k=>`<button aria-pressed="${category===k}" onclick="explore('${k}')">${k}</button>`).join("")}</div>
     ${groups[category].map(i=>`<button class="routine" onclick="routineDetails(${i})">
       ${scene(i)}<span>${focus[i]}<small>${saved.some(s=>s.week===week && s.day===i)?"In progress":"15 min · "+plan[i].length+" moves"}</small></span>›</button>`).join("")}
@@ -200,7 +285,7 @@ function workoutHeader(){
     <button class="primary" id="guideStart" onclick="launchWorkout(true)">${steps[idx]?"Resume workout":"Start workout"}</button>
     ${!reviewing ? '<button class="instructorChoice" onclick="enableInstructor()">Use illustrated instructor</button><small>AI preview · technique unverified</small>' : ""}
     </div></section>
-    <button class="other text" onclick="view('explore')">⇄　Choose another workout</button>
+    <button class="other text" onclick="exploreSection='workouts';view('explore')">⇄　Choose another workout</button>
     <div class="manual">
     <div class="timer">
       <div id="phase" aria-live="polite">Manual timer</div><div class="clock" id="clock">15:00</div>
