@@ -16,6 +16,8 @@ const body = panel.querySelector("#accountBody");
 const button = document.querySelector("#accountButton");
 const message = document.querySelector("#accountMessage");
 const closeButton = document.querySelector("#closeAccount");
+const syncConsent = document.querySelector("#syncConsent");
+let consentGeneration;
 const project = "mission15-staging";
 const local = ["localhost","127.0.0.1"].includes(location.hostname);
 let auth, database, user, busy = false, autoTimer, generation = 0;
@@ -68,6 +70,7 @@ function action(id, job) {
 function switchUser(next) {
   clearTimeout(autoTimer);
   generation++;
+  if (syncConsent.open) syncConsent.close("later");
   accountsReady = true;
   if (next === null && user === undefined) {
     user = null;
@@ -141,8 +144,8 @@ function renderAccount(register = false) {
     <label>Display name<input type="text" id="nickname" autocomplete="nickname" maxlength="40"></label>
     <button class="link" id="profile">Save name</button>
     ${user.emailVerified ? `
-      <p>Sync includes saved workout positions, side logs, effort and body measurements. Use test data only.</p>
-      <button class="primary wide" id="sync">${syncEnabled() ? "Sync now" : "Enable cloud sync"}</button>
+      <p>Sync your progress so you can pick up where you left off on another device.</p>
+      <button class="primary wide" id="sync">${syncEnabled() ? "Sync now" : "Turn on sync"}</button>
       ${syncEnabled() ? '<button class="link" id="stop">Pause automatic sync</button>' : ""}
     ` : `<p>Verify your email to unlock cloud sync.</p>
       <button id="check">Check verification</button>
@@ -160,7 +163,16 @@ function renderAccount(register = false) {
     status("Name saved.");
   });
   if (user.emailVerified) {
-    action("sync", () => sync(true));
+    body.querySelector("#sync").onclick = () => {
+      if (busy) return;
+      if (syncEnabled()) {
+        perform(() => sync(true));
+      } else {
+        consentGeneration = generation;
+        syncConsent.returnValue = "";
+        syncConsent.showModal();
+      }
+    };
     if (syncEnabled()) action("stop", () => {
       clearTimeout(autoTimer);
       localStorage.removeItem(baseKey());
@@ -223,12 +235,10 @@ function splitCycle(raw) {
   }
   return {sessions,positions};
 }
-async function sync(manual) {
+async function sync(manual, consented = false) {
   if (!current() || blocked || !user.emailVerified || !historyStore.unchanged())
     return status("Reload before syncing. Local data has changed.");
-  if (!manual && !syncEnabled()) return;
-  if (manual && !syncEnabled() && !confirm("Sync this account’s workouts, paused positions and measurements with Firebase in the US? Automatic sync can be paused. Guest data stays separate."))
-    return status("Sync remains off.");
+  if (!syncEnabled() && !(manual && consented)) return;
   const version = generation;
   const ref = cycle();
   const snapshot = JSON.stringify(data);
@@ -332,6 +342,11 @@ button.onclick = () => {
   panel.showModal();
 };
 closeButton.onclick = () => panel.close();
+syncConsent.addEventListener("close", () => {
+  if (consentGeneration !== generation || !panel.open) return;
+  if (syncConsent.returnValue === "enable") perform(() => sync(true, true));
+  else status("Sync is off. You can still save workouts on this device.");
+});
 panel.addEventListener("close", () => {
   if (!user && auth) renderAccount();
 });

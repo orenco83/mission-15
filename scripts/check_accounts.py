@@ -62,7 +62,10 @@ def submit(p):
 
 
 def sync(p):
+    first_sync = p.locator("#sync").inner_text() == "Turn on sync"
     p.click("#sync")
+    if first_sync:
+        p.click("#confirmSync")
     p.wait_for_function("accountMessage.textContent.includes('Synced just now')")
 
 
@@ -151,6 +154,24 @@ with sync_playwright() as pw:
     a.click("#profile")
     a.wait_for_function("accountMessage.textContent.includes('Name saved')")
     a.click("#copyGuest")
+    a.set_viewport_size({"width":320,"height":667})
+    a.click("#sync")
+    a.wait_for_selector("#syncConsent[open]")
+    assert a.evaluate("document.activeElement.id") == "declineSync"
+    assert a.evaluate("syncConsent.scrollWidth <= syncConsent.clientWidth")
+    a.click("#declineSync")
+    a.wait_for_function("accountMessage.textContent.startsWith('Sync is off')")
+    assert a.evaluate("!localStorage.getItem(historyNamespace+'-synced')")
+    try:
+        call(url,None,login()["idToken"])
+    except HTTPError as err:
+        assert err.code == 404
+    else:
+        raise AssertionError("Dismissing consent created cloud history")
+    a.click("#sync")
+    a.keyboard.press("Escape")
+    a.wait_for_selector("#syncConsent[open]",state="hidden")
+    assert a.locator("#sync").inner_text()=="Turn on sync"
     sync(a)
     assert a.evaluate("data['1-0'].results['0-0']")=="8"
     token=login()["idToken"]
