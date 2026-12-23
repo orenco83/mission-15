@@ -217,3 +217,7 @@ The Firebase Auth, Firestore and Hosting emulator suite passed with the new cons
 ### L02 · Exercise favorites
 
 All 14 JavaScript tests and the two focused mobile Chromium library tests passed. The favorites test checked the empty view, saving, search within favorites, focus after closing a detail, and finding and removing a favorite after an offline reload. The Firebase emulator account suite passed with guest and account isolation, cross-device separation, sync, and deletion with saved favorites present. Physical-device accessibility remains part of the end-to-end pass.
+
+### L03 · Custom routines
+
+All 14 JavaScript tests passed locally. At 320 pixels, Chromium passed creation from favorites and the library, reordering, per-step timing validation, a timed-side switch, updating a routine during a pause, offline reload and illustrated resume at the original saved time. The focused test also recovered an unfinished summary offline, saved the recap once, and verified that the program history and timer remained byte-for-byte the same. The Firebase emulator account suite passed with guest and account routine isolation, separate browser profiles, and local routine cleanup on account deletion. Physical-device and accessibility checks remain queued for the end-to-end pass.

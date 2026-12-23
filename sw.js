@@ -1,5 +1,5 @@
 importScripts("./library.js");
-const CACHE = "mission15-v1.10.3";
+const CACHE = "mission15-v1.10.4";
 const shell = [
   "./",
   "./index.html",
@@ -18,6 +18,7 @@ const shell = [
   "./media.js",
   "./library.js",
   "./guided.js",
+  "./custom-routines.js",
   ...Object.values(studies).map(file => file.replace(".mp4", ".webp")),
 ];
 const urls = new Set(

@@ -82,6 +82,7 @@ function switchUser(next) {
   document.getElementById("exitSheet")?.close();
   document.querySelector(".routineSheet")?.close();
   document.querySelector(".exerciseSheet[open]")?.close();
+  document.querySelector(".customEditor[open]")?.close();
   if (guided) guideClose();
   selectedRoutine=false;
   pause();
@@ -216,6 +217,7 @@ function renderAccount(register = false) {
     localStorage.removeItem(namespace(uid)+"-positions-v2");
     localStorage.removeItem(namespace(uid)+"-profile-v1");
     localStorage.removeItem(favoritesKey(namespace(uid)));
+    localStorage.removeItem(customKey(namespace(uid)));
     localStorage.removeItem(namespace(uid));
     localStorage.removeItem(namespace(uid)+"-synced");
     try { await MissionDB.rollback(namespace(uid)); }
@@ -247,7 +249,7 @@ async function sync(manual, consented = false) {
   const localPositions=readPositions();
   const positionSnapshot=JSON.stringify(localPositions);
   const check = () => {
-    if ((!manual && (timer || preparation || guided || document.querySelector(".profileSheet[open]") || document.activeElement?.matches("input,textarea"))) || positionSnapshot !== JSON.stringify(readPositions()) || version !== generation || !current() || snapshot !== JSON.stringify(data) || !historyStore.unchanged())
+    if ((!manual && (timer || preparation || guided || document.querySelector(".profileSheet[open], .customEditor[open]") || document.activeElement?.matches("input,textarea"))) || positionSnapshot !== JSON.stringify(readPositions()) || version !== generation || !current() || snapshot !== JSON.stringify(data) || !historyStore.unchanged())
       throw Object.assign(new Error(),{code:"changed"});
   };
   const previous = splitCycle(localStorage.getItem(baseKey()) || "{}");
@@ -302,7 +304,7 @@ function schedule() {
   clearTimeout(autoTimer);
   if (!syncEnabled()) return;
   autoTimer = setTimeout(() => {
-    if (busy || timer || preparation || guided || document.querySelector(".profileSheet[open]") || panel.open || document.hidden ||
+    if (busy || timer || preparation || guided || document.querySelector(".profileSheet[open], .customEditor[open]") || panel.open || document.hidden ||
         document.activeElement?.matches("input,textarea")) return schedule();
     perform(() => sync(false));
   }, 2500);

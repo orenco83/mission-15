@@ -79,6 +79,17 @@ def favorite(p, exercise):
     assert p.evaluate("name => readFavorites().has(name)",exercise)
 
 
+def custom_routine(p, name):
+    p.get_by_role("button",name="Home",exact=True).click()
+    p.get_by_text("Choose another workout",exact=False).click()
+    p.get_by_role("button",name="Create routine").click()
+    editor=p.get_by_role("dialog",name="Create routine")
+    editor.get_by_label("Routine name").fill(name)
+    editor.get_by_role("button",name="Add exercise").click()
+    editor.get_by_role("button",name="Save routine").click()
+    p.locator(".customRoutine").get_by_text(name,exact=True).wait_for()
+
+
 def restart_sync(pw, peer, url, token):
     """Restart Chromium with its on-disk profile and no network."""
     with tempfile.TemporaryDirectory() as profile:
@@ -141,6 +152,7 @@ with sync_playwright() as pw:
     a = page(browser)
     a.click("#guest")
     favorite(a,"Bird dogs")
+    custom_routine(a,"Guest routine")
     a.evaluate("choose(1,0);put('0-0','8')")
     a.get_by_label("Mission complete").check()
     a.click(".welcome button")
@@ -154,6 +166,7 @@ with sync_playwright() as pw:
     assert a.evaluate("record().results['0-0'] === undefined")
     assert "Guest name" not in a.text_content(".welcome")
     assert a.evaluate("readFavorites().size === 0")
+    assert a.evaluate("Object.keys(readCustom().routines).length === 0")
     info = login()
     url = "http://127.0.0.1:8080/v1/projects/demo-mission15/databases/(default)/documents/users/"+info["localId"]+"/cycles/legacy"
     denied(url)
@@ -188,6 +201,7 @@ with sync_playwright() as pw:
     assert a.evaluate("data['1-0'].results['0-0']")=="8"
     a.click("#closeAccount")
     favorite(a,"Side plank")
+    custom_routine(a,"Private routine")
     assert a.evaluate("[...readFavorites()]")==["Side plank"]
     a.click("#accountButton")
     token=login()["idToken"]
@@ -202,6 +216,7 @@ with sync_playwright() as pw:
     assert b.evaluate("data['1-0'].results['0-0']")=="8"
     assert b.evaluate("data['1-0'].workoutDates.includes(MissionHistory.localDay())")
     assert b.evaluate("readFavorites().size === 0")
+    assert b.evaluate("Object.keys(readCustom().routines).length === 0")
     restart_sync(pw, b, url, token)
     a.evaluate("choose(1,0);put('0-0','10')")
     b.evaluate("choose(1,0);put('0-0','11')")
@@ -216,6 +231,7 @@ with sync_playwright() as pw:
     assert a.evaluate("data['1-0'].results['0-0']")=="8"
     assert not a.locator("#recovery").count()
     assert a.evaluate("[...readFavorites()]")==["Bird dogs"]
+    assert a.evaluate("Object.values(readCustom().routines)[0].name")=="Guest routine"
     a.fill("#email",email)
     a.click("#forgot")
     a.wait_for_function("accountMessage.textContent.includes('inbox')")
@@ -243,6 +259,7 @@ with sync_playwright() as pw:
     assert "Personal" in b.text_content(".welcome")
     b.click("#closeAccount")
     favorite(b,"Heel taps")
+    custom_routine(b,"Routine to delete")
     b.click("#accountButton")
     b.evaluate("choose(2,0);start();pause()")
     b.click("#remove")

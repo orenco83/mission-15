@@ -271,3 +271,18 @@ main>aside{font-size:12px;border-radius:12px;margin-bottom:5px}
 .favoritesFilter[aria-pressed=true]{background:var(--mint);border-color:var(--sea);color:var(--sea)}
 .favoriteAction{display:block;margin-top:16px;width:100%;background:var(--mint);color:var(--sea)}
 .favoriteStatus:not(:empty){margin-top:8px}
+
+.customRoutines h3,.customProgress h3{margin:0}
+.customRoutine{padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.customRoutines .row + .customRoutine,.customProgress h3 + .customRoutine{margin-top:12px}
+.customRoutine small{margin:4px 0 8px}
+.customEditor form > label,.customPicker label:not(:first-child),.customTiming label{display:grid;gap:4px}
+.customEditor input:not([type=checkbox]),.customEditor select{width:100%;padding:8px 10px;border:1px solid #cfdcd7;border-radius:12px;background:#f5f8f5;font-size:16px}
+.customEditor fieldset{min-inline-size:0;margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:14px}
+.customEditor legend{overflow-wrap:anywhere;max-width:100%;font-weight:700}
+.customTiming{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:8px}
+.customPicker{display:grid;gap:8px;margin:12px 0}
+.customEditorStatus:not(:empty){color:var(--sea)}
+.customDelete{margin-top:8px}
+#guideControls .row b{overflow-wrap:anywhere;min-width:0}
+#guideControls .row button{flex-shrink:0}

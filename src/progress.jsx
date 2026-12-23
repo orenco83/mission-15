@@ -65,7 +65,7 @@ export function achievements(data) {
     next:milestones.find(([target])=>count<target)};
 }
 
-function Progress({saved,recover,removeSaved,data,plan,days,focus,validResult,backup,restore,importMissing,metric}) {
+function Progress({custom,saved,recover,removeSaved,data,plan,days,focus,validResult,backup,restore,importMissing,metric}) {
   const {count,earned,next}=achievements(data);
   const pairs=Object.values(data).flatMap(r=>Object.values(r.sides || {}));
   const complete=pairs.filter(p=>p.Left!=null && p.Right!=null).length;
@@ -87,6 +87,22 @@ function Progress({saved,recover,removeSaved,data,plan,days,focus,validResult,ba
         <div className="row"><button onClick={()=>recover(s.week,s.day)}>Resume workout</button>
         <button className="text danger" onClick={()=>removeSaved(s.week,s.day)}>Discard</button></div>
       </div>)}
+    </section>}
+    {(custom.saved.length > 0 || custom.history.length > 0) && <section className="customProgress">
+      <h3>Custom workouts</h3>
+      {custom.saved.map(entry => <div className="customRoutine" key={entry.id}>
+        <b>{entry.title}</b><small>{entry.step}</small>
+        <div className="flex">
+          <button onClick={()=>custom.resume(entry.id)}>Resume routine</button>
+          <button className="text danger" onClick={()=>custom.discard(entry.id)}>Discard</button>
+        </div>
+      </div>)}
+      {custom.history.length > 0 && <details open={!custom.saved.length}><summary>Workout history</summary>
+        {custom.history.map(item => <div className="customRoutine" key={item.id}>
+          <b>{item.name}</b>
+          <small>{item.date} · {Math.floor(item.seconds / 60)}:{String(item.seconds % 60).padStart(2,"0")} · {item.finished} finished · {item.skipped} skipped</small>
+        </div>)}
+      </details>}
     </section>}
     <Calendar data={data} days={days} focus={focus}/>
     <section className="totals"><h2>{count} / 56 missions complete</h2>

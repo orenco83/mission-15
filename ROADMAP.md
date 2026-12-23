@@ -124,7 +124,7 @@ These ideas are pending prioritization before implementation. Phase 5 covers a s
 |---|---|---|---|
 | L01 | P2 | Browse all unique program exercises under Explore → Exercises. Search by exercise name or workout, show an empty state, and open existing illustrations and cues without starting a workout. Keep search available offline and preserve media preferences. | UX02, S02 media |
 | L02 | P2 | Save and remove favorite exercises and find them through a searchable Favorites filter. Keep favorites available offline and separate for each guest or signed-in profile. Store them on the device and exclude them from cloud sync. | L01 |
-| L03 | P2 | Build and edit custom routines from the library. Define timing, logging and backup behavior before integration. | L01, UX03 |
+| L03 | P2 | Create and edit ordered routines from the exercise library and favorites. Set work and rest durations and use the guided player with independent offline recovery. Record interval results in separate local history. Leave the 8-week program, its cloud sync and JSON backup format intact. | L01, UX03 |
 
 The end-to-end pass will cover physical Android recovery, physical accessibility and interruption checks, and live saved-workout sync between two devices. The iPhone offline reopen and playback check has passed.
 
@@ -134,3 +134,5 @@ The end-to-end pass will cover physical Android recovery, physical accessibility
 
 
 **L02 implemented for staging.** In Explore → Exercises, open a movement and tap Save to favorites. The Favorites filter works with search and offline. Favorites stay on the device and are stored separately for each profile. Account deletion clears that account's local favorites.
+
+**L03 implemented for staging.** Create and edit workouts in Explore, choose from the full library or favorites, reorder movements and set work and rest times. The guided player uses the same illustrations, side timing and controls. Custom workouts resume from Progress and save timer recaps in their own history. Editing a routine leaves paused workouts intact. Custom data stays local to each profile and outside program credit, streaks, cloud sync and legacy JSON backups. Physical-device checks remain queued for end-to-end testing.
