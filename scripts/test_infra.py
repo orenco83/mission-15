@@ -34,6 +34,22 @@ class Infrastructure(unittest.TestCase):
         infra.publish(api)
         self.assertEqual(api.call_count, 7)
 
+    def test_domain_only(self):
+        old = ["mission15-staging.web.app", "mission15-staging.firebaseapp.com"]
+        new = {"authorizedDomains": old + ["staging.mission15.wiztch.com"]}
+        api = Mock(side_effect=[{"authorizedDomains":old}, {}, new, new, new])
+        infra.staging_domain(api)
+        infra.staging_domain(api)
+        self.assertEqual(api.call_args_list[1].args,
+                         (infra.CONFIG+"?updateMask=authorizedDomains",new,"PATCH"))
+        self.assertEqual(api.call_count,5)
+
+    def test_reject_missing_domains(self):
+        api = Mock(return_value={})
+        with self.assertRaises(RuntimeError):
+            infra.staging_domain(api)
+        api.assert_called_once_with(infra.CONFIG)
+
     def test_narrow_auth_update(self):
         enabled = {"signIn":{"email":{"enabled":True,"passwordRequired":True}}}
         api = Mock(side_effect=[{}, {}, enabled, enabled])

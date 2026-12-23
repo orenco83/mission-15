@@ -102,7 +102,24 @@ def authentication(api):
     print("Email/password enabled. Google provider consent is managed by the owner.")
 
 
+def staging_domain(api):
+    host = "staging.mission15.wiztch.com"
+    current = api(CONFIG).get("authorizedDomains")
+    if not isinstance(current, list) or "mission15-staging.web.app" not in current:
+        raise RuntimeError("Expected staging domains missing")
+    if host not in current:
+        api(CONFIG + "?updateMask=authorizedDomains",
+            {"authorizedDomains": current + [host]}, "PATCH")
+    verified = api(CONFIG).get("authorizedDomains", [])
+    if not set(current + [host]).issubset(verified):
+        raise RuntimeError("Staging domain verification failed")
+    print("Verified staging.mission15.wiztch.com and prior Auth domains")
+
+
 if __name__ == "__main__":
-    database(request)
-    publish(request)
-    authentication(request)
+    if os.environ.get("DOMAIN_ONLY") == "true":
+        staging_domain(request)
+    else:
+        database(request)
+        publish(request)
+        authentication(request)
