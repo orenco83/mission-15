@@ -61,6 +61,18 @@ jobs:
           project_id: mission15-staging
           workload_identity_provider: projects/51555941406/locations/global/workloadIdentityPools/m15-gh-staging/providers/github
           service_account: hosting-staging@mission15-staging.iam.gserviceaccount.com
+      - name: Record previous Hosting version
+        if: contains(github.event.head_commit.message, '[rollback rehearsal]')
+        id: previous
+        run: |
+          token="$(gcloud auth print-access-token)"
+          echo "::add-mask::$token"
+          version="$(curl -fsS --max-time 20 -H "Authorization: Bearer $token" \
+            https://firebasehosting.googleapis.com/v1beta1/projects/mission15-staging/sites/mission15-staging/channels/live \
+            | jq -er '.release.version.name')"
+          [[ "$version" =~ ^sites/mission15-staging/versions/[A-Za-z0-9_-]+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - name: Publish Hosting and verify the deployed commit
         run: |
           "$RUNNER_TEMP/firebase/node_modules/.bin/firebase" deploy --only hosting --project mission15-staging --non-interactive
@@ -78,6 +90,19 @@ jobs:
             sleep 5
           done
           echo "[Open staging](${url}/?review=1&illustrated=1) · $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Rehearse rollback on an expiring preview channel
+        if: contains(github.event.head_commit.message, '[rollback rehearsal]')
+        env:
+          PREVIOUS_HOSTING_VERSION: ${{ steps.previous.outputs.version }}
+          CHROMIUM: /usr/bin/google-chrome
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install playwright==1.55.0
+          HOSTING_TOKEN="$(gcloud auth print-access-token)"
+          echo "::add-mask::$HOSTING_TOKEN"
+          export HOSTING_TOKEN
+          .venv/bin/python scripts/rehearse-rollback.py "$PREVIOUS_HOSTING_VERSION"
 
       - name: Request Wiztch staging domain
         if: contains(github.event.head_commit.message, '[staging domain]')

@@ -110,3 +110,5 @@ These ideas are pending prioritization before implementation. Phase 5 covers a s
 **Pending** — Physical iPhone and Android checks, screen reader and large text review, real two-device sync and rollback rehearsal. Production rollout and signed native releases remain separate. Phase 5 stays on hold through device review.
 
 **UX02 Home week bar fix.** The seven weekday buttons show dates for the current local calendar week. Today, the selected routine and completed program sessions have separate indicators. Changing the program week keeps the dates tied to the current calendar week.
+
+**S01 rollback rehearsal.** The staging workflow can re-release the previous version and then restore the candidate on an expiring Firebase Hosting preview channel. Verification covers the build, offline animation and retained guest workout data. See the rehearsal results in TEST_PLAN.md and the staging workflow.
