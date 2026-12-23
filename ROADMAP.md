@@ -107,7 +107,7 @@ These ideas are pending prioritization before implementation. Phase 5 covers a s
 
 **UX02 and UX03 implemented for staging.** [Open the integrated app](https://staging.mission15.wiztch.com/latest?review=1&illustrated=1). Home prioritizes the latest saved workout. Explore includes filters, routine details and program selection. Progress lists unfinished sessions above the calendar. Profile connects to training preferences, settings, measurements and staging accounts. The existing player handles timing, media, side logs and completion. A saved position belongs to one profile, week and routine. Verified accounts with sync enabled can resume on a second device after syncing.
 
-**Pending** — Physical iPhone and Android checks, screen reader and large text review, and real two-device sync. Production rollout and signed native releases remain separate. Phase 5 stays on hold through device review.
+**Pending** — Physical iPhone and Android checks, screen reader and large text review, and real two-device sync. Production rollout and signed native releases remain separate. The owner deferred the remaining device and sync checks to end-to-end testing and approved starting Phase 5.
 
 **UX02 Home week bar fix.** The seven weekday buttons show dates for the current local calendar week. Today, the selected routine and completed program sessions have separate indicators. Changing the program week keeps the dates tied to the current calendar week.
 
@@ -116,3 +116,16 @@ These ideas are pending prioritization before implementation. Phase 5 covers a s
 **S01 verified.** Firebase served dd45924, rolled back to 913a6df and restored dd45924 on a temporary preview channel. All three Chromium checks recovered the saved guest workout, logged reps and offline animation. [Rehearsal results](https://github.com/orenco83/mission-15/actions/runs/513737358108)
 
 **S02 browser checks.** On staging dd45924, Android-sized Chromium passed offline restart and exact workout recovery. iPhone-sized WebKit passed exact recovery after an online restart and continued illustrated playback when disconnected. The owner confirmed that a guided workout saved with Save & exit resumed with the animation playing offline on a physical iPhone. The owner also confirmed reopening the iPhone app while offline after fully closing it. Testing on physical Android hardware remains open.
+
+
+## Phase 5 · Exercise discovery and routines
+
+| ID | Priority | Scope and acceptance | Dependencies |
+|---|---|---|---|
+| L01 | P2 | Browse all unique program exercises under Explore → Exercises. Search by exercise name or workout, show an empty state, and open existing illustrations and cues without starting a workout. Keep search available offline and preserve media preferences. | UX02, S02 media |
+| L02 | P2 | Save favorites and reopen them from Explore. Keep profiles isolated and decide whether to include favorites in sync. | L01 |
+| L03 | P2 | Build and edit custom routines from the library. Define timing, logging and backup behavior before integration. | L01, UX03 |
+
+The end-to-end pass will cover physical Android recovery, physical accessibility and interruption checks, and live saved-workout sync between two devices. The iPhone offline reopen and playback check has passed.
+
+**L01 implemented for staging.** Open Explore → Exercises to browse 27 movements, search by name or workout and review the existing demonstration and cue. The library uses the same preview preferences and cached illustrations as workout cards. Favorites and custom routines remain pending under L02 and L03.
