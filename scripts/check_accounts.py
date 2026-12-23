@@ -85,6 +85,7 @@ def custom_routine(p, name):
     p.get_by_role("button",name="Create routine").click()
     editor=p.get_by_role("dialog",name="Create routine")
     editor.get_by_label("Routine name").fill(name)
+    editor.get_by_label("Exercise",exact=True).select_option("Bird dogs")
     editor.get_by_role("button",name="Add exercise").click()
     editor.get_by_role("button",name="Save routine").click()
     p.locator(".customRoutine").get_by_text(name,exact=True).wait_for()
