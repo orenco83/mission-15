@@ -127,6 +127,7 @@ with sync_playwright() as pw:
     a = page(browser)
     a.click("#guest")
     a.evaluate("choose(1,0);put('0-0','8')")
+    a.get_by_label("Mission complete").check()
     a.click(".welcome button")
     a.fill(".profileSheet input","Guest name")
     a.click(".profileSheet .primary")
@@ -161,6 +162,7 @@ with sync_playwright() as pw:
     assert b.input_value("#nickname")=="Test runner"
     sync(b)
     assert b.evaluate("data['1-0'].results['0-0']")=="8"
+    assert b.evaluate("data['1-0'].workoutDates.includes(MissionHistory.localDay())")
     restart_sync(pw, b, url, token)
     a.evaluate("choose(1,0);put('0-0','10')")
     b.evaluate("choose(1,0);put('0-0','11')")

@@ -159,7 +159,7 @@ function workoutHeader(){
     <div class="row heading"><h2>Exercises</h2><button class="text" onclick="document.querySelector('dialog').showModal()">${reviewing?"AI previews on":"Video settings"} ›</button></div>`;
 }
 function showMetrics() {
-  MissionProgress.show(app,{data,plan,validResult,backup,restore,importMissing,metric});
+  MissionProgress.show(app,{data,plan,focus,days,validResult,backup,restore,importMissing,metric});
 }
 function render() {
   MissionProgress.close();
@@ -183,7 +183,7 @@ function render() {
             <div class=flex>${Array.from({ length: day === 6 ? 1 : 2 }, (_, j) => timedSides[n] || alternatingSides[n] ? sideFields(n, i+"-"+j) : `<label>Round ${j + 1} <input aria-label="${n} round ${j + 1} actual" placeholder="Actual" value="${esc(r.results[i + "-" + j])}" onchange="put('${i}-${j}',this.value)"></label>`).join("")}</div></div></article>`,
         )
         .join("") +
-      `<section><h2>Session check-in</h2><label>Effort (1–10) <input type=number min=1 max=10 value="${esc(r.effort)}" onchange="if(this.validity.valid){record().effort=this.value;save()}else{this.reportValidity();this.value=record().effort??''}"></label><label><input type=checkbox ${r.done ? "checked" : ""} onchange="record().done=this.checked;save();render()"> Mission complete</label><p>Stop at the target or end of work interval. Keep movement pain-free.</p></section>`;
+      `<section><h2>Session check-in</h2><label>Effort (1–10) <input type=number min=1 max=10 value="${esc(r.effort)}" onchange="if(this.validity.valid){record().effort=this.value;save()}else{this.reportValidity();this.value=record().effort??''}"></label><label><input type=checkbox ${r.done ? "checked" : ""} onchange="checkInMission(this.checked,this)"> Mission complete</label>${repeatCheckIn(r)}<p>Stop at the target or end of work interval. Keep movement pain-free.</p></section>`;
 
     MissionProgress.showHome(document.getElementById("home"), {
       storageKey: historyNamespace+"-profile-v1", week, day, days, choose,
@@ -321,16 +321,35 @@ function sessionSummary() {
     ${shortened ? `<small>Other steps shortened or skipped · ${shortened}</small>` : ""}
     </div>`;
 }
+function repeatCheckIn(session) {
+  if (!session.done) return "";
+  if (session.workoutDates?.includes(MissionHistory.localDay()))
+    return "<small>Logged today. Uncheck to undo today’s entry.</small>";
+  return '<button class="text" onclick="checkInMission(true)">Log another workout today</button>';
+}
+function checkInMission(complete, input) {
+  const dates = record().workoutDates || [];
+  const today = MissionHistory.localDay();
+  const date = !complete && dates.length && !dates.includes(today) ? dates.at(-1) : today;
+  if (date !== today && !confirm("Remove this mission from "+date+"?")) {
+    input.checked = true;
+    return;
+  }
+  if (saveCheckIn(complete,date)) render();
+  else if (input) input.checked = !!record().done;
+}
 function finishActions() {
-  const done = record().done;
+  const done = record().workoutDates?.includes(MissionHistory.localDay());
+  const repeat = record().done && !done;
   const {count,next} = MissionProgress.achievements(data);
   const stats = MissionScheduler.summarize(steps,removedMs);
   const note = done ? "Already counted in your progress." :
     !stats || stats.skipped ? "Only mark complete if you finished the exercises." :
+    repeat ? "Log today’s workout without adding another program credit." :
     next && count+1===next[0] ? "Mark complete to earn “"+next[1]+"”." :
     "Mark complete only if you finished the mission.";
   return `<div class="finishActions"><p>${note}</p>
-    <button class="primary" onclick="finishMission()">${done?"Back to workout":"Mark mission complete"}</button>
+    <button class="primary" onclick="${done?"leaveSummary()":"finishMission()"}">${done?"Back to workout":repeat?"Log today’s workout":"Mark mission complete"}</button>
     ${done?"":'<button class="text" onclick="leaveSummary()">Leave without marking complete</button>'}</div>`;
 }
 function leaveSummary() {
@@ -339,12 +358,9 @@ function leaveSummary() {
   if (guided) guideClose();
   else { render(); document.querySelector("#guideStart").focus(); }
 }
-function finishMission() {
-  if (!steps.length || steps[idx]) return;
-  if (record().done) return leaveSummary();
-  const {count,next} = MissionProgress.achievements(data);
+function saveCheckIn(complete,date) {
   const id = week+"-"+day;
-  const updated = {...data,[id]:{...record(),done:true}};
+  const updated = {...data,[id]:MissionHistory.checkIn(record(),date,complete)};
   let current = false;
   try { current = !blocked && historyStore.unchanged(); } catch {}
   if (!current) {
@@ -353,12 +369,21 @@ function finishMission() {
   }
   if (!save(updated)) return;
   data = updated;
+  return true;
+}
+function finishMission() {
+  if (!steps.length || steps[idx]) return;
+  const today = MissionHistory.localDay();
+  if (record().workoutDates?.includes(today)) return leaveSummary();
+  const repeat = record().done;
+  const {count,next} = MissionProgress.achievements(data);
+  if (!saveCheckIn(true,today)) return;
   leaveSummary();
   const notice = document.createElement("div");
   notice.className = "missionNotice";
   notice.tabIndex = -1;
   notice.setAttribute("role","status");
-  notice.textContent = next && count+1===next[0] ? "Achievement earned · "+next[1] : "Mission saved · "+(count+1)+" of 56";
+  notice.textContent = repeat ? "Workout added to your calendar" : next && count+1===next[0] ? "Achievement earned · "+next[1] : "Mission saved · "+(count+1)+" of 56";
   document.querySelector(".hero").before(notice);
   notice.focus();
 }

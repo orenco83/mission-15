@@ -8,6 +8,8 @@ namespace MissionHistory {
     sides?: Record<string, Partial<Record<"Right" | "Left", Value>>>;
     effort?: Value;
     done?: boolean;
+    workoutDates?: string[];
+    undatedMission?: boolean;
     metrics?: Partial<Record<"fat" | "waist" | "weight", number>>;
   };
   type HistoryMap = Record<string, Session>;
@@ -16,6 +18,59 @@ namespace MissionHistory {
   const mapObject = (x: unknown): x is Record<string, unknown> =>
     x !== null && typeof x === "object" && !Array.isArray(x);
   const scalar = (x: unknown): x is string | number => typeof x === "string" || Number.isFinite(x);
+  export function localDay(date = new Date()) {
+    return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),
+      String(date.getDate()).padStart(2,"0")].join("-");
+  }
+
+  function validDay(day: unknown): day is string {
+    if (typeof day !== "string" || !/^[1-9]\d{3}-\d\d-\d\d$/.test(day)) return false;
+    const date = new Date(day+"T00:00:00Z");
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === day;
+  }
+
+  export function checkIn(session: Session, day: string, complete: boolean): Session {
+    if (!validDay(day)) throw Error("Invalid check-in date");
+    const next = {...session};
+    const dates = new Set(session.workoutDates || []);
+    if (complete) {
+      if (session.done && !dates.size) next.undatedMission = true;
+      dates.add(day);
+    } else if (dates.size) {
+      dates.delete(day);
+    } else {
+      delete next.undatedMission;
+    }
+    if (dates.size || session.workoutDates) next.workoutDates = [...dates].sort();
+    else delete next.workoutDates;
+    next.done = dates.size > 0 || !!next.undatedMission;
+    return next;
+  }
+
+  export function consistency(history: HistoryMap, today = localDay()) {
+    const sessions: Record<string,string[]> = {};
+    let undated = 0;
+    for (const [id,session] of Object.entries(history)) {
+      if (!session.done) continue;
+      if (session.undatedMission || !session.workoutDates?.length) undated++;
+      for (const day of session.workoutDates || []) {
+        (sessions[day] ??= []).push(id);
+      }
+    }
+    // Compare calendar labels, never elapsed local hours across DST.
+    const ordinal = (day:string) => Date.parse(day+"T00:00:00Z") / 86400000;
+    let previous = -Infinity, current = 0, best = 0;
+    for (const day of Object.keys(sessions).sort()) {
+      if (day > today) break;
+      const n = ordinal(day);
+      current = n === previous+1 ? current+1 : 1;
+      best = Math.max(best,current);
+      previous = n;
+    }
+    if (ordinal(today)-previous > 1) current = 0;
+    return {sessions,current,best,undated};
+  }
+
   export function parse(raw: string, supportsSides: SideCheck): HistoryMap {
     const d: unknown = JSON.parse(raw);
     if (!mapObject(d)) throw Error();
@@ -25,6 +80,9 @@ namespace MissionHistory {
         !mapObject(r) ||
         !mapObject(r.results) ||
         ("done" in r && typeof r.done !== "boolean") ||
+        ("workoutDates" in r && (!Array.isArray(r.workoutDates) ||
+          !r.workoutDates.every(validDay) || new Set(r.workoutDates).size !== r.workoutDates.length)) ||
+        ("undatedMission" in r && typeof r.undatedMission !== "boolean") ||
         ("effort" in r && !scalar(r.effort))
       )
         throw Error();

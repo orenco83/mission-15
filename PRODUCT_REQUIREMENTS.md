@@ -17,3 +17,6 @@ On training days the final five seconds of the warm-up, rest or round recovery i
 
 ## v2.0 foundation
 Preserve guest access, offline use, existing records and the raw v1 JSON format. Support user-initiated additive transfer to a separate origin and leave conflicting sessions unchanged. A web build and a bundled mobile asset build must use the same program and media. Login, remote storage, store distribution and any recurring costs are tracked separately in ROADMAP.md.
+
+### E05 consistency
+The Progress calendar uses confirmed local dates. Show current and best consecutive active days, monthly active days, and a selected day's missions. Recognize best streaks of 3, 7, 14, 30, 60 and 100 days. A missing full calendar day ends the current streak. Preserve older undated completions without estimating dates. Repeating a program mission on a new date can extend a streak while retaining one program credit.
