@@ -117,7 +117,7 @@ function sidePhase() {
 }
 function phaseTitle() {
   const phase = sidePhase();
-  const title = steps[idx]?.[0] || "Session complete";
+  const title = steps[idx]?.[0] || "Session summary";
   return phase ? title + " · " + sideText(steps[idx][3], phase.side) : title;
 }
 
@@ -155,7 +155,7 @@ function workoutHeader(){
     <div class="timer"><p id="timerWarning" hidden>Timer recovery unavailable on this device.</p>
       <div id="phase" aria-live="polite">Manual timer</div><div class="clock" id="clock">15:00</div>
       <div class="flex"><button aria-label="Start / resume" onclick="start()">Start timer</button><button onclick="pause()">Pause</button><button id="skip" hidden onclick="skipStep()"></button><button onclick="reset()">Reset</button></div>
-    </div></div></section>
+    </div><div id="manualFinish" hidden></div></div></section>
     <div class="row heading"><h2>Exercises</h2><button class="text" onclick="document.querySelector('dialog').showModal()">${reviewing?"AI previews on":"Video settings"} ›</button></div>`;
 }
 function showMetrics() {
@@ -222,6 +222,7 @@ function discardTimer() {
   document.getElementById("recovery")?.remove();
 }
 let lastWrite = "";
+let removedMs = null;
 function checkpoint(force = false) {
   if (!steps.length) return;
   if (!steps[idx]) return discardTimer();
@@ -230,7 +231,7 @@ function checkpoint(force = false) {
   const stamp = [historyNamespace, week, day, idx, remaining].join("/");
   if (!force && stamp === lastWrite) return;
   try {
-    localStorage.setItem(checkpointKey(), JSON.stringify({week, day, idx, ms, guided}));
+    localStorage.setItem(checkpointKey(), JSON.stringify({week, day, idx, ms, guided, removedMs}));
     lastWrite = stamp;
   } catch {
     // Storage failure must not break playback or history.
@@ -256,6 +257,8 @@ function offerRecovery() {
   open.onclick = () => {
     choose(w,d);
     build();
+    // Older checkpoints have no skip history. Never assume all prior steps ran.
+    removedMs = MissionScheduler.summarize(steps,saved.removedMs) ? saved.removedMs : null;
     idx = i;
     pausedMs = timeLeftMs = ms;
     remaining = Math.ceil(ms/1000);
@@ -272,6 +275,7 @@ function offerRecovery() {
 
 function build() {
   steps = scheduleFor(week,day);
+  removedMs = steps.map(()=>0);
 }
 function scheduleFor(week,day) {
   return MissionScheduler.scheduleFor(week,day,targetText);
@@ -296,7 +300,67 @@ function paint() {
   skip.hidden = idx >= steps.length;
   const label = steps[idx]?.[0] === "Warm-up" ? "Skip warm-up" : "Skip step";
   if (skip.textContent !== label) skip.textContent = label;
+  const summary = document.getElementById("manualFinish");
+  summary.hidden = guided || !!steps[idx];
+  if (!summary.hidden) summary.innerHTML = sessionSummary() + finishActions();
   guidePaint();
+}
+function sessionSummary() {
+  const stats = MissionScheduler.summarize(steps,removedMs);
+  if (!stats) return '<p>Earlier timer data is incomplete. Review your results before marking this mission.</p>';
+  const {seconds,finished,skipped,shortened} = stats;
+  const time = Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+  const message = !finished ? "Take it at your own pace." : skipped ?
+    "Every interval counts. Build from here." : "You finished every exercise interval.";
+  return `<div class="recap">
+    <h3>${esc(focus[day])}</h3><p>${message}</p>
+    <dl><div><dt>Timer</dt><dd>${time}</dd></div>
+    <div><dt>Finished</dt><dd>${finished}</dd></div>
+    <div><dt>Skipped</dt><dd>${skipped}</dd></div></dl>
+    <small>Exercise intervals · ${finished+skipped} total</small>
+    ${shortened ? `<small>Other steps shortened or skipped · ${shortened}</small>` : ""}
+    </div>`;
+}
+function finishActions() {
+  const done = record().done;
+  const {count,next} = MissionProgress.achievements(data);
+  const stats = MissionScheduler.summarize(steps,removedMs);
+  const note = done ? "Already counted in your progress." :
+    !stats || stats.skipped ? "Only mark complete if you finished the exercises." :
+    next && count+1===next[0] ? "Mark complete to earn “"+next[1]+"”." :
+    "Mark complete only if you finished the mission.";
+  return `<div class="finishActions"><p>${note}</p>
+    <button class="primary" onclick="finishMission()">${done?"Back to workout":"Mark mission complete"}</button>
+    ${done?"":'<button class="text" onclick="leaveSummary()">Leave without marking complete</button>'}</div>`;
+}
+function leaveSummary() {
+  steps = [];
+  idx = 0;
+  if (guided) guideClose();
+  else { render(); document.querySelector("#guideStart").focus(); }
+}
+function finishMission() {
+  if (!steps.length || steps[idx]) return;
+  if (record().done) return leaveSummary();
+  const {count,next} = MissionProgress.achievements(data);
+  const id = week+"-"+day;
+  const updated = {...data,[id]:{...record(),done:true}};
+  let current = false;
+  try { current = !blocked && historyStore.unchanged(); } catch {}
+  if (!current) {
+    alert("Mission not saved. Check storage or reload to review changes.");
+    return;
+  }
+  if (!save(updated)) return;
+  data = updated;
+  leaveSummary();
+  const notice = document.createElement("div");
+  notice.className = "missionNotice";
+  notice.tabIndex = -1;
+  notice.setAttribute("role","status");
+  notice.textContent = next && count+1===next[0] ? "Achievement earned · "+next[1] : "Mission saved · "+(count+1)+" of 56";
+  document.querySelector(".hero").before(notice);
+  notice.focus();
 }
 function tick(silent = false) {
   if (!timer) return;
@@ -344,10 +408,15 @@ function start() {
 }
 function skipStep() {
   if (!steps[idx]) return;
+  const now = Date.now();
+  const left = timer ? end-now : pausedMs || remaining*1000;
+  const prep = hasLeadIn() && remaining > PREP_SECONDS;
+  const cut = Math.max(0,left - (prep ? PREP_SECONDS*1000 : 0));
+  if (removedMs) removedMs[idx] += cut;
   // Keep a short preview when skipping the rest of a lead-in interval.
-  if (hasLeadIn() && remaining > PREP_SECONDS) {
+  if (prep) {
     if (timer) {
-      end = Math.min(end, Date.now() + PREP_SECONDS * 1000);
+      end = Math.min(end, now + PREP_SECONDS * 1000);
       tick();
     } else {
       remaining = PREP_SECONDS;
@@ -361,7 +430,7 @@ function skipStep() {
   pausedMs = 0;
   if (timer) {
     // Expire the visible interval once. If already overdue, catch up normally.
-    end = Math.min(end, Date.now());
+    end = Math.min(end, now);
     tick();
   } else {
     idx++;

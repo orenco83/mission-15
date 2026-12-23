@@ -47,3 +47,8 @@ On iPhone and iPad, illustrated guided workouts use locally drawn animation fram
 
 ## Phase 2 shared client
 Run `npm ci --ignore-scripts` and `npm test` with Node 24. Commit the generated scheduler.js, history-store.js, history-db.js and progress.js for static deployments. Run `npm run native` to build and copy the offline mobile package into both Capacitor projects. Open android in Android Studio or ios/App/App.xcodeproj in Xcode. These staging projects use com.wiztch.mission15.staging and local guest data. Website account sessions do not transfer into native apps. Use JSON backups for transfer. Signing and store registration are separate.
+
+### Session summary
+When the guided or manual timer ends, review timer time, finished and skipped exercise intervals and any shortened breaks or other steps. Timer time includes rests and excludes pauses and skipped time. Only mark a mission complete if you finished it. Leaving without marking preserves your logged results.
+
+Progress shows achievements for 1, 7, 14, 28, 42 and 56 distinct program days marked complete. Repeating a day counts once. Changing a check-in updates your achievements. The detailed timer summary lasts until you leave the session.

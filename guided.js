@@ -246,7 +246,7 @@ function guidePaint() {
   const prep = preparing();
   const step = prep
     ? "Get ready · " + steps[idx + 1][3]
-    : steps[idx]?.[0] || "Session complete";
+    : steps[idx]?.[0] || "Session summary";
   const n = steps[prep ? idx + 1 : idx]?.[3];
   const log = steps
       .slice(0, idx + 1)
@@ -280,7 +280,7 @@ function guidePaint() {
         if (frames) guidedBackup(frames, n, prepared?.name === n ? prepared.image : null);
         demo.insertAdjacentHTML("beforeend", "<p>" + esc(cues[n]) + "</p>");
       } else {
-        demo.innerHTML = scene(idx === 0 ? 7 : 6);
+        demo.innerHTML = idx === steps.length ? sessionSummary() : scene(idx === 0 ? 7 : 6);
         const nextName = steps[idx+1]?.[3];
         if (hasLeadIn() && useInstructorFrames(nextName)) {
           const image = new Image();
@@ -341,8 +341,13 @@ function guidePaint() {
           '"></label>'
         : "") +
       (idx >= steps.length
-        ? '<button class="primary" onclick="record().done=true;save();guideClose()">Mark mission complete</button>'
+        ? finishActions()
         : "");
+    if (idx === steps.length) {
+      const title = el.querySelector("h2");
+      title.tabIndex = -1;
+      title.focus({preventScroll:true});
+    }
     if (el.querySelector("#quick")) el.querySelector("#quick").oninput = (e) => put(k, e.target.value);
   }
   const phase = sidePhase();

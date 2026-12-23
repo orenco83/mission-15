@@ -87,3 +87,25 @@ test("56 deterministic sessions preserve 900 seconds and interval boundaries",()
   assert.equal(engine.sidePhase(35,17500).side,"Left");
   assert.throws(()=>engine.scheduleFor(9,0,()=>""),/week/);
 });
+
+test("session summaries distinguish exercises, lead-ins and skipped time",()=>{
+  for(let day=0;day<7;day++) {
+    const steps=engine.scheduleFor(1,day,(_,t)=>t);
+    const removed=steps.map(()=>0);
+    const full=engine.summarize(steps,removed);
+    assert.equal(full.seconds,900);
+    assert.equal(full.finished,day===6?7:10);
+    const work=steps.findIndex(s=>s[3]);
+    removed[work]=12500;
+    if(day!==6) removed[0]=115000;
+    const partial=engine.summarize(steps,removed);
+    assert.equal(partial.seconds,day===6?887:772);
+    assert.equal(partial.finished,full.finished-1);
+    assert.equal(partial.skipped,1);
+    assert.equal(partial.shortened,day===6?0:1);
+    assert.equal(engine.summarize(steps,undefined),null);
+    assert.equal(engine.summarize(steps,[]),null);
+    removed[0]=999999;
+    assert.equal(engine.summarize(steps,removed),null);
+  }
+});
