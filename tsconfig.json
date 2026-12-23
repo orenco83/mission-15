@@ -10,6 +10,6 @@
   },
   "files": [
     "src/history-store.ts",
-    "src/scheduler.ts"
+    "src/scheduler.ts", "src/history-db.ts"
   ]
 }

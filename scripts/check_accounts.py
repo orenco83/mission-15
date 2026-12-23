@@ -192,6 +192,7 @@ with sync_playwright() as pw:
     b.wait_for_selector("#mode")
     assert b.evaluate("localStorage.getItem(key) === null")
     assert b.evaluate("uid => !Object.keys(localStorage).some(k => k.includes(uid))",info["localId"])
+    assert b.evaluate("uid => MissionDB.read('mission15-account-'+uid)",info["localId"]) is None
     assert not call(auth+"identitytoolkit.googleapis.com/v1/projects/demo-mission15/accounts:lookup",
                     {"localId":[info["localId"]]},"owner").get("users")
     try:

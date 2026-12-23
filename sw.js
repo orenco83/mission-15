@@ -1,5 +1,5 @@
 importScripts("./library.js");
-const CACHE = "mission15-v1.6.0";
+const CACHE = "mission15-v1.6.1";
 const shell = [
   "./",
   "./index.html",
@@ -12,6 +12,7 @@ const shell = [
   "./apple-touch-icon.png",
   "./history-store.js",
   "./scheduler.js",
+  "./history-db.js",
   "./progress.js",
   "./app.js",
   "./media.js",

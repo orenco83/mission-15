@@ -77,3 +77,5 @@ After opt-in, sync runs on launch, foregrounding, reconnect and idle saves, with
 Use staging.mission15.wiztch.com for the Firebase staging site. The [staging domain] marker in a staging merge message triggers an idempotent request for that exact hostname. Use the Firebase Hosting DNS instructions in the deployment log or Console. Only edit records for this hostname in GoDaddy. Check ownership, routing and TLS before enabling the exact hostname in Firebase Auth authorized domains. Retain mission15-staging.firebaseapp.com for OAuth callbacks. Leave the apex, mail records and production untouched.
 
 A new hostname has separate browser storage. Export guest history first or enable account sync on the original site before switching. Keep the original staging URL available.
+
+For wiztch.com the Firebase Hosting request returned one CNAME. Set staging.mission15 to mission15-staging.web.app with the default TTL. Keep the existing web.app URL in use while ownership, HTTPS and Auth domain checks are pending.

@@ -54,3 +54,8 @@ The staging /latest route loads the current shell from the network with an offli
 
 ## Phase 2 implementation
 src/scheduler.ts owns the program, durations, interval transitions, prep eligibility and side timing. app.js supplies timestamps and presentation callbacks. src/progress.jsx uses React with a local production bundle. It mounts exclusively on Progress and unmounts before other views replace the DOM. The existing history adapter handles all edits and backup actions. The web and bundled clients use identical code and media. Capacitor 8 packages dist/mobile for the iOS and Android staging shells without a server URL. Browser Firebase credentials and staging account code are excluded. The launcher and splash assets derive from icon.svg via scripts/native-assets.sh.
+
+## C04 storage compatibility
+The first migration stage retains mission15-v1 and the existing per-account keys as the source of truth. src/history-db.ts serializes asynchronous copies to version 1 of mission15-history, keyed by the same namespace. Each transaction reads the committed local value, validates the original JSON and verifies the copy before commit. Missing keys remove old copies. Account deletion clears the local copy even when the user has switched back to guest mode. No passwords, auth tokens or timer checkpoints are copied. If IndexedDB is unavailable the app retains its existing save and export path and displays a warning.
+
+Rollback to the preceding build reads the untouched legacy keys immediately. MissionDB.rollback(profile) deletes the additional copy only. The next successful migration recreates it. Moving primary reads to IndexedDB is deferred until physical device verification, so older clients can continue writing the same keys.
