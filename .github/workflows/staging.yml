@@ -70,7 +70,11 @@ jobs:
           version="$(curl -fsS --max-time 20 -H "Authorization: Bearer $token" \
             https://firebasehosting.googleapis.com/v1beta1/projects/mission15-staging/sites/mission15-staging/channels/live \
             | jq -er '.release.version.name')"
-          [[ "$version" =~ ^sites/mission15-staging/versions/[A-Za-z0-9_-]+$ ]]
+          pattern='^(projects/(mission15-staging|51555941406|-)/)?sites/mission15-staging/versions/[A-Za-z0-9_-]+$'
+          if [[ ! "$version" =~ $pattern ]]; then
+            echo "::error::Unexpected Firebase Hosting version resource: $version"
+            exit 1
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Publish Hosting and verify the deployed commit

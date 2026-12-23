@@ -11,6 +11,9 @@ from playwright.sync_api import sync_playwright
 
 SITE = "mission15-staging"
 API = f"https://firebasehosting.googleapis.com/v1beta1/projects/{SITE}/sites/{SITE}"
+VERSION_PATH = re.compile(
+    r"(?:projects/(?:mission15-staging|51555941406|-)/)?sites/mission15-staging/versions/[A-Za-z0-9_-]+"
+)
 
 
 def hosting(path, body=None):
@@ -50,9 +53,10 @@ def shell(url, expected=None, different=None):
 
 def release(channel, version):
     assert re.fullmatch(r"rollback-\d+-\d+", channel)
-    assert re.fullmatch(r"sites/mission15-staging/versions/[a-zA-Z0-9_-]+", version)
+    assert VERSION_PATH.fullmatch(version), "Unexpected Hosting version path"
     result = hosting(f"/channels/{channel}/releases?" + urlencode({"versionName":version}), {})
-    assert result["version"]["name"] == version
+    returned = result["version"]["name"]
+    assert VERSION_PATH.fullmatch(returned) and returned.rsplit("/", 1)[1] == version.rsplit("/", 1)[1]
 
 
 def verify_browser(context, url, build, cache, seed=False):
