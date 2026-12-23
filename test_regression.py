@@ -1109,7 +1109,8 @@ class Mission(unittest.TestCase):
         editor = p.get_by_role("dialog",name="Create routine")
         editor.get_by_label("Routine name").fill("Lunch break")
         editor.get_by_label("Choose from favorites").check()
-        self.assertEqual(editor.locator("option").all_text_contents(),["Side plank"])
+        self.assertEqual(editor.locator("option").all_text_contents(),["Choose an exercise","Side plank"])
+        editor.get_by_label("Exercise",exact=True).select_option("Side plank")
         editor.get_by_role("button",name="Add exercise").tap()
         editor.get_by_label("Choose from favorites").uncheck()
         editor.get_by_label("Exercise",exact=True).select_option("Push-ups")
@@ -1164,3 +1165,48 @@ class Mission(unittest.TestCase):
             self.assertTrue(self.ev("document.documentElement.scrollWidth<=innerWidth"))
         finally:
             self.ctx.set_offline(False)
+
+    def test_custom_routine_prevents_repeated_exercises(self):
+        p = self.p
+        self.ev("localStorage.setItem(favoritesKey(), JSON.stringify(['Deep breathing']))")
+        p.get_by_role("button",name="Explore",exact=True).tap()
+        p.get_by_role("button",name="Create routine").tap()
+        editor = p.get_by_role("dialog")
+        picker = editor.get_by_label("Exercise",exact=True)
+        add = editor.get_by_role("button",name="Add exercise")
+        editor.get_by_label("Choose from favorites").check()
+        self.assertTrue(add.is_disabled())
+        picker.select_option("Deep breathing")
+        self.ev("document.querySelector('.addCustomMove').click();document.querySelector('.addCustomMove').click()")
+        self.assertEqual(editor.locator("legend").all_text_contents(),["1. Deep breathing"])
+        self.assertTrue(picker.is_disabled())
+        self.assertTrue(add.is_disabled())
+        editor.get_by_label("Choose from favorites").uncheck()
+        self.assertNotIn("Deep breathing",picker.locator("option").all_text_contents())
+        self.assertEqual(picker.input_value(),"")
+        editor.get_by_role("button",name="Remove",exact=True).tap()
+        self.assertIn("Deep breathing",picker.locator("option").all_text_contents())
+        editor.get_by_role("button",name="Close").tap()
+
+    def test_legacy_custom_repeats_remain_resumable(self):
+        p = self.p
+        self.ev("""updateCustom(store => {
+            const id=crypto.randomUUID();
+            store.routines[id]={id,name:'Older routine',moves:[
+                {name:'Deep breathing',work:30,rest:10},{name:'Deep breathing',work:44,rest:0}
+            ]};
+        })""")
+        p.get_by_role("button",name="Explore",exact=True).tap()
+        p.get_by_role("button",name="Start routine").tap()
+        p.locator("#guideControls button").first.tap()
+        p.get_by_role("button",name="Save & exit").tap()
+        p.locator(".customRoutine").get_by_role("button",name="Edit").tap()
+        editor=p.get_by_role("dialog",name="Edit routine")
+        editor.get_by_role("button",name="Save routine").tap()
+        editor.get_by_text("Remove repeated exercises before saving.").wait_for()
+        editor.get_by_role("button",name="Remove",exact=True).last.tap()
+        editor.get_by_role("button",name="Save routine").tap()
+        p.wait_for_selector(".customEditor",state="hidden")
+        p.get_by_role("button",name="Resume routine").tap()
+        self.assertEqual(self.ev("steps.filter(step=>step[3]==='Deep breathing').map(step=>step[1])"),[30,44])
+        self.assertEqual(self.ev("Object.values(readCustom().routines)[0].moves.length"),1)

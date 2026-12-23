@@ -221,3 +221,7 @@ All 14 JavaScript tests and the two focused mobile Chromium library tests passed
 ### L03 · Custom routines
 
 All 14 JavaScript tests passed locally. At 320 pixels, Chromium passed creation from favorites and the library, reordering, per-step timing validation, a timed-side switch, updating a routine during a pause, offline reload and illustrated resume at the original saved time. The focused test also recovered an unfinished summary offline, saved the recap once, and verified that the program history and timer remained byte-for-byte the same. The Firebase emulator account suite passed with guest and account routine isolation, separate browser profiles, and local routine cleanup on account deletion. Physical-device and accessibility checks remain queued for the end-to-end pass.
+
+### L03 · Duplicate prevention
+
+All 14 JavaScript tests and three focused Chromium routine tests passed locally. Checks covered repeat taps, filtering already-added moves from favorites and the full picker, restoring a move after removal, and validating edits to older routines with repeats. A saved workout with two differently timed entries for the same movement still resumed with both original intervals through the existing checkpoint flow.

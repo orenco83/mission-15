@@ -140,13 +140,20 @@ function editCustomRoutine(id) {
   function showPicker() {
     const previous = picker.value;
     const selected = favorites.checked ? readFavorites(profile) : null;
-    const names = selected ? exerciseNames.filter(name=>selected.has(name)) : exerciseNames;
-    picker.innerHTML = names.length ? names.map(name=>`<option>${esc(name)}</option>`).join("") :
-      "<option>No favorite exercises</option>";
+    const added = new Set(draft.moves.map(move => move.name));
+    const names = exerciseNames.filter(name => !added.has(name) && (!selected || selected.has(name)));
+    const placeholder = names.length ? "Choose an exercise" :
+      selected ? "No more favorites to add" : "All exercises have been added";
+    picker.innerHTML = `<option value="">${placeholder}</option>` +
+      names.map(name=>`<option>${esc(name)}</option>`).join("");
     if (names.includes(previous)) picker.value = previous;
     picker.disabled = !names.length;
-    add.disabled = !names.length || draft.moves.length >= 20;
+    updateAddButton();
   }
+  function updateAddButton() {
+    add.disabled = !picker.value || draft.moves.length >= 20;
+  }
+  picker.onchange = updateAddButton;
   moves.oninput = event => {
     const input = event.target;
     if (!input.dataset.time) return;
@@ -171,14 +178,21 @@ function editCustomRoutine(id) {
   };
   favorites.onchange = showPicker;
   add.onclick = () => {
-    draft.moves.push({name: picker.value, work: 30, rest: 15});
-    status.textContent = `Added ${picker.value}.`;
+    const name = picker.value;
+    if (!exerciseCatalog.has(name) || draft.moves.length >= 20 || draft.moves.some(move => move.name === name)) return;
+    draft.moves.push({name, work: 30, rest: 15});
+    status.textContent = `Added ${name}.`;
     showMoves();
-    if (add.disabled) moves.querySelector("fieldset:last-child input").focus();
+    if (!picker.disabled && draft.moves.length < 20) picker.focus();
+    else moves.querySelector("fieldset:last-child [data-remove]").focus();
   };
   form.onsubmit = event => {
     event.preventDefault();
     draft.name = form.elements.name.value.trim();
+    if (new Set(draft.moves.map(move => move.name)).size !== draft.moves.length) {
+      status.textContent = "Remove repeated exercises before saving.";
+      return;
+    }
     if (!validCustomRoutine(draft)) {
       status.textContent = "Enter a name and add at least one exercise. Work times must be valid for each movement.";
       return;
