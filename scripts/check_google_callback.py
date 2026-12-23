@@ -6,7 +6,8 @@ from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import sync_playwright
 
-site = "https://mission15-staging.web.app/"
+site = ("https://staging.mission15.wiztch.com/" if "--wiztch" in sys.argv
+        else "https://mission15-staging.web.app/")
 callback = "https://mission15-staging.firebaseapp.com/__/auth/handler"
 
 

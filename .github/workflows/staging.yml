@@ -86,3 +86,37 @@ jobs:
           echo "::add-mask::$HOSTING_TOKEN"
           export HOSTING_TOKEN
           python3 scripts/staging-domain.py
+
+  domain-status:
+    if: github.repository == 'orenco83/mission-15' && github.ref == 'refs/heads/staging' && contains(github.event.head_commit.message, '[check tls]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77
+        with:
+          project_id: mission15-staging
+          workload_identity_provider: projects/51555941406/locations/global/workloadIdentityPools/m15-gh-staging/providers/github
+          service_account: hosting-staging@mission15-staging.iam.gserviceaccount.com
+          create_credentials_file: false
+          token_format: access_token
+        id: hosting
+      - name: Verify Firebase state and public TLS
+        env:
+          HOSTING_TOKEN: ${{ steps.hosting.outputs.access_token }}
+        run: |
+          host=staging.mission15.wiztch.com
+          endpoint="https://firebasehosting.googleapis.com/v1beta1/projects/51555941406/sites/mission15-staging/customDomains/$host"
+          for attempt in {1..10}; do
+            curl -fsS --max-time 15 -H "Authorization: Bearer $HOSTING_TOKEN" "$endpoint" -o state.json
+            jq -c '{hostState,ownershipState,cert:.cert.state,issues:[.issues[]?.message],dns:[.requiredDnsUpdates.desired[]?.records[]? | select(.requiredAction=="ADD")]}' state.json
+            if curl --max-time 15 -fsS "https://$host/latest" -o page && grep -q "Staging ·" page; then
+              openssl s_client -connect "$host:443" -servername "$host" -verify_hostname "$host" -verify_return_error </dev/null 2>/dev/null | openssl x509 -noout -issuer -dates -ext subjectAltName
+              echo "Public TLS verified"
+              exit 0
+            fi
+            sleep 45
+          done
+          exit 1
