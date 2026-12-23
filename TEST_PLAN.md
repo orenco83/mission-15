@@ -188,3 +188,20 @@ Local Chromium at 320 pixels passed the weekday-date regression across December 
 ### S01 · Staging rollback rehearsal
 
 A local rehearsal served two staging packages at one origin and switched from the first to the second and back. At all three points, Chromium opened the expected cached build offline, found a saved guided workout and its logged reps, and resumed illustrated playback. The Firebase workflow runs the same browser checks against immutable Hosting releases on a one-hour preview channel. See the rehearsal PR for the hosted result. Physical device checks remain open.
+
+### S02 · Staging mobile browser checks
+
+Build dd45924 on the Wiztch staging domain passed exercise-card playback, guided animation after skipping the warm-up, landscape sizing, 320-pixel layout with enlarged controls, saving two sessions and exact workout recovery in Android-sized Chromium and iPhone-sized WebKit 26.5 on Linux.
+
+Chromium passed offline relaunch using the same browser profile after closing the browser. WebKit recovered the sessions after an online browser restart and continued illustrated playback when disconnected. WebKit returned an internal navigation error on simulated offline reload and cold launch, even with its shell cached. A separate, minimal local site whose service worker served a cached HTML page reproduced the same offline reload error in that runner. The simulation therefore gives no physical iPhone offline launch result.
+
+### S02 · Physical iPhone result
+
+Owner confirmed on staging that they started a guided workout, used Save & exit, disabled connections and resumed the session with the illustrated animation playing offline. The owner then confirmed the offline relaunch check after fully closing the app. The phone model and iOS version were unreported. Android hardware checks remain pending.
+
+### Physical phone follow-up
+
+1. Open [staging](https://staging.mission15.wiztch.com/latest?review=1&illustrated=1) on iPhone Safari or Android Chrome using a test profile. Start a workout, skip the warm-up and confirm the animation plays during preparation.
+2. Pause, choose Save & exit, and start and save a second workout. Return to the first through Progress → In progress and check the exercise, time and any typed reps.
+3. Open the app online from your Home Screen once, then turn on airplane mode, close the app and reopen it. Resume a saved workout. Report the phone model, OS version and what happened. Repeat in the browser if Home Screen launch fails.
+4. Check one turn through the main tabs with VoiceOver or TalkBack and larger text. Test locking the phone and returning to the same workout. Signed-in sync between two physical devices is tracked separately.
