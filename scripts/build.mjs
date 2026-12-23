@@ -13,7 +13,7 @@ const common = [
   ...catalog.filter(path => path.startsWith("illustrated/")).map(path => path.replace(".mp4", ".webp")),
   "index.html", "review.html", "illustrated/index.html", "illustrated/jumping-jacks.mp4",
   "style.css", "routines.png", "apple-touch-icon.png", "icon.svg", "manifest.json",
-  "library.js", "media.js", "history-store.js", "scheduler.js", "history-db.js", "progress.js", "app.js", "guided.js", ...catalog,
+  "library.js", "media.js", "history-store.js", "scheduler.js", "history-db.js", "progress.js", "app.js", "guided.js", "custom-routines.js", ...catalog,
 ];
 export const previewFiles = ["index.html", "ui.css", "ui.js"];
 for (const target of ["web", "mobile"]) {

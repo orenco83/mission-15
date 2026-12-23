@@ -73,3 +73,11 @@ Tap the avatar on Home to select a goal, experience, weekly target and optional 
 Suggestions use unfinished missions in the selected program week. Preferred dates move forward when missed and can extend beyond one calendar week. They do not reserve or complete a workout. For example, you can do the Wednesday routine on Friday. The calendar logs Friday when you confirm it, and the Wednesday slot gets program credit.
 
 Training days in weeks 3–8 offer an optional **Lighter** pace of 30 seconds of work and 30 seconds of rest. Select Original before starting to use the standard timing. No need to finish every rep. Stop if movement hurts. The program stays at 15 minutes, including the guided preparation cues.
+
+### Make a custom routine
+
+Open **Explore → Workouts → Create routine**. Add movements from the exercise list or your favorites, arrange their order, and set the work and rest times. The guided player starts with a two-minute warm-up and shows a five-second preview before each exercise.
+
+Use **Save & exit** to continue later from **Progress → Custom workouts**. A paused workout keeps the exercise order and timing it started with. Edits apply to future workouts. Saving the recap records elapsed timer time and finished or skipped intervals in Custom workouts.
+
+Custom routines, paused positions and their history stay on this device under the current profile. The 8-week program uses its existing history, cloud sync and JSON backups.

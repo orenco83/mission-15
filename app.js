@@ -305,6 +305,7 @@ function explore(category="All"){
   const groups={All:[0,1,2,3,4,5,6],Strength:[0,1,2,4],Cardio:[3,5],Mobility:[6]};
   const saved=savedWorkouts();
   app.innerHTML=`<h2>Explore</h2>${exploreNavigation()}
+    ${customRoutineCards()}
     <div class="filters">${Object.keys(groups).map(k=>`<button aria-pressed="${category===k}" onclick="explore('${k}')">${k}</button>`).join("")}</div>
     ${groups[category].map(i=>`<button class="routine" onclick="routineDetails(${i})">
       ${scene(i)}<span>${focus[i]}<small>${saved.some(s=>s.week===week && s.day===i)?"In progress":"15 min · "+plan[i].length+" moves"}</small></span>›</button>`).join("")}
@@ -352,7 +353,7 @@ function workoutHeader(){
     <div class="row heading"><h2>Exercises</h2><button class="text" onclick="document.querySelector('dialog').showModal()">${reviewing?"AI previews on":"Video settings"} ›</button></div>`;
 }
 function showMetrics() {
-  MissionProgress.show(app,{saved:savedWorkouts().map(s=>({...s,...positionInfo(s)})),recover,removeSaved,data,plan,focus,days,validResult,backup,restore,importMissing,metric});
+  MissionProgress.show(app,{custom:customProgress(),saved:savedWorkouts().map(s=>({...s,...positionInfo(s)})),recover,removeSaved,data,plan,focus,days,validResult,backup,restore,importMissing,metric});
 }
 function render() {
   MissionProgress.close();
@@ -469,10 +470,12 @@ function writePosition(id,value) {
 }
 function discardTimer() {
   lastWrite="";
+  if (customSession) return discardCustomRoutine(customSession.id);
   return writePosition(slotId(),null);
 }
 function checkpoint(force=false) {
   if (!steps.length) return true;
+  if (customSession) return checkpointCustom(force);
   if (!steps[idx]) return discardTimer();
   const ms=timer?timeLeftMs:pausedMs||remaining*1000;
   const stamp=[historyNamespace,week,day,idx,remaining].join("/");
@@ -566,15 +569,20 @@ function prepareResume(warm){
   panel.scrollIntoView({block:"nearest"});
   (panel.lastChild.hidden?document.querySelector("#playPause"):panel.lastChild).focus({preventScroll:true});
 }
+function workoutTitle() {
+  return customSession?.routine.name || focus[day];
+}
+
 function requestExit(){
-  if (!steps[idx]) return leaveSummary();
+  if (!steps[idx]) return customSession ? guideClose() : leaveSummary();
+  const isCustom = !!customSession;
   const running=!!timer || !!preparation;
   pause();
   if (!steps[idx]) return;
   const sheet=document.createElement("dialog");
   sheet.id="exitSheet";
   sheet.setAttribute("aria-labelledby","exitTitle");
-  sheet.innerHTML='<h2 id="exitTitle">Leaving your workout?</h2><p>'+esc(focus[day])+
+  sheet.innerHTML='<h2 id="exitTitle">Leaving your workout?</h2><p>'+esc(workoutTitle())+
     ' · Step '+(idx+1)+' of '+steps.length+'</p><button class="primary">Save &amp; exit</button>'+
     '<button>Continue workout</button><button class="danger">Discard workout</button>';
   const [saveExit,stay,discard]=sheet.querySelectorAll("button");
@@ -583,14 +591,16 @@ function requestExit(){
     if (!checkpoint(true)) {sheet.querySelector("p").textContent="Storage unavailable. Keep this workout open.";return}
     sheet.close();
     guideClose();
+    if (isCustom) return;
     steps=[];idx=0;selectedRoutine=false;
     view("today");
   };
   stay.onclick=()=>{sheet.close();if(running)start()};
   discard.onclick=()=>{
-    if (!confirm("Discard this timer? Logged results will stay.")) return;
+    if (!confirm(isCustom ? "Discard this custom workout?" : "Discard this timer? Logged results will stay.")) return;
     if (!discardTimer()) return;
     sheet.close();guideClose();
+    if (isCustom) return;
     steps=[];idx=0;selectedRoutine=false;
     view("today");
   };
@@ -606,6 +616,7 @@ function scheduleFor(week,day,light=false) {
   return MissionScheduler.scheduleFor(week,day,targetText,light);
 }
 function paint() {
+  if (customSession) return guidePaint();
   let c = document.getElementById("clock"),
     p = document.getElementById("phase");
   if (!c) return;
@@ -640,7 +651,7 @@ function sessionSummary() {
   const message = !finished ? "Take it at your own pace." : skipped ?
     "Every interval counts. Build from here." : "You finished every exercise interval.";
   return `<div class="recap">
-    <h3>${esc(focus[day])}</h3><p>${message}</p>
+    <h3>${esc(workoutTitle())}</h3><p>${message}</p>
     <dl><div><dt>Timer</dt><dd>${time}</dd></div>
     <div><dt>Finished</dt><dd>${finished}</dd></div>
     <div><dt>Skipped</dt><dd>${skipped}</dd></div></dl>
@@ -669,6 +680,12 @@ function checkInMission(complete, input) {
   else if (input) input.checked = !!record().done;
 }
 function finishActions() {
+  if (customSession) return `<div class="finishActions">
+    <p>Save the time and intervals in your custom workout history.</p>
+    <p id="customFinishStatus" role="status"></p>
+    <button class="primary" onclick="finishCustomRoutine()">Save workout</button>
+    <button class="text" onclick="guideClose()">Save summary for later</button>
+  </div>`;
   const done = record().workoutDates?.includes(MissionHistory.localDay());
   const repeat = record().done && !done;
   const {count,next} = MissionProgress.achievements(data);

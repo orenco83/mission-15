@@ -230,8 +230,11 @@ function guideClose() {
   guided = false;
   document.getElementById("guided")?.remove();
   document.querySelector("main").inert = false;
+  const isCustom = !!customSession;
+  if (isCustom) clearCustomSession();
   render();
-  document.querySelector("#guideStart").focus();
+  if (isCustom) document.querySelector(".customRoutines button, .customProgress button, nav [aria-current=page]")?.focus();
+  else document.querySelector("#guideStart")?.focus();
 }
 function guidePaint() {
   if (!guided) return;
@@ -244,6 +247,7 @@ function guidePaint() {
     el.setAttribute("aria-label", "Guided workout");
     document.body.append(el);
   }
+  const total = customSession ? customDuration(customSession.routine) : 900;
   const prep = preparing();
   const step = prep
     ? "Get ready · " + steps[idx + 1][3]
@@ -261,7 +265,8 @@ function guidePaint() {
       ? "Skip prep"
       : steps[idx]?.[0] === "Rest"
         ? "Skip rest"
-        : document.getElementById("skip").textContent;
+        : customSession ? (step === "Warm-up" ? "Skip warm-up" : "Skip step") :
+          document.getElementById("skip").textContent;
     el.dataset.step = screen;
     if (!continuing) {
       el.innerHTML =
@@ -316,14 +321,16 @@ function guidePaint() {
       clip.ontimeupdate = () => displaySide(el.querySelector("#demo"), n);
     }
     el.scrollTop = 0;
-    const target = n ? targetText(n, plan[day].find(([name]) => name === n)[1]) : "";
+    const target = n ? (customSession ?
+      steps[prep ? idx+1 : idx][1] + " sec" + (alternatingSides[n] ? " · alternate sides" : "") :
+      targetText(n, plan[day].find(([name]) => name === n)[1])) : "";
     const next = steps[idx+1];
-    const status = prep ? "Get ready" : step.startsWith("Round ") && n ? step.split(" · ")[0]+" of 2" : days[day];
+    const status = prep ? "Get ready" : customSession ? "Custom workout" : step.startsWith("Round ") && n ? step.split(" · ")[0]+" of 2" : days[day];
     el.querySelector("#guideControls").innerHTML = `
       <div class="row"><button aria-label="Exit / pause" onclick="requestExit()">×</button>
-      <b>Week ${week} · ${Math.min(idx+1,steps.length)} of ${steps.length}</b>
+      <b>${esc(customSession ? workoutTitle() : "Week "+week)} · ${Math.min(idx+1,steps.length)} of ${steps.length}</b>
       <button aria-label="Voice guidance" aria-pressed="${voiceEnabled}" onclick="toggleVoice(!voiceEnabled);this.setAttribute('aria-pressed',voiceEnabled);this.textContent=voiceEnabled?'Voice on':'Voice off'">${voiceEnabled?'Voice on':'Voice off'}</button></div>
-      <progress aria-label="Session progress" max="900"></progress>
+      <progress aria-label="Session progress" max="${total}"></progress>
       <small>${status}${n?' · '+target:''}</small><h2 aria-live="polite">${esc(n || step)}</h2>`;
     el.querySelector("#guideDetails").innerHTML =
       (idx<steps.length ? `<div class="playback">
@@ -369,7 +376,7 @@ function guidePaint() {
     const duration=phase?.duration ?? steps[idx][1];
     el.querySelector("#gclock").style.setProperty("--elapsed", 360*Math.max(0,1-displayed/(prep?PREP_SECONDS:duration))+"deg");
   }
-  el.querySelector("progress").value=900-steps.slice(idx+1).reduce((sum,s)=>sum+s[1],0)-remaining;
+  el.querySelector("progress").value=total-steps.slice(idx+1).reduce((sum,s)=>sum+s[1],0)-remaining;
   syncPlayback(el);
   el.querySelector("#gclock").textContent =
     String(Math.floor(displayed / 60)).padStart(2, "0") +
