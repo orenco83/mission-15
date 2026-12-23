@@ -195,6 +195,10 @@ Build dd45924 on the Wiztch staging domain passed exercise-card playback, guided
 
 Chromium passed offline relaunch using the same browser profile after closing the browser. WebKit recovered the sessions after an online browser restart and continued illustrated playback when disconnected. WebKit returned an internal navigation error on simulated offline reload and cold launch, even with its shell cached. A separate, minimal local site whose service worker served a cached HTML page reproduced the same offline reload error in that runner. The simulation therefore gives no physical iPhone offline launch result.
 
+### S02 · Physical iPhone result
+
+Owner confirmed on staging that they started a guided workout, used Save & exit, disabled connections and resumed the session with the illustrated animation playing offline. Phone model, iOS version and whether the app was closed before reopening were unreported. This confirms offline resume and animation on their iPhone. Offline launch after closing the app and Android hardware checks remain pending.
+
 ### Physical phone follow-up
 
 1. Open [staging](https://staging.mission15.wiztch.com/latest?review=1&illustrated=1) on iPhone Safari or Android Chrome using a test profile. Start a workout, skip the warm-up and confirm the animation plays during preparation.
