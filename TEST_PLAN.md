@@ -122,3 +122,8 @@ S05 checked public DNS before provisioning. GoDaddy nameservers handle wiztch.co
 
 ### Phase 2 shared client
 C01–C03 passed 6 Node tests including every interval boundary and all 56 schedules, the two-origin transfer check, 33 existing Chromium cases and a separate React measurement edit, clear and reload test. Capacitor sync succeeded locally for iOS and Android. Native compilation runs in the native staging workflow. Verify offline first launch, signed-out playback, background recovery and safe areas on physical hardware before distribution. The owner confirmed S02 instructor colors on iPhone with 253d020.
+
+### C04 migration
+Passed 35 Chromium regressions and 6 Node tests, the separate-origin import and bundled playback check, and the three Firebase emulator scenarios. The new migration case verifies exact JSON including an extension field, serialized saves, removal of the extra copy, reload from legacy storage and removal after the source key disappears. The account test checks IndexedDB removal on deletion. Capacitor sync copied all 98 mobile files to both projects unchanged, adding two empty Cordova compatibility files per platform. Physical storage eviction and upgrades remain open.
+
+S05 Firebase Hosting accepted staging.mission15.wiztch.com and returned HOST_UNHOSTED and OWNERSHIP_MISSING before DNS setup. The required CNAME is recorded in CLOUD.md.

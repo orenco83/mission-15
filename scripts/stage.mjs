@@ -31,7 +31,7 @@ replace("sw.js", '  "./app.js",', '  "./app.js",\n  "./account.js",');
 // /latest bypasses older cache-first workers. Keep the same origin for history.
 // Version the shell and frame requests together so old tabs cannot mix releases.
 const revision = "?build=" + sha.slice(0, 12);
-for (const file of ["style.css", "library.js", "media.js", "history-store.js", "scheduler.js", "progress.js", "app.js", "guided.js", "account.js"]) {
+for (const file of ["style.css", "library.js", "media.js", "history-store.js", "scheduler.js", "history-db.js", "progress.js", "app.js", "guided.js", "account.js"]) {
   replace("index.html", file + '"', file + revision + '"');
   const entry = `  "./${file}",`;
   const shared = ["style.css","library.js"].includes(file);

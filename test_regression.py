@@ -317,6 +317,24 @@ class Mission(unittest.TestCase):
             self.assertEqual(self.p.locator("strong").first.inner_text(),"7 reps")
             self.assertEqual(self.p.locator("#metrics circle").count(),2)
 
+    def test_indexeddb_migration(self):
+        legacy='{"1-0":{"results":{"0-0":"9"},"done":true,"custom":"preserved"}}'
+        self.ev("raw=>localStorage.setItem(key,raw)",legacy)
+        self.p.reload()
+        self.assertEqual(self.ev("MissionDB.read(key)"),legacy)
+        self.ev("choose(1,0);put('0-0','10');put('0-0','12')")
+        raw=self.ev("localStorage.getItem(key)")
+        self.assertEqual(self.ev("MissionDB.read(key)"),raw)
+        self.assertEqual(json.loads(raw)["1-0"]["custom"],"preserved")
+        self.ev("MissionDB.rollback(key)")
+        self.assertIsNone(self.ev("MissionDB.read(key)"))
+        self.assertEqual(self.ev("localStorage.getItem(key)"),raw)
+        self.p.reload()
+        self.assertEqual(self.ev("MissionDB.read(key)"),raw)
+        self.ev("localStorage.removeItem(key)")
+        self.p.reload()
+        self.assertIsNone(self.ev("MissionDB.read(key)"))
+
     def test_storage(self):
         self.ev("localStorage.setItem(key,'broken')")
         self.p.reload()

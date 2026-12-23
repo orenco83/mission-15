@@ -4,15 +4,31 @@ const validResult = MissionHistory.validResult;
 let historyNamespace = key;
 const historyStore = MissionHistory.create(() => ({
   getItem: () => localStorage.getItem(historyNamespace),
-  setItem: (_, value) => localStorage.setItem(historyNamespace, value),
+  setItem: (_, value) => {
+    localStorage.setItem(historyNamespace, value);
+    mirrorHistory();
+  },
 }), (d, i) => {
   const name = plan[d][i]?.[0];
   return Boolean(timedSides[name] || alternatingSides[name]);
 });
 const parseHistory = historyStore.parse;
+function mirrorHistory() {
+  const profile = historyNamespace;
+  MissionDB.migrate(profile,parseHistory).catch(()=>{
+    if (historyNamespace === profile)
+      document.querySelector("#mirrorWarning")?.removeAttribute("hidden");
+  });
+}
+function loadHistory() {
+  const history = historyStore.read();
+  document.querySelector("#mirrorWarning")?.setAttribute("hidden","");
+  mirrorHistory();
+  return history;
+}
 let data = {}, blocked = false, voiceEnabled = false;
 try {
-  data = historyStore.read();
+  data = loadHistory();
 } catch {
   blocked = true;
   alert(

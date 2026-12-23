@@ -84,7 +84,7 @@ function switchUser(next) {
   historyNamespace = user ? namespace(user.uid) : key;
   data = {};
   blocked = false;
-  try { data = historyStore.read(); } catch { blocked = true; }
+  try { data = loadHistory(); } catch { blocked = true; }
   view("today");
   renderAccount();
   status(blocked ? "Local history unavailable. Restore a backup before syncing." : "");
@@ -195,6 +195,8 @@ function renderAccount(register = false) {
     localStorage.removeItem(namespace(uid)+"-timer-v1");
     localStorage.removeItem(namespace(uid));
     localStorage.removeItem(namespace(uid)+"-synced");
+    try { await MissionDB.rollback(namespace(uid)); }
+    catch { return status("Account deleted. Clear local site data after backing up guest sessions."); }
     status("Account deleted. Clear site data on other devices.");
   });
 }
