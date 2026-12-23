@@ -4,14 +4,18 @@ const goals = ["Build consistency", "Get stronger", "Improve mobility", "Feel mo
 const levels = ["Just starting", "Returning", "Experienced"];
 const avatars = ["Summit", "Ocean", "Sunrise", "Forest"];
 const choices = {goal:goals, level:levels, avatar:avatars};
-const defaults = {name:"", goal:goals[0], level:levels[0], avatar:avatars[0], target:3};
+const defaults = {name:"", goal:goals[0], level:levels[0], avatar:avatars[0], target:3, preferred:[]};
 function readProfile(key) {
   try {
     const value = JSON.parse(localStorage.getItem(key));
     if (value?.skipped) return {skipped:true};
     if (typeof value?.name === "string" && value.name.length <= 32 &&
         Number.isInteger(value.target) && value.target >= 1 && value.target <= 7 &&
-        Object.entries(choices).every(([field,list])=>list.includes(value[field]))) return value;
+        Object.entries(choices).every(([field,list])=>list.includes(value[field]))) {
+      const preferred = Array.isArray(value.preferred) ?
+        value.preferred.filter(i=>Number.isInteger(i) && i>=0 && i<7) : [];
+      return {...value,preferred};
+    }
   } catch {}
   return null;
 }
@@ -31,7 +35,57 @@ function Avatar({name}) {
   </svg>;
 }
 
-export function Home({storageKey, week, day, days, done, choose, measurements, settings}) {
+function Suggestions({profile,week,history,focus,days,choose}) {
+  const [today,setToday] = useState(()=>MissionHistory.localDay());
+  const [,refresh] = useState(0);
+  useEffect(()=>{
+    const update = () => {
+      setToday(MissionHistory.localDay());
+      refresh(n=>n+1);
+    };
+    window.addEventListener("mission-saved",update);
+    document.addEventListener("visibilitychange",update);
+    const id=setInterval(()=>setToday(MissionHistory.localDay()),60000);
+    return ()=>{
+      window.removeEventListener("mission-saved",update);
+      document.removeEventListener("visibilitychange",update);
+      clearInterval(id);
+    };
+  },[]);
+  const {picks,hard,easier,trainedToday} = MissionScheduler.recommend(profile,week,history,today);
+  const dates = MissionScheduler.trainingDates(today,profile.preferred,picks.length,trainedToday || hard);
+  const [first] = picks;
+  const standard = MissionScheduler.workSeconds(week);
+  const headline = !picks.length ? "Weekly goal met" :
+    trainedToday || hard || (dates.length && dates[0]!==today) ? "Next time · "+focus[first] : "For you · "+focus[first];
+  return <details className="suggestions">
+    <summary>{headline}</summary>
+    {!picks.length ? <p>You reached your Week {week} target. Take time to recover.</p> : <>
+      <p>{hard ? "A recent workout has an effort rating of 8/10 or higher. Rest is a good option." :
+        trainedToday ? "You’ve already trained today. Save these ideas for your next session." :
+        "Based on your goal and experience, here’s a suggested order for Week "+week+"."}</p>
+      <small>{profile.goal} · {profile.level} · {picks.length} left</small>
+      {dates.length>0 && <small>Suggested dates roll forward on your preferred days.</small>}
+      {picks.map((d,i)=>{
+        const light = d!==6 && easier && standard>30;
+        const work = light ? 30 : standard;
+        const date = dates[i] && new Date(dates[i]+"T12:00:00").toLocaleDateString("en-US",
+          {weekday:"short",month:"short",day:"numeric"});
+        return <button key={d} onClick={()=>choose(week,d,light,date)}>
+          <span>{focus[d]}
+            {date && <small><time dateTime={dates[i]}>{date}</time> · {days[d]} routine</small>}
+            <small>{!date && days[d]+" · "}{d===6?"Gentle recovery":
+              (light?"Lighter · ":"")+work+"s work / "+(60-work)+"s rest"}</small>
+          </span>
+          <span>Preview ›</span>
+        </button>;
+      })}
+      <small>Choose any day or rest. Previewing won’t start the timer.</small>
+    </>}
+  </details>;
+}
+
+export function Home({history,focus,previewTraining,storageKey, week, day, days, done, choose, measurements, settings}) {
   const [saved,setSaved] = useState(()=>readProfile(storageKey));
   const [draft,setDraft] = useState(defaults);
   const [error,setError] = useState("");
@@ -93,10 +147,11 @@ export function Home({storageKey, week, day, days, done, choose, measurements, s
     <progress aria-label="Weekly progress" max={target} value={Math.min(count,target)}/>
     <div className="days">{days.map((d,i)=><button key={d} aria-label={d} aria-pressed={day===i}
       aria-description={done[i]?"Complete":"Incomplete"} onClick={()=>choose(week,i)}>{d.slice(0,3)}<i>{done[i]?"✓":""}</i></button>)}</div>
+    {profile && <Suggestions profile={profile} week={week} history={history} focus={focus} days={days} choose={previewTraining}/>}
     <dialog className="profileSheet" aria-labelledby="profileHeading" ref={dialog}>
       <div className="row"><h2 id="profileHeading">{profile?"Your profile":"Make it yours"}</h2>
         <button onClick={()=>dialog.current.close()}>Cancel</button></div>
-      <p>Personalize your dashboard on this device. Your workout plan stays the same.</p>
+      <p>Get weekly suggestions based on your goal, experience and recent effort. Your preferences stay on this device.</p>
       <form onSubmit={e=>{e.preventDefault();persist({...draft,name:draft.name.trim()})}}>
         <fieldset><legend>Choose an avatar</legend><div className="row">
           {avatars.map(a=><button key={a} type="button" className="portrait" aria-label={a} aria-pressed={draft.avatar===a}
@@ -111,6 +166,15 @@ export function Home({storageKey, week, day, days, done, choose, measurements, s
             {days.map((d,i)=><option key={d} value={i+1}>{i+1} {i?"days":"day"}</option>)}
           </select></label>
         </div>
+        <details className="trainingDays">
+          <summary>Preferred days · {draft.preferred.length || "Flexible"}</summary>
+          <p>Choose days for suggested dates. Leave all clear for a flexible routine.</p>
+          <div>{days.map((d,i)=>{
+            const selected=draft.preferred.includes(i);
+            return <button type="button" key={d} aria-label={"Train on "+d} aria-pressed={selected}
+              onClick={()=>setDraft({...draft,preferred:selected ? draft.preferred.filter(n=>n!==i) : [...draft.preferred,i]})}>{d.slice(0,3)}</button>;
+          })}</div>
+        </details>
         {error && <p role="alert">{error}</p>}
         <button className="primary">Save profile</button>
       </form>

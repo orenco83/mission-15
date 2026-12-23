@@ -178,3 +178,17 @@ body:has(.guided){overflow:hidden}
 .dayLog{border-top:1px solid var(--line);padding:12px 0 4px}
 .calendar>small{margin-top:6px}
 article canvas.study{height:auto;aspect-ratio:8/5}
+
+.suggestions{background:var(--mint);border-radius:18px;margin:0 0 14px;padding:0 16px}
+.suggestions summary,.trainingDays summary{color:var(--sea);font-size:15px}
+.suggestions[open]{padding-bottom:14px}
+.suggestions p{margin:0 0 8px;color:var(--ink)}
+.suggestions button{display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%;background:white;margin:9px 0;gap:8px;padding:12px}
+.suggestions button span+span{font-size:13px;color:var(--sea);white-space:nowrap}
+.suggestions small{font-weight:450;color:#435d5b}
+.trainingDays{margin:0 0 10px}
+.trainingDays div{display:flex;gap:6px;flex-wrap:wrap}
+.trainingDays button{padding:8px 12px;font-size:14px}
+.trainingDays [aria-pressed=true]{background:var(--sea);color:white}
+.pace{display:flex;align-items:center;gap:10px;font-weight:650;font-size:14px;margin:0 0 12px}
+.pace select{flex:1;background:var(--paper);padding:8px;border-radius:12px;font-size:16px}

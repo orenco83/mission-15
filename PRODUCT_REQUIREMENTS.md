@@ -20,3 +20,8 @@ Preserve guest access, offline use, existing records and the raw v1 JSON format.
 
 ### E05 consistency
 The Progress calendar uses confirmed local dates. Show current and best consecutive active days, monthly active days, and a selected day's missions. Recognize best streaks of 3, 7, 14, 30, 60 and 100 days. A missing full calendar day ends the current streak. Preserve older undated completions without estimating dates. Repeating a program mission on a new date can extend a streak while retaining one program credit.
+
+### Phase 4 · T01, T02, T04
+Personalized suggestions remain optional. Goals and experience order existing routines, and the weekly target limits the number shown. A mission completed today or yesterday with a stored effort rating of 8–10 prioritizes recovery and suggests rest. Preferred days assign tentative local dates starting tomorrow when a workout has already been completed today or a high effort was detected. Never auto-start or silently change the selected session.
+
+The optional lighter pace uses the original beginner work and rest intervals. Preserve recovery day, targets, movement identity, preparation time, equal side timing and program history. Original timing is always available. Professional review is still required before adding exercise substitutions or releasing training guidance commercially.

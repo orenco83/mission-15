@@ -127,7 +127,9 @@ function view(t) {
   window.scrollTo(0, 0);
   render();
 }
-function choose(w, d) {
+let lighter = false, suggestedDate = null;
+function choose(w, d, light = false, date = null) {
+  suggestedDate = date;
   if (window.speechSynthesis) speechSynthesis.cancel();
   if (timer) {
     clearInterval(timer);
@@ -135,21 +137,36 @@ function choose(w, d) {
   }
   steps = [];
   idx = 0;
+  lighter = light && +d!==6 && +w>2;
   week = +w;
   day = +d;
   view("today");
+}
+function previewTraining(w,d,light,date) {
+  if (steps[idx] || document.getElementById("recovery")) {
+    alert("Finish or discard the paused workout before previewing a suggestion.");
+    return false;
+  }
+  choose(w,d,light,date);
+  document.getElementById("guideStart").focus({preventScroll:true});
+  document.querySelector(".hero").scrollIntoView({block:"start"});
 }
 function scene(i) {
   return `<div aria-hidden="true" class="scene" style="background-position:${i%2 ? 99.7 : 0.3}% ${0.15+Math.floor(i/2)*33.23}%"></div>`;
 }
 function workoutHeader(){
-  const work=MissionScheduler.workSeconds(week);
+  const standard=MissionScheduler.workSeconds(week);
+  const work=lighter?30:standard;
   return `<div id="home"></div>
     <section class="hero">${scene(day)}
     <div class="intro">
-    <small>${days[day]} · 15 min</small>
+    <small>${suggestedDate?"Suggested for "+esc(suggestedDate):days[day]} · 15 min</small>
+    ${suggestedDate?`<p>Week ${week} · ${days[day]} routine</p>`:""}
     <h2>${focus[day]}</h2>
     <p>${day===6?"7 movements · Gentle recovery":`2 rounds · ${work}s work · ${60-work}s rest`}</p>
+    ${day!==6 && standard>30 ? `<label class="pace">Pace<select id="pace" onchange="choose(week,day,this.value==='light',suggestedDate)">
+      <option value="standard">Original · ${standard}s / ${60-standard}s</option>
+      <option value="light" ${lighter?"selected":""}>Lighter · 30s / 30s</option></select></label>` : ""}
     <button class="primary" id="guideStart" onclick="guideStart()">${steps[idx]?"Resume":"Start"} guided workout</button>
     ${!reviewing ? '<button class="instructorChoice" onclick="enableInstructor()">Use illustrated instructor</button><small>AI preview · technique unverified</small>' : ""}
     <div class="timer"><p id="timerWarning" hidden>Timer recovery unavailable on this device.</p>
@@ -186,7 +203,7 @@ function render() {
       `<section><h2>Session check-in</h2><label>Effort (1–10) <input type=number min=1 max=10 value="${esc(r.effort)}" onchange="if(this.validity.valid){record().effort=this.value;save()}else{this.reportValidity();this.value=record().effort??''}"></label><label><input type=checkbox ${r.done ? "checked" : ""} onchange="checkInMission(this.checked,this)"> Mission complete</label>${repeatCheckIn(r)}<p>Stop at the target or end of work interval. Keep movement pain-free.</p></section>`;
 
     MissionProgress.showHome(document.getElementById("home"), {
-      storageKey: historyNamespace+"-profile-v1", week, day, days, choose,
+      storageKey: historyNamespace+"-profile-v1", week, day, days, choose, history:data, focus, previewTraining,
       done: days.map((_,i)=>!!data[week+"-"+i]?.done),
       settings: ()=>document.querySelector("dialog").showModal(),
       measurements: ()=>{
@@ -231,7 +248,7 @@ function checkpoint(force = false) {
   const stamp = [historyNamespace, week, day, idx, remaining].join("/");
   if (!force && stamp === lastWrite) return;
   try {
-    localStorage.setItem(checkpointKey(), JSON.stringify({week, day, idx, ms, guided, removedMs}));
+    localStorage.setItem(checkpointKey(), JSON.stringify({week, day, idx, ms, guided, removedMs, lighter}));
     lastWrite = stamp;
   } catch {
     // Storage failure must not break playback or history.
@@ -246,7 +263,8 @@ function offerRecovery() {
   const {week:w, day:d, idx:i, ms, guided:wasGuided} = saved;
   if (![w,d,i,ms].every(Number.isSafeInteger) || w<1 || w>8 || d<0 || d>6 ||
       typeof wasGuided !== "boolean") return discardTimer();
-  const step = scheduleFor(w,d)[i];
+  const light = saved.lighter === true && w>2 && d!==6;
+  const step = scheduleFor(w,d,light)[i];
   if (!step || ms<=0 || ms>step[1]*1000) return discardTimer();
   const card = document.createElement("section");
   card.id = "recovery";
@@ -255,7 +273,7 @@ function offerRecovery() {
   const [open, discard] = card.querySelectorAll("button");
   discard.onclick = discardTimer;
   open.onclick = () => {
-    choose(w,d);
+    choose(w,d,light);
     build();
     // Older checkpoints have no skip history. Never assume all prior steps ran.
     removedMs = MissionScheduler.summarize(steps,saved.removedMs) ? saved.removedMs : null;
@@ -274,11 +292,11 @@ function offerRecovery() {
 }
 
 function build() {
-  steps = scheduleFor(week,day);
+  steps = scheduleFor(week,day,lighter);
   removedMs = steps.map(()=>0);
 }
-function scheduleFor(week,day) {
-  return MissionScheduler.scheduleFor(week,day,targetText);
+function scheduleFor(week,day,light=false) {
+  return MissionScheduler.scheduleFor(week,day,targetText,light);
 }
 function paint() {
   let c = document.getElementById("clock"),
@@ -289,6 +307,8 @@ function paint() {
     String(Math.floor(displayed / 60)).padStart(2, "0") +
     ":" +
     String(displayed % 60).padStart(2, "0");
+  const pace = document.getElementById("pace");
+  if (pace) pace.disabled = !!steps[idx];
   const manual = p.closest(".timer");
   manual.classList.add("active");
   manual.querySelector("[aria-label]").hidden=!!timer;
@@ -353,6 +373,8 @@ function finishActions() {
     ${done?"":'<button class="text" onclick="leaveSummary()">Leave without marking complete</button>'}</div>`;
 }
 function leaveSummary() {
+  lighter = false;
+  suggestedDate = null;
   steps = [];
   idx = 0;
   if (guided) guideClose();
@@ -477,6 +499,8 @@ function pause() {
   }
 }
 function reset() {
+  lighter = false;
+  suggestedDate = null;
   pause();
   discardTimer();
   if (window.speechSynthesis) speechSynthesis.cancel();

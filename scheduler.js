@@ -72,6 +72,44 @@ var MissionScheduler;
             ["Deep breathing", "2 min"],
         ],
     ];
+    // Ranked program slots only. The user's selection owns the actual session.
+    const ranking = {
+        "Build consistency": [[1, 6, 2, 0, 3, 4, 5], [4, 6, 1, 2, 0, 3, 5], [4, 3, 1, 6, 2, 0, 5]],
+        "Get stronger": [[2, 1, 6, 0, 4, 3, 5], [0, 2, 6, 1, 4, 3, 5], [4, 0, 2, 1, 6, 5, 3]],
+        "Improve mobility": [[6, 1, 2, 0, 4, 3, 5], [6, 2, 1, 4, 0, 3, 5], [6, 1, 4, 2, 0, 3, 5]],
+        "Feel more energized": [[3, 6, 1, 2, 4, 0, 5], [3, 4, 6, 2, 1, 0, 5], [3, 5, 6, 4, 2, 1, 0]]
+    };
+    function recommend(profile, week, history, today) {
+        const level = ["Just starting", "Returning", "Experienced"].indexOf(profile.level);
+        const order = ranking[profile.goal]?.[level];
+        if (!order || !Number.isInteger(profile.target) || profile.target < 1 || profile.target > 7)
+            throw Error("Invalid training preferences");
+        const open = order.filter(d => !history[week + "-" + d]?.done);
+        const remaining = Math.max(0, profile.target - (7 - open.length));
+        const recent = Object.values(history).filter(entry => entry.done && entry.workoutDates?.some(date => {
+            const gap = Date.parse(today) - Date.parse(date);
+            return gap >= 0 && gap <= 86400000;
+        }));
+        const hard = recent.some(entry => Number(entry.effort) >= 8 && Number(entry.effort) <= 10);
+        const picks = hard && open.includes(6) ? [6, ...open.filter(d => d !== 6)] : open;
+        const easier = hard || level === 0 || (level === 1 && week > 4);
+        return { picks: picks.slice(0, remaining), hard, easier, trainedToday: recent.some(r => r.workoutDates?.includes(today)) };
+    }
+    MissionScheduler.recommend = recommend;
+    // Use local weekday preferences with civil dates so DST cannot move a slot.
+    function trainingDates(today, preferred, count, defer) {
+        if (!preferred.length)
+            return [];
+        const dates = [];
+        const start = Date.parse(today);
+        for (let offset = defer ? 1 : 0; dates.length < count && offset <= 49; offset++) {
+            const date = new Date(start + offset * 86400000);
+            if (preferred.includes((date.getUTCDay() + 6) % 7))
+                dates.push(date.toISOString().slice(0, 10));
+        }
+        return dates;
+    }
+    MissionScheduler.trainingDates = trainingDates;
     MissionScheduler.prepSeconds = 5;
     function workSeconds(week) {
         if (!Number.isInteger(week) || week < 1 || week > 8)
@@ -79,10 +117,11 @@ var MissionScheduler;
         return 30 + 5 * Math.floor((week - 1) / 2);
     }
     MissionScheduler.workSeconds = workSeconds;
-    function scheduleFor(week, day, targetText) {
+    function scheduleFor(week, day, targetText, lighter = false) {
         if (!Number.isInteger(day) || !MissionScheduler.plan[day])
             throw new RangeError("Invalid day");
-        const work = workSeconds(week);
+        const standard = workSeconds(week);
+        const work = lighter ? 30 : standard;
         const steps = [];
         if (day === 6) {
             MissionScheduler.plan[6].forEach(([n], i) => steps.push([n, i === 0 ? 180 : 120, i + "-0", n]));

@@ -75,3 +75,23 @@ Work from the top within each priority. IDs stay stable across releases. Each en
 P0 protects existing users and validates the platform. P1 builds shared capabilities. P2 covers rollout and product expansion. P0 device and professional review can proceed alongside client engineering.
 
 S05 staging domain support requested alongside Phase 2. The app accepts the exact staging host and the original web.app address. The CNAME and Firebase Auth allowlist are configured. The owner reports the iPhone certificate warning cleared. [Independent public TLS verification passed on 29acd5f](https://github.com/orenco83/mission-15/actions/runs/51248090810). Confirm real account login and history sync on the new hostname.
+
+## Phase 4 · Personalized training (v2.3)
+Owner requested product personalization alongside the remaining device, review and account checks. Existing P0/P1 release gates remain open.
+
+| ID | Priority | Scope and acceptance | Dependencies |
+|---|---|---|---|
+| T01 | P2 | Offer a weekly shortlist from goal, experience and target. Explain suggestions, exclude completed missions, allow every original selection and preserve a skipped setup. | E01, E02, E05 |
+| T02 | P2 | Respond to recent effort and offer explicit lighter timing within the original program range. Preserve 900 seconds, sides, prep, original logging slots and interrupted session timing. Never increase intensity automatically. | T01, C01, S04 |
+| T03 | P2 | Offer reviewed exercise alternatives with explicit choice, matching animations and separate result attribution. Pending qualified review. | S03, T02 |
+| T04 | P2 | Map preferred training days to calendar dates, handle missed days and keep history intact. Pending. | T01, E05 |
+
+### Phase 4 delivery status
+- T01 implemented for staging. Open For you or Next time on Workout after saving a profile. Suggestions use the existing program. No new training content or remote AI service.
+- T02 implemented for staging. An optional lighter preview uses 30s work and 30s rest in weeks 3–8. High effort prioritizes recovery. Timing cannot increase automatically. Confirm comfort, recovery and side cues on phones and review with a professional.
+- T04 implemented for staging. Preferred days generate rolling suggestions. Only confirmed workouts enter the calendar. Preferences remain local. Notifications are separate under R02.
+- T03 remains pending qualified exercise review. T04 was independent of T03 and proceeded while review remains open.
+- S02 follow-up. Owner confirmed that the exercise card fallback was fixed on staging after PR #32. Installed mode, Low Power Mode and accessibility checks remain open.
+
+### Later product proposals
+These ideas are pending prioritization before implementation. Phase 5 covers a searchable exercise library, favorites and custom routines. Phase 6 covers deeper analytics, coaching and engagement. Phase 7 continues native distribution and release checks under R01–R03. Phase 8 evaluates health integrations and subscriptions. Profile sync, additional recovery programs and dark mode remain proposals.

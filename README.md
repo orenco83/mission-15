@@ -57,3 +57,10 @@ Progress shows achievements for 1, 7, 14, 28, 42 and 56 distinct program days ma
 Open **Progress** and tap a date to see the missions you logged that day. Use the arrows to browse months and **Today** to return. Confirm a guided or manual workout, or use the session check-in. For an already completed mission, choose **Log another workout today** to record a repeat. Unchecking removes today's entry first. If only earlier dates exist, the app asks before removing the latest date.
 
 Each mission can appear once per local day. Several missions on one date still count as one active day. A streak remains current through the day after your last workout. Missing a full day ends the current streak. Rest when you need to. Older undated missions keep their original program credit.
+
+### Phase 4 · Personalized training
+Tap the avatar on Workout to select a goal, experience, weekly target and optional preferred days. Open **For you** or **Next time** below the weekdays. Preview any suggested routine, then start it when ready. You can always use the original day buttons instead. Skipping setup keeps the original experience.
+
+Suggestions use unfinished missions in the selected program week. Preferred dates move forward when missed and can extend beyond one calendar week. They do not reserve or complete a workout. For example, you can do the Wednesday routine on Friday. The calendar logs Friday when you confirm it, and the Wednesday slot gets program credit.
+
+Training days in weeks 3–8 offer an optional **Lighter** pace of 30 seconds of work and 30 seconds of rest. Select Original before starting to use the standard timing. No need to finish every rep. Stop if movement hurts. The program stays at 15 minutes, including the guided preparation cues.
