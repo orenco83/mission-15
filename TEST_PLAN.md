@@ -117,3 +117,5 @@ S02/S03 instructor consistency. Verified the mirrored side plank frame from the 
 Local results were 32 passing Chromium regressions and 5 passing Node tests.
 
 S02/S03 color follow-up. The owner still saw a difference with 1f4cc8e. The prior render retained asymmetric highlights and garment shading. Direct lossless WebP rendering now gives identical RGB values at the four tested limb positions across 40 side plank frames. The new pixel check passed separately alongside 32 existing browser regressions and 5 Node tests. Firebase Hosting emulator /latest passed 27 offline movements in Chromium with an iPhone user agent. Check side plank on the affected physical device after deployment.
+
+S05 checked public DNS before provisioning. GoDaddy nameservers handle wiztch.com. The staging hostname returned NXDOMAIN. Verify DNS and HTTPS after setup, then repeat Google sign-in and history transfer using synthetic data.

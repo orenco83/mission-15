@@ -265,7 +265,7 @@ async function init() {
     }
     // The authorized app origin and Google OAuth callback host are distinct.
     if (config?.projectId !== project || config.authDomain !== project + ".firebaseapp.com" ||
-        location.hostname !== project + ".web.app") throw new Error("Unexpected staging config");
+        !["mission15-staging.web.app","staging.mission15.wiztch.com"].includes(location.hostname)) throw new Error("Unexpected staging config");
     try { localStorage.setItem(cache,JSON.stringify(config)); } catch {}
   }
   const firebase = initializeApp(config);
