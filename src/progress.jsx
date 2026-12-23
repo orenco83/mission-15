@@ -53,8 +53,19 @@ function FileAction({label,action}) {
   }}/></label>;
 }
 
+const milestones = [
+  [1,"First mission"], [7,"Seven strong"], [14,"Quarter mark"],
+  [28,"Halfway there"], [42,"Home stretch"], [56,"Program complete"]
+];
+
+export function achievements(data) {
+  const count = Object.values(data).filter(r=>r.done).length;
+  return {count, earned:milestones.filter(([target])=>count>=target),
+    next:milestones.find(([target])=>count<target)};
+}
+
 function Progress({data,plan,validResult,backup,restore,importMissing,metric}) {
-  const count=Object.values(data).filter(r=>r.done).length;
+  const {count,earned,next}=achievements(data);
   const pairs=Object.values(data).flatMap(r=>Object.values(r.sides || {}));
   const complete=pairs.filter(p=>p.Left!=null && p.Right!=null).length;
   const monday=w=>data[w+"-0"];
@@ -74,6 +85,11 @@ function Progress({data,plan,validResult,backup,restore,importMissing,metric}) {
         const n=plan.filter((_,d)=>data[w+"-"+d]?.done).length;
         return <p key={w}>Week {w} · {n}/7 <progress aria-label={"Week "+w} max={7} value={n}/></p>;
       })}
+    </section>
+    <section className="awards"><h2>Achievements</h2>
+      {earned.map(([target,title])=><div key={target}><b>{target}</b>{title}</div>)}
+      {next && <p>Next up · {next[1]} at {next[0]} {next[0]===1?"mission":"missions"}</p>}
+      <small>Each program day marked complete counts once.</small>
     </section>
     <section><h2>Push-up progress</h2><p>Monday total actual reps, both rounds</p>
       {weeks.map((w,i)=><p key={w}>Week {w}: {reps[i] ?? "Not logged"}</p>)}

@@ -238,6 +238,54 @@ class Mission(unittest.TestCase):
         self.ev("skipStep()")
         self.assertIn("RIGHT",self.p.inner_text("#phase"))
 
+    def test_legacy_summary_and_failed_save(self):
+        self.ev("""localStorage.setItem(checkpointKey(),
+          JSON.stringify({week:1,day:0,idx:22,ms:5000,guided:false}))""")
+        self.p.reload()
+        self.clock()
+        self.p.locator("#recovery button").first.tap()
+        self.ev("start();advance(5000)")
+        self.assertIn("incomplete",self.p.inner_text("#manualFinish"))
+        self.assertFalse(self.p.locator(".recap").count())
+        self.ev("""localStorage.setItem(key, JSON.stringify({"2-0":{results:{},done:true}}))""")
+        self.p.get_by_text("Mark mission complete").tap()
+        self.assertFalse(self.ev("record().done"))
+        self.assertTrue(self.ev("JSON.parse(localStorage.getItem(key))['2-0'].done"))
+        self.assertFalse(self.p.locator(".missionNotice").count())
+
+    def test_session_summary(self):
+        self.clock()
+        self.ev("guideStart();skipStep();skipStep();advance(10000);pause();skipStep()")
+        self.p.reload()
+        self.clock()
+        self.p.locator("#recovery button").first.tap()
+        self.ev("start();advance(900000)")
+        self.assertEqual(self.p.locator("#guided dd").all_text_contents(),["12:40","9","1"])
+        self.assertIn("skipped · 1",self.p.inner_text("#guided .recap"))
+        self.assertTrue(self.ev("document.activeElement.matches('#guideControls h2')"))
+        self.assertFalse(self.ev("record().done"))
+        self.p.get_by_text("Mark mission complete").tap()
+        self.assertIn("First mission",self.p.inner_text(".missionNotice"))
+        self.p.reload()
+        self.clock()
+        self.ev("choose(1,0);start();advance(900000)")
+        self.assertEqual(self.p.locator("#manualFinish dd").all_text_contents(),["15:00","10","0"])
+        self.assertIn("Already counted",self.p.inner_text("#manualFinish"))
+        self.p.locator("#manualFinish button").tap()
+        self.ev("view('progress')")
+        self.assertEqual(self.p.locator(".awards div").count(),1)
+        self.assertIn("1 / 56",self.p.inner_text(".totals"))
+
+    def test_skipped_summary(self):
+        self.p.set_viewport_size(dict(width=320,height=667))
+        self.clock()
+        self.ev("choose(1,6);start();pause();for(let i=0;i<7;i++)skipStep()")
+        self.assertEqual(self.p.locator("#manualFinish dd").all_text_contents(),["0:00","0","7"])
+        self.p.get_by_text("Leave without marking complete").tap()
+        self.assertFalse(self.ev("record().done"))
+        self.ev("view('progress')")
+        self.assertEqual(self.p.locator(".awards div").count(),0)
+
     def test_timer(self):
         self.clock()
         self.ev("start();advance(500);pause();advance(10000);start();advance(119500)")
@@ -247,7 +295,7 @@ class Mission(unittest.TestCase):
         self.ev("view('program')")
         self.assertIsNone(self.ev("timer"))
         self.ev("view('today');start();now+=800000;document.dispatchEvent(new Event('visibilitychange'))")
-        self.assertEqual(self.ev("[remaining,timer,phase.textContent]"), [0,None,'Session complete'])
+        self.assertEqual(self.ev("[remaining,timer,phase.textContent]"), [0,None,'Session summary'])
         self.ev("start();reset()")
         self.assertEqual(self.ev("[steps.length, timer,document.querySelector('#clock').textContent]"),[0,None,'15:00'])
 

@@ -144,3 +144,10 @@ Local branch checks passed. npm test passed 6/6 foundation tests. scripts/check_
 Firebase Auth, Hosting and Firestore emulators passed scripts/check_accounts.py with synthetic accounts. The guest greeting was absent after registration. The signed-in greeting disappeared on logout and returned after login. Deletion left no keys for that user. Offline restart, conflict, denied access and simulated Google sign-in checks passed.
 
 Pending on devices and staging — follow the PR's workflow for S05 TLS and deploy results. Check real login and optional sync on the new origin, guest transfer from the original origin, physical iPhone and Android, large text, screen readers, installed offline launch and native builds with these changes. Use synthetic data only. Production unchanged.
+
+### E04 session summary and achievements
+Local checks passed for all seven foundation tests, the initial 38-test Chromium suite, cross-origin backup transfer, bundled playback and Capacitor sync for both projects. The three focused recap tests passed after the copy update, including the additional legacy checkpoint and stale storage case. The staging workflow runs all 39 tests together.
+
+A simulated 375px mobile session skipped the warm-up and prep and skipped an exercise after ten seconds. The recap showed 12m 40s, nine finished intervals and one skipped interval. Explicit confirmation earned one milestone that survived offline reload. Automated cases cover guided restart after a paused skip, all seven recovery intervals skipped, a full replay without duplicate credit, a pre-upgrade checkpoint without skip history and refusal to overwrite a newer local record.
+
+Pending physical checks include VoiceOver and TalkBack focus order at the last transition, large text, installed offline resume and native builds. Confirm the recap remains readable with the final quick entry open. Track live deployment and smoke checks in the E04 staging PR. Production remains unchanged.

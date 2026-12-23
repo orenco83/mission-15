@@ -121,4 +121,26 @@ var MissionScheduler;
         return { idx, end, timeLeftMs, remaining: Math.ceil(timeLeftMs / 1000) };
     }
     MissionScheduler.advance = advance;
+    // Only time removed by a skip is deducted. Pauses never advance the deadline.
+    function summarize(steps, removed) {
+        if (!Array.isArray(removed) || removed.length !== steps.length)
+            return null;
+        let elapsed = 0, finished = 0, skipped = 0, shortened = 0;
+        for (const [i, step] of steps.entries()) {
+            const ms = removed[i], duration = step[1] * 1000;
+            if (!Number.isSafeInteger(ms) || ms < 0 || ms > duration)
+                return null;
+            elapsed += duration - ms;
+            if (step[3]) {
+                if (ms)
+                    skipped++;
+                else
+                    finished++;
+            }
+            else if (ms)
+                shortened++;
+        }
+        return { seconds: Math.floor(elapsed / 1000), finished, skipped, shortened };
+    }
+    MissionScheduler.summarize = summarize;
 })(MissionScheduler || (MissionScheduler = {}));
