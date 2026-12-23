@@ -86,13 +86,24 @@ def verify_browser(context, url, build, cache, seed=False):
     finally:
         page.close()
 
-    # Release any client still controlled by the preceding worker between attempts.
+    # The banner can come from an installed cache before that worker controls
+    # the page. Wait for activation to remove the old cache and load the app.
     for _ in range(10):
         context.set_offline(True)
         offline = context.new_page()
         try:
             offline.goto(url + "/latest?review=1&illustrated=1", wait_until="domcontentloaded")
             if not offline.get_by_text(f"Staging · {build} · Test data only").is_visible():
+                continue
+            ready = offline.evaluate(
+                r"""async expected => {
+                    const shells = (await caches.keys()).filter(name => /^mission15-v[\d.]+$/.test(name));
+                    return !!navigator.serviceWorker.controller && shells.length === 1 &&
+                        shells[0] === expected && typeof data !== "undefined" &&
+                        typeof readPositions === "function";
+                }""", cache,
+            )
+            if not ready:
                 continue
             assert offline.evaluate("data['1-0'].results['0-0']") == "11"
             assert offline.evaluate("readPositions()['1-0'].idx") == 0
