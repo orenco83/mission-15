@@ -113,3 +113,9 @@ export function close() {
   root?.unmount();
   root=undefined;
 }
+
+import {Home} from "./home";
+export function showHome(container, props) {
+  root = createRoot(container);
+  flushSync(()=>root.render(<Home {...props}/>));
+}

@@ -144,13 +144,7 @@ function scene(i) {
 }
 function workoutHeader(){
   const work=MissionScheduler.workSeconds(week);
-  return `<div class="row week">
-    <select aria-label="Week" onchange="choose(this.value,day)">
-      ${Array.from({length:8}).map((_,i)=>`<option ${week===i+1?"selected":""} value="${i+1}">Week ${i+1}</option>`).join("")}
-    </select>
-    <span>${days.filter((_,i)=>data[week+"-"+i]?.done).length} of 7 complete</span>
-    </div>
-    <div class="days">${days.map((d,i)=>`<button aria-label="${d}" aria-pressed="${i===day}" onclick="choose(week,${i})">${d.slice(0,3)}<i>${data[week+"-"+i]?.done?"✓":""}</i></button>`).join("")}</div>
+  return `<div id="home"></div>
     <section class="hero">${scene(day)}
     <div class="intro">
     <small>${days[day]} · 15 min</small>
@@ -191,6 +185,17 @@ function render() {
         .join("") +
       `<section><h2>Session check-in</h2><label>Effort (1–10) <input type=number min=1 max=10 value="${esc(r.effort)}" onchange="if(this.validity.valid){record().effort=this.value;save()}else{this.reportValidity();this.value=record().effort??''}"></label><label><input type=checkbox ${r.done ? "checked" : ""} onchange="record().done=this.checked;save();render()"> Mission complete</label><p>Stop at the target or end of work interval. Keep movement pain-free.</p></section>`;
 
+    MissionProgress.showHome(document.getElementById("home"), {
+      storageKey: historyNamespace+"-profile-v1", week, day, days, choose,
+      done: days.map((_,i)=>!!data[week+"-"+i]?.done),
+      settings: ()=>document.querySelector("dialog").showModal(),
+      measurements: ()=>{
+        view("progress");
+        const input = document.querySelector(`#metrics input[aria-label="W${week} Weight (lb)"]`);
+        input.focus();
+        input.scrollIntoView({block:"center"});
+      }
+    });
     app.querySelectorAll("article .body").forEach((body,i) => {
       if (body.querySelector(".sideCue")) bindPreviewSides(body,plan[day][i][0]);
     });

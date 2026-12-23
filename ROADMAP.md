@@ -15,7 +15,7 @@ The live GitHub Pages release includes 56 sessions, 27 illustrated and realistic
 
 ## Delivery status
 
-[Staging](https://mission15-staging.web.app/latest?review=1&illustrated=1) through [PR #27](https://github.com/orenco83/mission-15/pull/27) · [Test evidence](TEST_PLAN.md) · [Deployment and rollback](CLOUD.md)
+[Staging](https://mission15-staging.web.app/latest?review=1&illustrated=1) · [Staging commits](https://github.com/orenco83/mission-15/commits/staging/) · [Test evidence](TEST_PLAN.md) · [Deployment and rollback](CLOUD.md)
 
 | IDs | Delivered and verified | Still open |
 |---|---|---|
@@ -25,13 +25,17 @@ The live GitHub Pages release includes 56 sessions, 27 illustrated and realistic
 | S04, C01–C04 | C01 provides a shared TypeScript scheduler. C02 moves Progress to React. C03 [Android debug and unsigned iOS simulator builds](https://github.com/orenco83/mission-15/actions/runs/51242033335) passed for 739346b. C04 mirrors legacy storage into versioned IndexedDB. A Chromium restart restored the guided timer paused in the emulator test. | Verify physical offline launch, guided playback and forced termination. Legacy storage remains authoritative. Test migrations on real devices before considering a primary store switch. |
 | A01–A03 | [PR #9](https://github.com/orenco83/mission-15/pull/9) added staging accounts, owner-only access and optional history sync ahead of C04. Owner confirmed cross-device sync on staging 7cc0469. Emulator checks cover isolation, conflicts, password replacement and two-way merge after a full offline Chromium restart, timer isolation and idempotent repeat sync. | Verify offline cold restart, recovery and reauthentication on physical devices. Complete migration and privacy decisions before rollout. |
 | A04, A05 | Emulator checks confirm removal of the login, local account keys and cloud history. Owner confirmed Google web sign-in after the callback fix in [PR #10](https://github.com/orenco83/mission-15/pull/10). | Validate deletion, export, retention and domain transfer on staging. Apple sign-in, linking and native redirects remain pending. |
+| E01 | Optional setup with goal, experience and weekly target. Skip and reopen from the avatar. | Verify setup with VoiceOver and TalkBack. |
+| E02 | Time-based greeting, current workout and progress from the selected week. Start remains one tap. | Check live device layouts and large text. |
+| E03 | Four original avatars, editable greeting and goals, selected-week measurement editing via Progress and access to settings. | Check on physical phones. Preferences are local to this device, account and origin. |
+| E04, E05 | Existing check-in remains available. | Next build the session summary and achievements, then dated consistency and calendar views. |
 | R01–R03 | Production remains on GitHub Pages. | Production migration, reminders and store testing remain pending. |
 
 **Next checks** — Rehearse staging rollback, then record S02 results. For the remaining device sync check, edit a synthetic session offline, restart, reconnect and check for missing or duplicate entries. Confirm signing out restores the separate guest history. Record build, device, OS and outcome in TEST_PLAN.md.
 
 ## v2.2 · Premium fitness experience
 
-All five items are planned and pending implementation. Follow this order within the milestone. Existing P0 and P1 priorities remain in place.
+E01–E03 are implemented for staging and the shared client. E04 and E05 are pending. The owner requested experience work alongside ongoing device and migration checks. Production is unchanged. Follow this order within the milestone. Existing P0 and P1 priorities remain in place.
 
 | ID | Priority | Feature and acceptance criteria | Depends on |
 |---|---|---|---|
@@ -69,4 +73,4 @@ Work from the top within each priority. IDs stay stable across releases. Each en
 
 P0 protects existing users and validates the platform. P1 builds shared capabilities. P2 covers rollout and product expansion. P0 device and professional review can proceed alongside client engineering.
 
-S05 staging domain support requested alongside Phase 2. The app accepts the exact staging host and the original web.app address. The CNAME and Firebase Auth allowlist are configured. An iPhone reported a certificate mismatch. Require independent TLS verification before switching. Confirm real account login and history sync on the new hostname.
+S05 staging domain support requested alongside Phase 2. The app accepts the exact staging host and the original web.app address. The CNAME and Firebase Auth allowlist are configured. The owner reports the iPhone certificate warning cleared. Track the independent TLS result in the staging workflow domain-status job. Confirm real account login and history sync on the new hostname.

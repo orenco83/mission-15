@@ -91,6 +91,8 @@ function switchUser(next) {
   if (syncEnabled()) schedule();
 }
 function renderAccount(register = false) {
+  button.dataset.nickname = user?.displayName || "";
+  button.dispatchEvent(new Event("account-name"));
   button.textContent = user?.displayName || (user ? "Account" : "Sign in");
   if (!user) {
     body.innerHTML = `
@@ -193,6 +195,7 @@ function renderAccount(register = false) {
     if (user.emailVerified) await deleteDoc(cycle());
     await deleteUser(user);
     localStorage.removeItem(namespace(uid)+"-timer-v1");
+    localStorage.removeItem(namespace(uid)+"-profile-v1");
     localStorage.removeItem(namespace(uid));
     localStorage.removeItem(namespace(uid)+"-synced");
     try { await MissionDB.rollback(namespace(uid)); }
@@ -211,7 +214,7 @@ async function sync(manual) {
   const ref = cycle();
   const snapshot = JSON.stringify(data);
   const check = () => {
-    if ((!manual && (timer || guided || document.activeElement?.matches("input,textarea"))) || version !== generation || !current() || snapshot !== JSON.stringify(data) || !historyStore.unchanged())
+    if ((!manual && (timer || guided || document.querySelector(".profileSheet[open]") || document.activeElement?.matches("input,textarea"))) || version !== generation || !current() || snapshot !== JSON.stringify(data) || !historyStore.unchanged())
       throw Object.assign(new Error(),{code:"changed"});
   };
   const previous = parseHistory(localStorage.getItem(baseKey()) || "{}");
@@ -248,7 +251,7 @@ function schedule() {
   clearTimeout(autoTimer);
   if (!syncEnabled()) return;
   autoTimer = setTimeout(() => {
-    if (busy || timer || guided || panel.open || document.hidden ||
+    if (busy || timer || guided || document.querySelector(".profileSheet[open]") || panel.open || document.hidden ||
         document.activeElement?.matches("input,textarea")) return schedule();
     perform(() => sync(false));
   }, 2500);
