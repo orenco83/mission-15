@@ -135,3 +135,5 @@ Final Phase 2 staging check on 739346b. GitHub Actions run 51242033335 passed An
 
 ### S05 Wiztch verification on 739346b
 The public CNAME matched mission15-staging.web.app. HTTPS returned the correct staging build and Firebase project settings. The staging infrastructure workflow verified the exact Auth domain and preservation of previous entries. Seven infrastructure and three bootstrap tests passed. Both forms of python scripts/check_google_callback.py (with and without --wiztch) reached Google’s account screen. A clean mobile Chromium profile exported a synthetic guest record from the original site, confirmed separate storage, imported the missing session at the Wiztch address and reopened it offline with guided animation. Real Google login and account sync on the new hostname still require a user test.
+
+S05 correction. The earlier HTTPS check ran behind a TLS proxy. An iPhone reported NET_ERR_CERT_COMMON_NAME_INVALID. Verify a trusted chain and exact hostname on an independent runner. Never bypass a certificate warning.

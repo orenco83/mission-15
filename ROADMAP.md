@@ -15,7 +15,7 @@ The live GitHub Pages release includes 56 sessions, 27 illustrated and realistic
 
 ## Delivery status
 
-[Staging](https://staging.mission15.wiztch.com/latest?review=1&illustrated=1) through [PR #27](https://github.com/orenco83/mission-15/pull/27) · [Test evidence](TEST_PLAN.md) · [Deployment and rollback](CLOUD.md)
+[Staging](https://mission15-staging.web.app/latest?review=1&illustrated=1) through [PR #27](https://github.com/orenco83/mission-15/pull/27) · [Test evidence](TEST_PLAN.md) · [Deployment and rollback](CLOUD.md)
 
 | IDs | Delivered and verified | Still open |
 |---|---|---|
@@ -69,4 +69,4 @@ Work from the top within each priority. IDs stay stable across releases. Each en
 
 P0 protects existing users and validates the platform. P1 builds shared capabilities. P2 covers rollout and product expansion. P0 device and professional review can proceed alongside client engineering.
 
-S05 staging domain support requested alongside Phase 2. The app accepts the exact staging host and the original web.app address. The GoDaddy CNAME, HTTPS, Firebase Auth allowlist, Google callback and guest history transfer passed on 739346b. Confirm real account login and history sync on the new hostname.
+S05 staging domain support requested alongside Phase 2. The app accepts the exact staging host and the original web.app address. The CNAME and Firebase Auth allowlist are configured. An iPhone reported a certificate mismatch. Require independent TLS verification before switching. Confirm real account login and history sync on the new hostname.
