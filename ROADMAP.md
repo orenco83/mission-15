@@ -129,3 +129,5 @@ These ideas are pending prioritization before implementation. Phase 5 covers a s
 The end-to-end pass will cover physical Android recovery, physical accessibility and interruption checks, and live saved-workout sync between two devices. The iPhone offline reopen and playback check has passed.
 
 **L01 implemented for staging.** Open Explore → Exercises to browse 27 movements, search by name or workout and review the existing demonstration and cue. The library uses the same preview preferences and cached illustrations as workout cards. Favorites and custom routines remain pending under L02 and L03.
+
+**A03 sync consent.** Use plain-language consent with “Turn on sync” and “Not now”. Explain what sync saves, where it is stored, and how to pause it. Check that dismissal leaves sync off and that continuing enables the existing sync flow.

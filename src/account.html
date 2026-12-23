@@ -3,8 +3,22 @@
   <div id="accountBody"></div>
   <p id="accountMessage" role="status"></p>
 </dialog>
+<dialog id="syncConsent" aria-labelledby="syncConsentTitle" aria-describedby="syncConsentBenefit syncConsentData">
+  <h2 id="syncConsentTitle">Sync your workouts across devices?</h2>
+  <p id="syncConsentBenefit">Pick up where you left off when you sign in to MISSION 15 on another device.</p>
+  <p id="syncConsentData">Sync saves your workout history, paused workouts, logged reps or times, effort ratings, and any body measurements you enter to Firebase in the US.</p>
+  <p>Guest workouts stay separate. If you choose Not now, you can still save and resume workouts on this device. You can pause sync anytime in Account.</p>
+  <p><small>Use test data on staging.</small></p>
+  <form method="dialog" class="syncConsentActions">
+    <button id="declineSync" value="later" autofocus>Not now</button>
+    <button id="confirmSync" class="primary" value="enable">Turn on sync</button>
+  </form>
+</dialog>
 <style>
-#accountPanel{padding:24px;max-width:480px}
+#accountPanel,#syncConsent{padding:24px;max-width:480px}
+#syncConsent p{margin:12px 0}
+.syncConsentActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.syncConsentActions button{font-size:15px;padding:12px 8px}
 #accountPanel button{margin-top:7px}
 #accountPanel form{margin:10px 0}
 #accountPanel label{font-weight:600}

@@ -209,3 +209,7 @@ Owner confirmed on staging that they started a guided workout, used Save & exit,
 ### L01 · Exercise discovery
 
 All 14 JavaScript tests and the focused 320-pixel Chromium library test passed locally. The test checked 27 unique entries, name and workout search, an empty result, timed-side switching, focus on close, and opening a cached exercise offline with an iPhone user agent. Opening previews preserved the existing rep history and saved workout timer. Actual device accessibility remains part of the end-to-end pass.
+
+### A03 · Cloud sync consent
+
+The Firebase Auth, Firestore and Hosting emulator suite passed with the new consent dialog. At 320 pixels the dialog fit, focused “Not now”, and stayed opted out after both “Not now” and Escape. “Not now” left the cloud workout record absent. “Turn on sync” completed the first sync. Subsequent sync, offline recovery and merge, account isolation, and deletion checks also passed. All 14 JavaScript tests passed locally. Physical iPhone presentation and live two-device sync remain part of the end-to-end pass.
