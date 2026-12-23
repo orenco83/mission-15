@@ -123,18 +123,20 @@ function phaseTitle() {
 
 function view(t) {
   if (t !== tab) pause();
+  if (t==="today" && !selectedRoutine && !guided && steps[idx]) {
+    pause();
+    if (checkpoint(true)) {steps=[];idx=0}
+  }
   tab = t;
   window.scrollTo(0, 0);
   render();
 }
 let lighter = false, suggestedDate = null;
 function choose(w, d, light = false, date = null) {
+  pause();
+  selectedRoutine=true;
   suggestedDate = date;
   if (window.speechSynthesis) speechSynthesis.cancel();
-  if (timer) {
-    clearInterval(timer);
-    timer = null;
-  }
   steps = [];
   idx = 0;
   lighter = light && +d!==6 && +w>2;
@@ -143,10 +145,6 @@ function choose(w, d, light = false, date = null) {
   view("today");
 }
 function previewTraining(w,d,light,date) {
-  if (steps[idx] || document.getElementById("recovery")) {
-    alert("Finish or discard the paused workout before previewing a suggestion.");
-    return false;
-  }
   choose(w,d,light,date);
   document.getElementById("guideStart").focus({preventScroll:true});
   document.querySelector(".hero").scrollIntoView({block:"start"});
@@ -154,11 +152,43 @@ function previewTraining(w,d,light,date) {
 function scene(i) {
   return `<div aria-hidden="true" class="scene" style="background-position:${i%2 ? 99.7 : 0.3}% ${0.15+Math.floor(i/2)*33.23}%"></div>`;
 }
+function launchWorkout(asGuide) {
+  const saved=savedWorkouts().some(s=>s.day===day && s.week===week);
+  if (!steps.length && saved) return recover(week,day,asGuide);
+  if (asGuide) guideStart();
+  else start();
+}
+function explore(category="All"){
+  const groups={All:[0,1,2,3,4,5,6],Strength:[0,1,2,4],Cardio:[3,5],Mobility:[6]};
+  const saved=savedWorkouts();
+  app.innerHTML=`<h2>Explore</h2><p>Find a 15-minute routine for today.</p>
+    <div class="filters">${Object.keys(groups).map(k=>`<button aria-pressed="${category===k}" onclick="explore('${k}')">${k}</button>`).join("")}</div>
+    ${groups[category].map(i=>`<button class="routine" onclick="routineDetails(${i})">
+      ${scene(i)}<span>${focus[i]}<small>${saved.some(s=>s.week===week && s.day===i)?"In progress":"15 min · "+plan[i].length+" moves"}</small></span>›</button>`).join("")}
+    <button class="other text" onclick="view('program')">View 8-week program ›</button>`;
+}
+function routineDetails(i){
+  const sheet=document.createElement("dialog");
+  sheet.className="routineSheet";
+  sheet.setAttribute("aria-label",focus[i]);
+  const saved=savedWorkouts().some(s=>s.day===i && s.week===week);
+  sheet.innerHTML=`<div class="row"><h2>${focus[i]}</h2><button aria-label="Close" onclick="this.closest('dialog').close()">×</button></div>
+    ${scene(i)}<small>Week ${week} · 15 min · ${i===6?"Gentle recovery":"2 rounds"}</small>
+    ${plan[i].map(([name,t])=>`<p class="row"><b>${name}</b><small>${targetText(name,t)}</small></p>`).join("")}
+    <button class="primary">${saved?"Resume workout":"Start workout"}</button>
+    <button class="other text">Choose for today</button>`;
+  sheet.onclose=()=>sheet.remove();
+  sheet.querySelector(".primary").onclick=()=>{sheet.close();choose(week,i);launchWorkout(true)};
+  sheet.querySelector(".other").onclick=()=>{sheet.close();choose(week,i)};
+  document.body.append(sheet);
+  sheet.showModal();
+}
+
 function workoutHeader(){
   const standard=MissionScheduler.workSeconds(week);
   const work=lighter?30:standard;
   return `<div id="home"></div>
-    <section class="hero">${scene(day)}
+    <section class="hero">${scene(day)}<span class="todayLabel">Today’s workout</span>
     <div class="intro">
     <small>${suggestedDate?"Suggested for "+esc(suggestedDate):days[day]} · 15 min</small>
     ${suggestedDate?`<p>Week ${week} · ${days[day]} routine</p>`:""}
@@ -167,25 +197,37 @@ function workoutHeader(){
     ${day!==6 && standard>30 ? `<label class="pace">Pace<select id="pace" onchange="choose(week,day,this.value==='light',suggestedDate)">
       <option value="standard">Original · ${standard}s / ${60-standard}s</option>
       <option value="light" ${lighter?"selected":""}>Lighter · 30s / 30s</option></select></label>` : ""}
-    <button class="primary" id="guideStart" onclick="guideStart()">${steps[idx]?"Resume":"Start"} guided workout</button>
+    <button class="primary" id="guideStart" onclick="launchWorkout(true)">${steps[idx]?"Resume workout":"Start workout"}</button>
     ${!reviewing ? '<button class="instructorChoice" onclick="enableInstructor()">Use illustrated instructor</button><small>AI preview · technique unverified</small>' : ""}
-    <div class="timer"><p id="timerWarning" hidden>Timer recovery unavailable on this device.</p>
+    </div></section>
+    <button class="other text" onclick="view('explore')">⇄　Choose another workout</button>
+    <div class="manual">
+    <div class="timer">
       <div id="phase" aria-live="polite">Manual timer</div><div class="clock" id="clock">15:00</div>
-      <div class="flex"><button aria-label="Start / resume" onclick="start()">Start timer</button><button onclick="pause()">Pause</button><button id="skip" hidden onclick="skipStep()"></button><button onclick="reset()">Reset</button></div>
-    </div><div id="manualFinish" hidden></div></div></section>
+      <div class="flex"><button aria-label="Start / resume" onclick="launchWorkout(false)">Start manual timer</button><button onclick="pause()">Pause</button><button id="skip" hidden onclick="skipStep()"></button><button onclick="if(confirm('Reset this timer? Logged results will stay.'))reset()">Reset</button></div>
+    </div><div id="manualFinish" hidden></div></div>
     <div class="row heading"><h2>Exercises</h2><button class="text" onclick="document.querySelector('dialog').showModal()">${reviewing?"AI previews on":"Video settings"} ›</button></div>`;
 }
 function showMetrics() {
-  MissionProgress.show(app,{data,plan,focus,days,validResult,backup,restore,importMissing,metric});
+  MissionProgress.show(app,{saved:savedWorkouts().map(s=>({...s,...positionInfo(s)})),recover,removeSaved,data,plan,focus,days,validResult,backup,restore,importMissing,metric});
 }
 function render() {
   MissionProgress.close();
   document.querySelector("#speech").checked=voiceEnabled;
-  document.querySelectorAll("nav button").forEach((b,i)=>b.setAttribute("aria-current",["today","program","progress"][i]===tab?"page":"false"));
+  document.querySelectorAll("nav button").forEach((b,i)=>b.setAttribute("aria-current",["today","explore","progress","profile"][i]===(tab==="program"?"explore":tab)?"page":"false"));
   app.dataset.tab=tab;
-  if (tab === "today") {
+  document.querySelector("#streak").textContent=MissionHistory.consistency(data).current+" day streak";
+  if (tab === "today" || tab==="profile") {
+    if (tab==="today" && accountsReady && !selectedRoutine && !steps.length) {
+      const latest=savedWorkouts()[0];
+      if (latest) {week=latest.week;day=latest.day;lighter=!!latest.lighter}
+      else {
+        const suggestion=MissionProgress.dailyPick(historyNamespace+"-profile-v1",week,data);
+        if (suggestion) {day=suggestion.day; lighter=suggestion.lighter}
+      }
+    }
     let r = record();
-    app.innerHTML =
+    app.innerHTML = tab==="profile" ? '<div id="home"></div>' :
       workoutHeader() +
       plan[day]
         .map(
@@ -203,7 +245,7 @@ function render() {
       `<section><h2>Session check-in</h2><label>Effort (1–10) <input type=number min=1 max=10 value="${esc(r.effort)}" onchange="if(this.validity.valid){record().effort=this.value;save()}else{this.reportValidity();this.value=record().effort??''}"></label><label><input type=checkbox ${r.done ? "checked" : ""} onchange="checkInMission(this.checked,this)"> Mission complete</label>${repeatCheckIn(r)}<p>Stop at the target or end of work interval. Keep movement pain-free.</p></section>`;
 
     MissionProgress.showHome(document.getElementById("home"), {
-      storageKey: historyNamespace+"-profile-v1", week, day, days, choose, history:data, focus, previewTraining,
+      streak:MissionHistory.consistency(data).current,profilePage:tab==="profile", storageKey: historyNamespace+"-profile-v1", week, day, days, choose, history:data, focus, previewTraining,
       done: days.map((_,i)=>!!data[week+"-"+i]?.done),
       settings: ()=>document.querySelector("dialog").showModal(),
       measurements: ()=>{
@@ -213,11 +255,14 @@ function render() {
         input.scrollIntoView({block:"center"});
       }
     });
+    if (tab==="profile") return;
     app.querySelectorAll("article .body").forEach((body,i) => {
       if (body.querySelector(".sideCue")) bindPreviewSides(body,plan[day][i][0]);
     });
     if (steps.length) paint();
     else if (accountsReady) offerRecovery();
+  } else if (tab==="explore") {
+    explore();
   } else if (tab === "program") {
     app.innerHTML =
       "<h2>Your program</h2><p>8 weeks · 56 sessions</p>" +
@@ -230,65 +275,184 @@ function render() {
 
   }
 }
-// One local, versioned timer per history namespace. Never sync a running clock.
-function checkpointKey() {
-  return historyNamespace + "-timer-v1";
+// Positions are separate from v1 history. A saved position never owns a running clock.
+const checkpointKey = () => historyNamespace+"-timer-v1";
+const positionsKey = () => historyNamespace+"-positions-v2";
+const slotId = () => week+"-"+day;
+let lastWrite="", removedMs=null, selectedRoutine=false, preparation;
+function validPosition(s,id) {
+  if (!s || !/^[1-8]-[0-6]$/.test(id) || id!==s.week+"-"+s.day ||
+      ![s.week,s.day,s.idx,s.ms].every(Number.isSafeInteger) ||
+      typeof s.guided!=="boolean" || s.ms<=0) return false;
+  const list=scheduleFor(s.week,s.day,s.lighter===true);
+  return !!list[s.idx] && s.ms<=list[s.idx][1]*1000 &&
+    (s.updated==null || Number.isSafeInteger(s.updated)) &&
+    (s.removedMs==null || !!MissionScheduler.summarize(list,s.removedMs));
+}
+function readPositions() {
+  const all=JSON.parse(localStorage.getItem(positionsKey()) || "{}");
+  if (!all || typeof all!=="object" || Array.isArray(all) ||
+      Object.entries(all).some(([id,s])=>!validPosition(s,id))) throw Error("Unreadable saved workouts");
+  const legacy=localStorage.getItem(checkpointKey());
+  if (legacy) {
+    let s;
+    try {s=JSON.parse(legacy)} catch {}
+    const id=s?.week+"-"+s?.day;
+    if (validPosition(s,id) && !all[id]) {
+      all[id]=s;
+      localStorage.setItem(positionsKey(),JSON.stringify(all));
+    }
+    localStorage.removeItem(checkpointKey());
+  }
+  return all;
+}
+function savedWorkouts() {
+  try {return Object.values(readPositions()).sort((a,b)=>(b.updated||0)-(a.updated||0))}
+  catch {recoveryWarning();return []}
+}
+function recoveryWarning(){
+  document.getElementById("saveWarning").hidden=false;
+}
+function writePosition(id,value) {
+  try {
+    const all=readPositions();
+    if (value) all[id]=value;
+    else if (all[id]) delete all[id];
+    else return true;
+    localStorage.setItem(positionsKey(),JSON.stringify(all));
+    window.dispatchEvent(new Event("mission-saved"));
+    return true;
+  } catch { recoveryWarning();return false }
 }
 function discardTimer() {
-  try { localStorage.removeItem(checkpointKey()); } catch {}
-  document.getElementById("recovery")?.remove();
+  lastWrite="";
+  return writePosition(slotId(),null);
 }
-let lastWrite = "";
-let removedMs = null;
-function checkpoint(force = false) {
-  if (!steps.length) return;
+function checkpoint(force=false) {
+  if (!steps.length) return true;
   if (!steps[idx]) return discardTimer();
-  const ms = timer ? timeLeftMs : pausedMs || remaining * 1000;
-  if (ms <= 0) return;
-  const stamp = [historyNamespace, week, day, idx, remaining].join("/");
-  if (!force && stamp === lastWrite) return;
-  try {
-    localStorage.setItem(checkpointKey(), JSON.stringify({week, day, idx, ms, guided, removedMs, lighter}));
-    lastWrite = stamp;
-  } catch {
-    // Storage failure must not break playback or history.
-    document.getElementById("timerWarning")?.removeAttribute("hidden");
-  }
+  const ms=timer?timeLeftMs:pausedMs||remaining*1000;
+  const stamp=[historyNamespace,week,day,idx,remaining].join("/");
+  if (ms<=0 || (!force && stamp===lastWrite)) return true;
+  if (!writePosition(slotId(),{week,day,idx,ms,guided,removedMs,lighter,updated:Date.now()})) return false;
+  lastWrite=stamp;
+  return true;
+}
+function positionInfo(s) {
+  const list=scheduleFor(s.week,s.day,s.lighter);
+  const left=s.ms/1000+list.slice(s.idx+1).reduce((n,x)=>n+x[1],0);
+  const step=list[s.idx];
+  const label=s.guided && MissionScheduler.leadIn(list,s.idx) && s.ms<=5000 ?
+    "Get ready for "+list[s.idx+1][3] : step[3]||step[0];
+  return {percent:Math.floor((900-left)/9),title:focus[s.day],
+    detail:"Week "+s.week+" · "+label+" · "+Math.ceil(s.ms/1000)+"s left"};
 }
 function offerRecovery() {
-  if (steps.length || tab !== "today" || document.getElementById("recovery")) return;
-  let saved;
-  try { saved = JSON.parse(localStorage.getItem(checkpointKey())); } catch { return; }
+  if (steps.length || tab!=="today" || document.getElementById("recovery")) return;
+  const saved=savedWorkouts().find(s=>!selectedRoutine || slotId()===s.week+"-"+s.day);
   if (!saved) return;
-  const {week:w, day:d, idx:i, ms, guided:wasGuided} = saved;
-  if (![w,d,i,ms].every(Number.isSafeInteger) || w<1 || w>8 || d<0 || d>6 ||
-      typeof wasGuided !== "boolean") return discardTimer();
-  const light = saved.lighter === true && w>2 && d!==6;
-  const step = scheduleFor(w,d,light)[i];
-  if (!step || ms<=0 || ms>step[1]*1000) return discardTimer();
-  const card = document.createElement("section");
-  card.id = "recovery";
-  card.innerHTML = '<h2>Workout paused</h2><p></p><button>Open paused workout</button> <button>Discard timer</button>';
-  card.querySelector("p").textContent = "Week " + w + " · " + days[d] + " · " + step[0] + " · " + Math.ceil(ms/1000) + "s left";
-  const [open, discard] = card.querySelectorAll("button");
-  discard.onclick = discardTimer;
-  open.onclick = () => {
-    choose(w,d,light);
-    build();
-    // Older checkpoints have no skip history. Never assume all prior steps ran.
-    removedMs = MissionScheduler.summarize(steps,saved.removedMs) ? saved.removedMs : null;
-    idx = i;
-    pausedMs = timeLeftMs = ms;
-    remaining = Math.ceil(ms/1000);
-    lastCountdown = -1;
-    document.getElementById("recovery")?.remove();
-    guided = wasGuided;
-    if (guided) rememberInstructor();
-    document.querySelector("main").inert = guided;
-    paint();
-    document.querySelector(guided ? "#playPause" : ".timer [aria-label]").focus();
+  const {percent,title,detail}=positionInfo(saved);
+  const card=document.createElement("section");
+  card.id="recovery";
+  card.className="hero";
+  card.innerHTML=scene(saved.day)+'<div class="intro"><small>Continue your workout</small><h2>'+
+    esc(title)+'</h2><p>'+esc(detail)+'</p><progress aria-label="Workout progress" value="'+percent+
+    '" max="100"></progress><button class="primary">Resume workout · '+percent+
+    '%</button><button class="text">Discard timer</button></div>';
+  const [open,discard]=card.querySelectorAll("button");
+  open.onclick=()=>recover(saved.week,saved.day);
+  discard.onclick=()=>removeSaved(saved.week,saved.day);
+  app.querySelector(".hero").before(card);
+}
+function removeSaved(w,d){
+  if (!confirm("Discard the saved timer for "+focus[d]+", week "+w+"? Your logged results will stay.")) return;
+  if (writePosition(w+"-"+d,null)) {
+    if (w===week && d===day) {steps=[];idx=0}
+    selectedRoutine=false;
+    render();
+  }
+}
+function recover(w,d,asGuide=false) {
+  const s=savedWorkouts().find(x=>x.week===w && x.day===d);
+  if (!s) return render();
+  choose(w,d,s.lighter);
+  build();
+  removedMs=s.removedMs??null;
+  idx=s.idx;
+  pausedMs=timeLeftMs=s.ms;
+  remaining=Math.ceil(s.ms/1000);
+  lastCountdown=-1;
+  document.getElementById("recovery")?.remove();
+  guided=asGuide || s.guided;
+  if (guided) rememberInstructor();
+  document.querySelector("main").inert=guided;
+  paint();
+  const warm=s.updated!=null && Date.now()-s.updated>=1800000 && idx>0 && day!==6 &&
+    confirm("It’s been at least 30 minutes. Repeat the two-minute warm-up before resuming? Cancel to go straight to preparation.");
+  prepareResume(warm);
+}
+function cancelPreparation(){
+  clearInterval(preparation);
+  if (preparation && guided && document.querySelector("#playPause"))
+    document.querySelector("#playPause").textContent="Resume";
+  preparation=null;
+  document.getElementById("resumePrep")?.remove();
+}
+function prepareResume(warm){
+  cancelPreparation();
+  const panel=document.createElement("div");
+  panel.id="resumePrep";
+  panel.innerHTML='<strong></strong><button type="button">Skip</button>';
+  const host=document.querySelector(guided?"#guideDetails":".timer");
+  host.prepend(panel);
+  if (guided) document.querySelector("#playPause").textContent="Start now";
+  let until=Date.now()+(warm?125:5)*1000;
+  function refresh(){
+    const left=Math.ceil((until-Date.now())/1000);
+    if (left<=0) return start();
+    panel.firstChild.textContent=left>5?"Warm up · March gently · "+(left-5)+"s":"Get ready · "+left;
+    panel.lastChild.hidden=guided && left<=5;
+    panel.lastChild.textContent=left>5?"Skip warm-up":"Start now";
+  }
+  panel.lastChild.onclick=()=>{
+    if (until-Date.now()>5000) {until=Date.now()+5000;refresh()}
+    else start();
   };
-  app.prepend(card);
+  preparation=setInterval(refresh,200);
+  refresh();
+  panel.scrollIntoView({block:"nearest"});
+  (panel.lastChild.hidden?document.querySelector("#playPause"):panel.lastChild).focus({preventScroll:true});
+}
+function requestExit(){
+  if (!steps[idx]) return leaveSummary();
+  const running=!!timer || !!preparation;
+  pause();
+  if (!steps[idx]) return;
+  const sheet=document.createElement("dialog");
+  sheet.id="exitSheet";
+  sheet.setAttribute("aria-labelledby","exitTitle");
+  sheet.innerHTML='<h2 id="exitTitle">Leaving your workout?</h2><p>'+esc(focus[day])+
+    ' · Step '+(idx+1)+' of '+steps.length+'</p><button class="primary">Save &amp; exit</button>'+
+    '<button>Continue workout</button><button class="danger">Discard workout</button>';
+  const [saveExit,stay,discard]=sheet.querySelectorAll("button");
+  sheet.onclose=()=>sheet.remove();
+  saveExit.onclick=()=>{
+    if (!checkpoint(true)) {sheet.querySelector("p").textContent="Storage unavailable. Keep this workout open.";return}
+    sheet.close();
+    guideClose();
+    steps=[];idx=0;selectedRoutine=false;
+    view("today");
+  };
+  stay.onclick=()=>{sheet.close();if(running)start()};
+  discard.onclick=()=>{
+    if (!confirm("Discard this timer? Logged results will stay.")) return;
+    if (!discardTimer()) return;
+    sheet.close();guideClose();
+    steps=[];idx=0;selectedRoutine=false;
+    view("today");
+  };
+  document.body.append(sheet);
+  sheet.showModal();
 }
 
 function build() {
@@ -314,7 +478,7 @@ function paint() {
   manual.querySelector("[aria-label]").hidden=!!timer;
   manual.querySelector("[aria-label]").textContent=steps[idx]?"Resume":"Restart";
   manual.querySelector('[onclick="pause()"]').hidden=!timer;
-  document.querySelector("#guideStart").textContent=steps[idx]?"Open guided workout":"Start guided workout";
+  document.querySelector("#guideStart").textContent=steps[idx]?"Open guided workout":"Start workout";
   if (p.textContent !== phaseTitle()) p.textContent = phaseTitle();
   const skip = document.getElementById("skip");
   skip.hidden = idx >= steps.length;
@@ -355,7 +519,10 @@ function checkInMission(complete, input) {
     input.checked = true;
     return;
   }
-  if (saveCheckIn(complete,date)) render();
+  if (saveCheckIn(complete,date)) {
+    if (complete) {pause();discardTimer();steps=[];idx=0}
+    render();
+  }
   else if (input) input.checked = !!record().done;
 }
 function finishActions() {
@@ -436,6 +603,7 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pagehide", pause);
 function start() {
+  cancelPreparation();
   document.getElementById("recovery")?.remove();
   if (timer) return;
   if (!steps.length || idx >= steps.length) {
@@ -454,6 +622,7 @@ function start() {
   speak(preparing() ? "Get ready. " + steps[idx + 1][3] : phaseTitle());
 }
 function skipStep() {
+  cancelPreparation();
   if (!steps[idx]) return;
   const now = Date.now();
   const left = timer ? end-now : pausedMs || remaining*1000;
@@ -488,6 +657,7 @@ function skipStep() {
   }
 }
 function pause() {
+  cancelPreparation();
   if (window.speechSynthesis) speechSynthesis.cancel();
   if (timer) {
     tick(true);

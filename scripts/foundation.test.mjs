@@ -186,3 +186,17 @@ test("lighter pace preserves all 56 slots, 15 minutes and equal sides",()=>{
     }
   }
 });
+
+import {mergePositions} from "../src/sync.mjs";
+test("saved timers merge by workout and propagate completion or discard", () => {
+  const a={"1-0":{ms:3000}}, b={"1-2":{ms:4000}};
+  assert.deepEqual(mergePositions({},a,b),{positions:{...a,...b},conflicts:[]});
+  assert.deepEqual(mergePositions(a,a,b),{positions:b,conflicts:[]});
+  assert.deepEqual(mergePositions(a,b,a),{positions:b,conflicts:[]});
+});
+test("independent changes to the same timer require review", () => {
+  const a={"1-0":{ms:3000}}, b={"1-0":{ms:4000}};
+  assert.deepEqual(mergePositions({},a,b).conflicts,["1-0"]);
+  assert.deepEqual(mergePositions(a,{},b).conflicts,["1-0"]);
+  assert.deepEqual(mergePositions(a,b,b).conflicts,[]);
+});

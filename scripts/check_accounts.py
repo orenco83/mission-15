@@ -92,14 +92,14 @@ def restart_sync(pw, peer, url, token):
         mobile.context.set_offline(True)
         mobile.evaluate("choose(3,1);put('0-0','12');guideStart();skipStep();skipStep()")
         mobile.wait_for_function("remaining < 35")
-        saved = mobile.evaluate("JSON.parse(localStorage.getItem(checkpointKey()))")
+        saved = mobile.evaluate("readPositions()['3-1']")
         assert saved["idx"] == 1 and saved["guided"]
         mobile.context.close()
 
         # The other device records a different session while the phone is offline.
         peer.evaluate("choose(2,2);put('0-0','7')")
         sync(peer)
-        assert peer.evaluate("!data['3-1'] && !localStorage.getItem(checkpointKey())")
+        assert peer.evaluate("!data['3-1'] && !readPositions()['3-1']")
         mobile = launch(True)
         mobile.wait_for_selector("#recovery")
         assert mobile.evaluate("historyNamespace !== key && data['3-1'].results['0-0']==='12'")
@@ -110,16 +110,17 @@ def restart_sync(pw, peer, url, token):
         mobile.click("#playPause")
         mobile.wait_for_function("!!timer")
         mobile.click('[aria-label="Exit / pause"]')
+        mobile.click("#exitSheet .primary")
         mobile.wait_for_function("data['2-2']?.results['0-0']==='7'")
         assert mobile.evaluate("data['3-1'].results['0-0']==='12' && !timer")
         sync(peer)
-        assert peer.evaluate("data['3-1'].results['0-0']==='12' && !localStorage.getItem(checkpointKey())")
+        assert peer.evaluate("data['3-1'].results['0-0']==='12' && readPositions()['3-1'].idx===1 && !timer")
         before = call(url,None,token)["fields"]
         sync(peer)
         assert call(url,None,token)["fields"] == before
         assert set(json.loads(before["history"]["stringValue"])) == {"1-0","2-2","3-1"}
         mobile.context.close()
-        print("PASS offline browser restart, guided recovery, two-way merge, local timer isolation and repeat sync")
+        print("PASS offline browser restart, guided recovery, two-way merge, paused position sync and repeat sync")
 
 
 with sync_playwright() as pw:

@@ -43,8 +43,11 @@ React screens dispatch actions to the same TypeScript session engine. Inject a c
 
 Start with Firestore for structured history only. Bundle the shared exercise files or serve them via Hosting. Avoid paid functions, SMS authentication, continuous listeners across all history and duplicate databases until usage demands them. Reassess billing for trusted tasks such as account deletion before enabling sign-up.
 
-## S04 interruption recovery
-The app rebuilds the schedule with scheduleFor(week, day) and validates the saved index and remaining milliseconds against that schedule. Keep the timer-v1 suffix versioned when changing interval order or meaning. Each history namespace has one local checkpoint with no absolute deadline, results or measurements. The timer writes once per displayed second, at transitions and on pause. Hidden pages and pagehide pause playback. A restored timer requires an explicit start. Reset, natural completion, discard and local account deletion remove the checkpoint. Concurrent tabs share a slot and the last write wins. Storage restrictions or eviction can prevent recovery.
+## S04 and UX03 interruption recovery
+
+Each history namespace owns a positions-v2 map keyed by week and day. A validated timer-v1 checkpoint migrates on first read. Save remaining milliseconds, interval, pace, guided mode, skipped milliseconds and last update time. Rebuild the schedule locally, validating saved positions before use. Timers checkpoint each displayed second and on pause. Visibility changes and pagehide pause playback. The optional warm-up and resume countdown run separately from the saved workout. Reset, discard, reaching the end and explicit completion clear that slot. Storage eviction or simultaneous edits in multiple tabs can prevent reliable recovery.
+
+The account adapter stores positionV2 alongside the matching session inside the existing owner-only cycle transaction. splitCycle separates timer and history reconciliation. Compare each position with the previous sync snapshot, propagate deletions and prompt for competing changes. Cloud writes wait for the player to close. A remote position never starts playback. Logged results stay in v1 history and its existing backups. Do not mix client versions during sync.
 
 S02 guided preview recovery converts full HTTP 200 movie responses to 206 for bounded network range requests and cached single-range requests under worker control. Existing partial responses pass through. If guided media fails, the player draws from a local 5 × 8 WebP sheet at the source loop duration. The shell includes all 27 sheets (about 3.5 MiB). Reduced motion keeps the first pose. The timer controls playback and hand cues use the displayed frame. Future loop changes must keep durations in guidedBackup aligned with the originals.
 
@@ -61,7 +64,7 @@ The first migration stage retains mission15-v1 and the existing per-account keys
 Rollback to the preceding build reads the untouched legacy keys immediately. MissionDB.rollback(profile) deletes the additional copy only. The next successful migration recreates it. Moving primary reads to IndexedDB is deferred until physical device verification, so older clients can continue writing the same keys.
 
 ### E01–E03 dashboard and profile
-The Today screen mounts a React dashboard above the existing workout card. It shares the Progress root lifecycle. The session engine retains control of week, day, playback and the timer. Completed days derive from the selected program week's existing done flags. The weekly target sets the progress indicator and limits the Phase 4 shortlist.
+The Home screen mounts a React dashboard above the existing workout card. It shares the Progress root lifecycle. The session engine retains control of week, day, playback and the timer. Completed days derive from the selected program week's existing done flags. The weekly target sets the progress indicator and limits the Phase 4 shortlist.
 
 The optional local profile uses the current history namespace plus `-profile-v1`. A skipped invitation stores only a flag. A completed profile contains a greeting name, avatar identifier, goal, experience and weekly target. The greeting falls back to the account's first name. These device and origin specific preferences are outside history backups, IndexedDB history mirrors and Firebase sync. Account deletion clears the corresponding local profile on the current device. Sign-out switches namespaces. As with local history, anyone with direct browser storage access can read local preferences.
 

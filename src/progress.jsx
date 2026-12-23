@@ -65,7 +65,7 @@ export function achievements(data) {
     next:milestones.find(([target])=>count<target)};
 }
 
-function Progress({data,plan,days,focus,validResult,backup,restore,importMissing,metric}) {
+function Progress({saved,recover,removeSaved,data,plan,days,focus,validResult,backup,restore,importMissing,metric}) {
   const {count,earned,next}=achievements(data);
   const pairs=Object.values(data).flatMap(r=>Object.values(r.sides || {}));
   const complete=pairs.filter(p=>p.Left!=null && p.Right!=null).length;
@@ -80,6 +80,14 @@ function Progress({data,plan,days,focus,validResult,backup,restore,importMissing
   const reps=rounds(0,(a,b)=>a+b);
   return <>
     <h2>Your progress</h2>
+    {saved.length>0 && <section className="unfinished"><h3>In progress</h3>
+      {saved.map(s=><div key={s.week+"-"+s.day}>
+        <b>{s.title}</b><small>{s.detail}</small>
+        <progress aria-label={s.title} max={100} value={s.percent}/>
+        <div className="row"><button onClick={()=>recover(s.week,s.day)}>Resume workout</button>
+        <button className="text danger" onClick={()=>removeSaved(s.week,s.day)}>Discard</button></div>
+      </div>)}
+    </section>}
     <Calendar data={data} days={days} focus={focus}/>
     <section className="totals"><h2>{count} / 56 missions complete</h2>
       <progress aria-label="Missions complete" max={56} value={count}/>
@@ -132,6 +140,7 @@ export function close() {
   root=undefined;
 }
 
+export {dailyPick} from "./home";
 import {Home} from "./home";
 export function showHome(container, props) {
   root = createRoot(container);

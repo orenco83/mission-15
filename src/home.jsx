@@ -20,6 +20,17 @@ function readProfile(key) {
   return null;
 }
 
+export function dailyPick(key,week,history) {
+  const profile=readProfile(key);
+  if (!profile?.goal) return;
+  const today=MissionHistory.localDay();
+  const {picks,hard,easier,trainedToday}=MissionScheduler.recommend(profile,week,history,today);
+  if (trainedToday || !picks.length) return;
+  const dates=MissionScheduler.trainingDates(today,profile.preferred,picks.length,hard);
+  if (dates.length && dates[0]!==today) return;
+  return {day:picks[0],lighter:easier && week>2 && picks[0]!==6};
+}
+
 function Avatar({name}) {
   const i = avatars.indexOf(name);
   return <svg viewBox="0 0 56 56" aria-hidden="true">
@@ -85,7 +96,7 @@ function Suggestions({profile,week,history,focus,days,choose}) {
   </details>;
 }
 
-export function Home({history,focus,previewTraining,storageKey, week, day, days, done, choose, measurements, settings}) {
+export function Home({streak,profilePage,history,focus,previewTraining,storageKey, week, day, days, done, choose, measurements, settings}) {
   const [saved,setSaved] = useState(()=>readProfile(storageKey));
   const [draft,setDraft] = useState(defaults);
   const [error,setError] = useState("");
@@ -127,9 +138,27 @@ export function Home({history,focus,previewTraining,storageKey, week, day, days,
     </select></label>;
   }
   return <>
+    {profilePage?<><h2>Profile</h2>
+      <div className="row identity">
+        <button className="portrait" aria-label="Edit avatar" onClick={open}><Avatar name={profile?.avatar || avatars[0]}/></button>
+        <h3>{name || "Your profile"}</h3><button className="text" onClick={open}>Edit</button>
+      </div>
+      <h3>My training</h3>
+      <section className="preferences">
+        {[["Goal",profile?.goal],["Experience",profile?.level],["Weekly target",profile && target+(target===1?" day":" days")]].map(([label,value])=>
+          <button key={label} onClick={open}>{label}<small>{value || "Set up"} ›</small></button>)}
+      </section>
+      <h3>Preferences</h3>
+      <section className="preferences">
+        <button onClick={settings}>Voice &amp; demonstrations <small>Settings ›</small></button>
+        <button onClick={measurements}>Measurements <small>Week {week} ›</small></button>
+        {account && <button onClick={()=>account.click()}>Account <small>{account.textContent} ›</small></button>}
+      </section>
+    </>:<>
     <div className="row welcome">
       <div><h2>{greeting}{name?", "+name:""}</h2>
-        {profile && <small>{profile.goal} · {profile.level}</small>}
+        {account && streak>0 && <small className="streakLabel">{streak} day streak</small>}
+        <small>{profile?profile.goal+" · "+profile.level:"Ready for your 15 minutes?"}</small>
       </div>
       <button className="portrait" aria-label="Your profile" onClick={open}><Avatar name={profile?.avatar || avatars[0]}/></button>
     </div>
@@ -148,6 +177,7 @@ export function Home({history,focus,previewTraining,storageKey, week, day, days,
     <div className="days">{days.map((d,i)=><button key={d} aria-label={d} aria-pressed={day===i}
       aria-description={done[i]?"Complete":"Incomplete"} onClick={()=>choose(week,i)}>{d.slice(0,3)}<i>{done[i]?"✓":""}</i></button>)}</div>
     {profile && <Suggestions profile={profile} week={week} history={history} focus={focus} days={days} choose={previewTraining}/>}
+    </>}
     <dialog className="profileSheet" aria-labelledby="profileHeading" ref={dialog}>
       <div className="row"><h2 id="profileHeading">{profile?"Your profile":"Make it yours"}</h2>
         <button onClick={()=>dialog.current.close()}>Cancel</button></div>

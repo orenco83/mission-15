@@ -7,7 +7,7 @@
 Use Node 22 or 24. Run `npm ci --ignore-scripts` and `npm test` to compile the shared history module and build dist/web and dist/mobile. The checked-in PWA still works without npm. Accounts and optional sync are limited to the Firebase staging build. See CLOUD.md for owner setup. Progress now offers an additive import for moving between devices or sites. Restore backup remains the full-replacement option.
 
 ## Mobile redesign
-Choose a week and day in Workout, then start a guided session or expand an exercise to review its cue and log results. Settings contains voice, AI preview and offline video options. The new layout uses style.css and locally cached routine illustrations. Workout data and JSON backups still use the existing format.
+Choose a week and day on Home, then start a guided session or expand an exercise to review its cue and log results. Settings contains voice, AI preview and offline video options. The new layout uses style.css and locally cached routine illustrations. Workout data and JSON backups still use the existing format.
 
 ## v1.3 development preview
 Open [the gallery](review.html) and read [REVIEW.md](REVIEW.md) for offline setup and technique review.
@@ -34,8 +34,17 @@ Side planks, hip flexor and hamstring stretches, and thoracic rotations use equa
 
 Right and left entries are optional and saved separately. Progress counts rounds with both sides logged or just one side logged. An old combined entry stays visible without assigning it to a side. The timer never infers completed repetitions.
 
-## Paused workout recovery
-Switching away pauses the timer when the browser signals that the page is hidden. After reopening, choose **Open paused workout**, check your position and tap **Resume**. **Discard timer** leaves logged results intact. Each guest or signed-in profile has one timer on this device. Starting a new timer replaces it. Other devices and JSON backups only receive workout history. If the browser closes abruptly, you may repeat the last second of an interval.
+## Home, Explore, Progress and Profile
+
+On staging, start from **Home** or use **Explore** to filter routines and open the 8-week program. Select a routine to see its movements, start immediately or choose it for today. Manual timing and exercise logs remain below the weekly plan on Home. **Profile** opens training preferences, measurements and settings.
+
+### Paused workout recovery
+
+Use **× → Save & exit** to leave a guided workout. Home offers the most recent unfinished session. **Progress → In progress** lists every saved week and routine. Returning to the same week and routine continues its saved position. Each program slot has one timer. Choosing a different slot preserves the others.
+
+**Resume workout** gives you five seconds before the saved clock runs. After 30 minutes away from a strength or cardio routine you can repeat a two-minute warm-up. Discard removes that timer and keeps logged results. Switching away pauses the timer when the browser signals that the page is hidden. If the browser closes abruptly, you may repeat the last second of an interval.
+
+Guest timers stay in this browser. Verified staging users with cloud sync enabled can sync saved positions with their results. Save and exit before switching devices, then use **Sync now** on both in order. JSON backups transfer workout history only.
 
 Choose **Use illustrated instructor** on the workout screen or during a guided exercise. Starting or reopening a guided workout from the illustrated review link also remembers that choice in this browser. Home Screen installations may have separate storage. Select the instructor once inside the installed app if needed. Settings lets you change styles or turn previews off. Technique review remains pending.
 
@@ -59,7 +68,7 @@ Open **Progress** and tap a date to see the missions you logged that day. Use th
 Each mission can appear once per local day. Several missions on one date still count as one active day. A streak remains current through the day after your last workout. Missing a full day ends the current streak. Rest when you need to. Older undated missions keep their original program credit.
 
 ### Phase 4 · Personalized training
-Tap the avatar on Workout to select a goal, experience, weekly target and optional preferred days. Open **For you** or **Next time** below the weekdays. Preview any suggested routine, then start it when ready. You can always use the original day buttons instead. Skipping setup keeps the original experience.
+Tap the avatar on Home to select a goal, experience, weekly target and optional preferred days. Open **For you** or **Next time** below the weekdays. Preview any suggested routine, then start it when ready. You can always use the original day buttons instead. Skipping setup keeps the original experience.
 
 Suggestions use unfinished missions in the selected program week. Preferred dates move forward when missed and can extend beyond one calendar week. They do not reserve or complete a workout. For example, you can do the Wednesday routine on Friday. The calendar logs Friday when you confirm it, and the Wednesday slot gets program credit.
 
