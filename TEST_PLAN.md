@@ -158,3 +158,8 @@ Nine local foundation checks passed, including leap days, year boundaries, DST l
 The first 41-test Chromium run exposed two ambiguous test selectors. The repeat action now targets its button and the records assertion targets Personal records. Both and the 320px midnight test passed together after those corrections. See the E05 PR for the complete staging workflow result. In a 390px Chromium session using Los Angeles time, the calendar displayed March 9 when UTC was March 10, counted four consecutive days across the spring DST change and retained five active dates offline.
 
 Pending physical verification includes iPhone and Android near midnight, backgrounding, travel, enlarged text, screen readers, and real account sync on the custom domain. Use test data only on staging. No production migration.
+
+### S02/S03 exercise card playback
+Local foundation checks passed 9/9 and Chromium regressions passed 43/43. The two focused playback tests also passed after final styling and label handling. With an iPhone user agent, a plain launch with only the preview preference stored showed the animated Bodyweight squats card. All 27 distinct movements drew advancing frames offline after the shell was cached. Tests cover native media failure, independent pause, collapse, switching to guided mode, Reduce Motion, alternating cues and preview opt-out.
+
+Physical Safari and installed mode remain pending. Launch the plain staging origin with illustrated previews enabled, select Wednesday, expand Bodyweight squats and check animation and pause. Repeat after a cold launch, with Low Power Mode and with Reduce Motion. Verify the first frame remains visible until Play with Reduce Motion. Check the staging PR for deployment evidence. Production unchanged.
