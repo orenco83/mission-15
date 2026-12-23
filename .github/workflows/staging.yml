@@ -27,7 +27,7 @@ jobs:
       - run: |
           npm ci --ignore-scripts
           npm test
-          git diff --exit-code -- history-store.js
+          git diff --exit-code -- history-store.js scheduler.js progress.js
           python3 -m venv .venv
           .venv/bin/pip install playwright==1.55.0
           .venv/bin/python scripts/check_builds.py

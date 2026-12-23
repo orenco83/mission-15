@@ -63,3 +63,27 @@ test("independent sessions merge, simultaneous edits need a choice", () => {
   assert.equal(local["1-1"].results["0-0"],"4");
   assert.deepEqual(reconcile(result,result,result).conflicts,[]);
 });
+
+const engine = vm.runInNewContext(read("scheduler.js")+"\nMissionScheduler");
+test("56 deterministic sessions preserve 900 seconds and interval boundaries",()=>{
+  for(let week=1;week<=8;week++) for(let day=0;day<7;day++){
+    const steps=engine.scheduleFor(week,day,(_,t)=>t);
+    assert.equal(steps.length,day===6?7:23);
+    let elapsed=0;
+    for(const [i,step] of steps.entries()){
+      elapsed+=step[1]*1000;
+      const at=now=>engine.advance(steps,0,steps[0][1]*1000,now);
+      assert.equal(at(elapsed-1).idx,i);
+      assert.equal(at(elapsed).idx,i+1);
+      if(engine.leadIn(steps,i)){
+        assert.equal(at(elapsed-engine.prepSeconds*1000).remaining,5);
+        assert.ok(steps[i+1][3]);
+      }
+    }
+    assert.equal(elapsed,900000);
+    assert.equal(engine.advance(steps,0,steps[0][1]*1000,elapsed+2000).remaining,0);
+  }
+  assert.equal(engine.sidePhase(35,17501).side,"Right");
+  assert.equal(engine.sidePhase(35,17500).side,"Left");
+  assert.throws(()=>engine.scheduleFor(9,0,()=>""),/week/);
+});

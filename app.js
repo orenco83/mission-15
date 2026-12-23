@@ -1,74 +1,4 @@
-const days = [
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-    "Sunday",
-  ],
-  focus = [
-    "Upper body",
-    "Core & stability",
-    "Lower body",
-    "Conditioning",
-    "Full body",
-    "Military endurance",
-    "Recovery",
-  ];
-const plan = [
-  [
-    ["Push-ups", "6–10 reps"],
-    ["Shoulder taps", "10 total"],
-    ["Prone Y-T raises", "8 total"],
-    ["Wall push-ups", "10 reps"],
-    ["Forearm plank", "20 sec"],
-  ],
-  [
-    ["Dead bugs", "8/side"],
-    ["Bird dogs", "8/side"],
-    ["Glute bridges", "12 reps"],
-    ["Side plank", "15 sec/side"],
-    ["Heel taps", "16 total"],
-  ],
-  [
-    ["Bodyweight squats", "12 reps"],
-    ["Reverse lunges", "6/leg"],
-    ["Glute bridges", "15 reps"],
-    ["Calf raises", "15 reps"],
-    ["Wall sit", "20 sec"],
-  ],
-  [
-    ["High-knee march", "30 sec"],
-    ["Step jacks", "30 sec"],
-    ["Shadow boxing", "30 sec"],
-    ["Slow mountain climbers", "20 sec"],
-    ["Standing cross-body crunches", "30 sec"],
-  ],
-  [
-    ["Push-ups", "8 reps"],
-    ["Bodyweight squats", "12 reps"],
-    ["Bird dogs", "6/side"],
-    ["Glute bridges", "12 reps"],
-    ["Forearm plank", "25 sec"],
-  ],
-  [
-    ["Step-back burpees", "5 reps"],
-    ["Push-ups", "8 reps"],
-    ["Bodyweight squats", "15 reps"],
-    ["High-knee march", "30 sec"],
-    ["Forearm plank", "30 sec"],
-  ],
-  [
-    ["Easy walking", "3 min"],
-    ["Cat-cow", "2 min"],
-    ["Hip flexor stretch", "1 min/side"],
-    ["Hamstring stretch", "1 min/side"],
-    ["Thoracic rotations", "1 min/side"],
-    ["Shoulder mobility", "2 min"],
-    ["Deep breathing", "2 min"],
-  ],
-];
+const {days, focus, plan} = MissionScheduler;
 const key = MissionHistory.key;
 const validResult = MissionHistory.validResult;
 let historyNamespace = key;
@@ -92,9 +22,6 @@ try {
 try {
   voiceEnabled = localStorage.getItem("mission15-voice") === "true";
 } catch {}
-function total(a, b) {
-  return [a, b].every(validResult) ? +a + +b : null;
-}
 let pausedMs = 0,
   lastCountdown = -1;
 let week = 1,
@@ -165,28 +92,12 @@ function logSide(slot, side, input) {
   if (!Object.keys(pair).length) delete logs[slot];
   save();
 }
-function sideProgress() {
-  let pairs = 0, partial = 0;
-  for (const r of Object.values(data)) {
-    for (const pair of Object.values(r.sides || {})) {
-      if (pair.Left != null && pair.Right != null) pairs++;
-      else if (Object.keys(pair).length) partial++;
-    }
-  }
-  return `<section><h2>Side tracking</h2><p>Both sides logged · ${pairs} rounds</p>
-    <p>One side logged · ${partial} rounds</p></section>`;
-}
-
-// Keep the original step and log IDs. Use milliseconds for odd-length intervals.
 let timeLeftMs = 0;
 function sidePhase() {
   const step = steps[idx];
   const name = step?.[3];
   if (!timedSides[name]) return null;
-  const half = step[1] * 500;
-  const right = timeLeftMs > half;
-  return {side: right ? "Right" : "Left", duration: half / 1000,
-          seconds: Math.ceil((timeLeftMs - (right ? half : 0)) / 1000)};
+  return MissionScheduler.sidePhase(step[1], timeLeftMs);
 }
 function phaseTitle() {
   const phase = sidePhase();
@@ -216,7 +127,7 @@ function scene(i) {
   return `<div aria-hidden="true" class="scene" style="background-position:${i%2 ? 99.7 : 0.3}% ${0.15+Math.floor(i/2)*33.23}%"></div>`;
 }
 function workoutHeader(){
-  const work=30+5*Math.floor((week-1)/2);
+  const work=MissionScheduler.workSeconds(week);
   return `<div class="row week">
     <select aria-label="Week" onchange="choose(this.value,day)">
       ${Array.from({length:8}).map((_,i)=>`<option ${week===i+1?"selected":""} value="${i+1}">Week ${i+1}</option>`).join("")}
@@ -237,7 +148,11 @@ function workoutHeader(){
     </div></div></section>
     <div class="row heading"><h2>Exercises</h2><button class="text" onclick="document.querySelector('dialog').showModal()">${reviewing?"AI previews on":"Video settings"} ›</button></div>`;
 }
+function showMetrics() {
+  MissionProgress.show(app,{data,plan,validResult,backup,restore,importMissing,metric});
+}
 function render() {
+  MissionProgress.close();
   document.querySelector("#speech").checked=voiceEnabled;
   document.querySelectorAll("nav button").forEach((b,i)=>b.setAttribute("aria-current",["today","program","progress"][i]===tab?"page":"false"));
   app.dataset.tab=tab;
@@ -273,29 +188,8 @@ function render() {
         <button onclick="choose(${i+1},${j})">${scene(j)}<small>${d} ${data[i+1+"-"+j]?.done?"✓":""}</small>${focus[j]}</button>`).join("")}</div>`
       ).join("");
   } else {
-    let count = Object.values(data).filter((x) => x.done).length;
-    app.innerHTML = `<h2>Your progress</h2><section class="totals"><h2>${count} / 56 missions complete</h2><progress max=56 value=${count}></progress>${Array.from(
-      { length: 8 },
-      (_, i) => {
-        let n = days.filter((_, j) => data[i + 1 + "-" + j]?.done).length;
-        return `<p>Week ${i + 1} · ${n}/7 <progress max=7 value=${n}></progress></p>`;
-      },
-    ).join(
-      "",
-    )}</section><section><h2>Push-up progress</h2><p>Monday total actual reps, both rounds</p>${Array.from(
-      { length: 8 },
-      (_, i) => {
-        let r = data[i + 1 + "-0"]?.results || {},
-          a = r["0-0"],
-          b = r["0-1"];
-        return `<p>Week ${i + 1}: ${total(a, b) ?? "Not logged"}</p>`;
-      },
-    ).join(
-      "",
-    )}</section><section><button onclick="backup()">Export JSON backup</button><label>Import missing sessions <input type=file accept=".json" onchange="importMissing(this.files[0]);this.value=''"></label><p>Existing sessions stay here. Review conflicts before moving devices.</p><label>Restore backup (replace all) <input type=file accept=".json" onchange="restore(this.files[0])"></label><p>Data stays in this browser. Export regularly; clearing browser data can erase it.</p></section>`;
-    app.insertAdjacentHTML("beforeend",sideProgress());
     showMetrics();
-    showRecords();
+
   }
 }
 // One local, versioned timer per history namespace. Never sync a running clock.
@@ -359,26 +253,7 @@ function build() {
   steps = scheduleFor(week,day);
 }
 function scheduleFor(week,day) {
-  const steps = [];
-  if (day === 6) {
-    plan[6].forEach(([n], i) =>
-      steps.push([n, i === 0 ? 180 : 120, i + "-0", n]),
-    );
-    return steps;
-  }
-  let work = 30 + 5 * Math.floor((week - 1) / 2);
-  steps.push(["Warm-up", 120]);
-  for (let r = 0; r < 2; r++) {
-    plan[day].forEach(([n, t], i) => {
-      steps.push(
-        ["Round " + (r + 1) + " · " + n + " · " + targetText(n,t), work, i + "-" + r, n],
-        ["Rest", 60 - work],
-      );
-    });
-    if (!r) steps.push(["Round recovery", 60]);
-  }
-  steps.push(["Cool-down", 120]);
-  return steps;
+  return MissionScheduler.scheduleFor(week,day,targetText);
 }
 function paint() {
   let c = document.getElementById("clock"),
@@ -407,16 +282,11 @@ function tick(silent = false) {
   const now = Date.now();
   const previousSide = sidePhase()?.side;
   let previous = idx;
-  while (idx < steps.length && now >= end) {
-    idx++;
-    if (idx < steps.length) end += steps[idx][1] * 1000;
-  }
+  ({idx,end,timeLeftMs,remaining} = MissionScheduler.advance(steps,idx,end,now));
   if (idx >= steps.length) {
     clearInterval(timer);
     timer = null;
-    remaining = 0;
-  } else remaining = Math.ceil((end - now) / 1000);
-  timeLeftMs = Math.max(0, end - now);
+  }
   checkpoint();
   paint();
   if (silent) return;
@@ -579,130 +449,5 @@ function metric(w, k, v, input) {
   save();
   showMetrics();
 }
-function graph(vals, unit) {
-  let valid = vals.filter((v) => typeof v === "number" && Number.isFinite(v));
-  if (!valid.length) return "<p>No measurements yet.</p>";
-  let lo = Math.min(...valid),
-    hi = Math.max(...valid);
-  if (lo === hi) {
-    lo -= 1;
-    hi += 1;
-  }
-  let points = vals.map((v, i) =>
-    typeof v === "number"
-      ? [30 + i * 37, 110 - ((v - lo) / (hi - lo)) * 85]
-      : null,
-  );
-  return (
-    '<svg role="img" aria-label="Weekly trend" viewBox="0 0 320 145"><path d="M30 15V115H300" stroke="#627154" fill="none"/>' +
-    points
-      .map((p, i) =>
-        p
-          ? '<circle cx="' +
-            p[0] +
-            '" cy="' +
-            p[1] +
-            '" r="4" fill="#08766d"/><text x="' +
-            p[0] +
-            '" y="' +
-            (p[1] - 8) +
-            '" fill="#173734" font-size="10" text-anchor="middle">' +
-            vals[i].toFixed(1) +
-            "</text>"
-          : "",
-      )
-      .join("") +
-    points
-      .map((p, i) =>
-        p && points[i - 1]
-          ? '<path d="M' +
-            points[i - 1].join(" ") +
-            " L" +
-            p.join(" ") +
-            '" stroke="#549e97" stroke-width="2"/>'
-          : "",
-      )
-      .join("") +
-    Array.from(
-      { length: 8 },
-      (_, i) =>
-        '<text x="' +
-        (30 + i * 37) +
-        '" y="135" fill="#516c68" font-size="10" text-anchor="middle">W' +
-        (i + 1) +
-        "</text>",
-    ).join("") +
-    "</svg><small>" +
-    unit +
-    "</small>"
-  );
-}
-function showMetrics() {
-  const current = document.getElementById("metrics");
-  let el = document.createElement("section");
-  el.id = "metrics";
-  let weeks = Array.from({ length: 8 }, (_, i) => i + 1);
-  let metrics = (w, k) => data[w + "-0"]?.metrics?.[k];
-  el.innerHTML =
-    "<h2>Body composition</h2><p>Weekly measurements, stored with your existing backup.</p>" +
-    weeks
-      .map(
-        (w) =>
-          '<div class="flex"><label>W' +
-          w +
-          ' Weight (lb) <input type="number" min="1" step=".1" value="' +
-          esc(metrics(w, "weight")) +
-          '" onchange="metric(' +
-          w +
-          ',\'weight\',this.value,this)"></label><label>Body fat (%) <input type="number" min=".1" max="100" step=".1" value="' +
-          esc(metrics(w, "fat")) +
-          '" onchange="metric(' +
-          w +
-          ',\'fat\',this.value,this)"></label><label>Waist (in) <input type="number" min="1" step=".1" value="' +
-          esc(metrics(w, "waist")) +
-          '" onchange="metric(' +
-          w +
-          ",'waist',this.value,this)\"></label></div>",
-      )
-      .join("") +
-    '<div class="charts"></div>';
-  const charts =
-    current?.querySelector(".charts") || el.querySelector(".charts");
-  charts.innerHTML =
-    ["weight", "fat", "waist"]
-      .map(
-        (k, i) =>
-          "<h3>" +
-          ["Weight", "Body fat", "Waist"][i] +
-          "</h3>" +
-          graph(
-            weeks.map((w) => metrics(w, k)),
-            ["lb", "%", "in"][i],
-          ),
-      )
-      .join("") +
-    "<h3>Monday push-ups</h3>" +
-    graph(
-      weeks.map((w) => {
-        let r = data[w + "-0"]?.results || {};
-        return [r["0-0"], r["0-1"]].every(validResult)
-          ? +r["0-0"] + +r["0-1"]
-          : null;
-      }),
-      "total reps",
-    ) +
-    "<h3>Monday plank</h3>" +
-    graph(
-      weeks.map((w) => {
-        let r = data[w + "-0"]?.results || {};
-        return [r["4-0"], r["4-1"]].every(validResult)
-          ? Math.max(+r["4-0"], +r["4-1"])
-          : null;
-      }),
-      "best round, seconds",
-    );
-  if (!current) app.append(el);
-}
-
 if (!document.documentElement.hasAttribute("data-bundled") && "serviceWorker" in navigator && location.protocol.startsWith("http"))
   navigator.serviceWorker.register("./sw.js").catch(() => {});

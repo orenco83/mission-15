@@ -44,3 +44,6 @@ During guided preview workouts, video errors switch to the same exercise in an i
 Guided workouts use the workout Pause and Resume buttons for demonstrations. The next clip can load during warm-up or rest and starts muted in the five-second prep. With reduced motion enabled the guide keeps a still pose. Exercise cards retain video controls for individual review.
 
 On iPhone and iPad, illustrated guided workouts use locally drawn animation frames during prep and work. When the workout is paused, tap Resume to restart both. Reduce Motion keeps the demonstration still.
+
+## Phase 2 shared client
+Run `npm ci --ignore-scripts` and `npm test` with Node 24. Commit the generated scheduler.js, history-store.js and progress.js for static deployments. Run `npm run native` to build and copy the offline mobile package into both Capacitor projects. Open android in Android Studio or ios/App/App.xcodeproj in Xcode. These staging projects use com.wiztch.mission15.staging and local guest data. Website account sessions do not transfer into native apps. Use JSON backups for transfer. Signing and store registration are separate.

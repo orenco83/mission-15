@@ -176,9 +176,9 @@ function illustration(n) {
   );
 }
 let guided = false;
-const PREP_SECONDS = 5;
+const PREP_SECONDS = MissionScheduler.prepSeconds;
 function hasLeadIn() {
-  return guided && !steps[idx]?.[3] && !!steps[idx + 1]?.[3];
+  return guided && MissionScheduler.leadIn(steps,idx);
 }
 function preparing() {
   return hasLeadIn() && remaining > 0 && remaining <= PREP_SECONDS;
@@ -375,34 +375,4 @@ function toggleExercise(button) {
   body.hidden=!body.hidden;
   button.setAttribute("aria-expanded",String(!body.hidden));
   if(body.hidden)body.querySelector("video")?.pause();
-}
-function showRecords() {
-  let e = document.createElement("section");
-  let names = ["Push-ups", "Forearm plank", "Bodyweight squats"];
-  e.innerHTML =
-    "<h2>Personal records</h2>" +
-    names
-      .map((n) => {
-        let vals = [];
-        for (let w = 1; w <= 8; w++)
-          for (let d = 0; d < 6; d++) {
-            let i = plan[d].findIndex((x) => x[0] === n);
-            if (i < 0) continue;
-            for (let j = 0; j < 2; j++) {
-              let v = data[w + "-" + d]?.results?.[i + "-" + j];
-              if (validResult(v)) vals.push(+v);
-            }
-          }
-        return (
-          "<p>" +
-          n +
-          ": <strong>" +
-          (vals.length
-            ? Math.max(...vals) + (n === "Forearm plank" ? " sec" : " reps")
-            : "Not logged") +
-          "</strong></p>"
-        );
-      })
-      .join("");
-  app.append(e);
 }
