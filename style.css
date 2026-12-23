@@ -34,10 +34,10 @@ nav button[aria-current=page] svg{background:var(--mint);border-radius:18px;box-
 .week span{font-size:13px;color:var(--quiet)}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:4px 0 16px}
 .days button{background:none;font-size:13px;padding:9px 0;color:var(--quiet);border-radius:16px;display:grid;place-items:center;gap:5px}
-.days i{display:grid;place-items:center;border-radius:50%;width:15px;height:15px;box-shadow:inset 0 0 0 1.5px #cfdbd6;font:700 12px system-ui}
-.days i:not(:empty){background:var(--sea);color:white;box-shadow:none}
-.days button[aria-pressed=true]{background:var(--ink);color:white}
-.days button[aria-pressed=true] i:empty{background:#ffba8d;box-shadow:none;width:7px;height:7px;margin:4px}
+.days time{position:relative;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#eef1ec;color:var(--ink);font:700 12px system-ui}
+.days button[aria-current=date] time{box-shadow:inset 0 0 0 2px #ed9a60;background:#fff1dd}
+.days button[aria-pressed=true] time{background:var(--ink);color:white}
+.dayCheck{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;background:var(--sea);color:white;border:1px solid var(--paper);border-radius:50%;width:15px;height:15px;font-size:10px}
 section,article,.weekGrid button,dialog{background:white;box-shadow:var(--shadow);border-radius:22px;margin:12px 0;padding:18px;overflow:hidden}
 .hero{padding:0;border-radius:26px}
 .scene{aspect-ratio:2.02;background:url("routines.png") no-repeat;background-size:201% 406%}
@@ -206,10 +206,6 @@ article canvas.study{height:auto;aspect-ratio:8/5}
 #streak{margin-left:auto;color:#914422;background:#ffead6;font-weight:700;border-radius:24px;padding:7px 12px}
 #streak:has(+ #accountButton){display:none}
 #home .welcome h2{font-size:clamp(25px,7vw,32px)}
-.days i{width:28px;height:28px;background:#eef1ec;box-shadow:none}
-.days button[aria-pressed=true]{background:none;color:var(--ink)}
-.days button[aria-pressed=true] i{outline:2px solid #ffab73}
-.days button[aria-pressed=true] i:empty{width:28px;height:28px;margin:0;background:#fff1dd}
 .intro{padding-bottom:15px}
 .hero .timer:not(.active){margin:0}
 .filters{display:flex;gap:5px;margin:18px 0}
