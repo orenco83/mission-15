@@ -197,7 +197,7 @@ Chromium passed offline relaunch using the same browser profile after closing th
 
 ### S02 · Physical iPhone result
 
-Owner confirmed on staging that they started a guided workout, used Save & exit, disabled connections and resumed the session with the illustrated animation playing offline. Phone model, iOS version and whether the app was closed before reopening were unreported. This confirms offline resume and animation on their iPhone. Offline launch after closing the app and Android hardware checks remain pending.
+Owner confirmed on staging that they started a guided workout, used Save & exit, disabled connections and resumed the session with the illustrated animation playing offline. The owner then confirmed the offline relaunch check after fully closing the app. The phone model and iOS version were unreported. Android hardware checks remain pending.
 
 ### Physical phone follow-up
 
