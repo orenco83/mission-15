@@ -50,6 +50,7 @@ Work from the top within each priority. IDs stay stable across releases. Each en
 | F01 | P0 | Shared history validator and storage adapter, additive import and separate-origin transfer test. Existing JSON round-trips. | None |
 | F02 | P0 | Web and bundled assets from one source. Verify offline assumptions and exclude development files. | None |
 | S01 | P0 | Deploy a separate Firebase Hosting staging site. A tester can open it without a ChatGPT account. Show build SHA and verify rollback. | F02, owner project selection |
+| S05 | P1 | Connect staging.mission15.wiztch.com to staging only. Verify DNS, HTTPS, login and history transfer. | S01, DNS access |
 | S02 | P0 | Test staging on iPhone Safari, installed mode and Android. Lock, interrupt, rotate, resume, disconnect and upgrade during a session. Record device and OS. | S01 |
 | S03 | P0 | Review both sides, timing, joint motion and instructions for every exercise. Keep pending media opt-in. | Qualified reviewer |
 | S04 | P0 | Persist a paused workout checkpoint and offer resume or discard after process termination. Never count an interruption as completed work. | F01, timer extraction |
@@ -67,3 +68,5 @@ Work from the top within each priority. IDs stay stable across releases. Each en
 | R03 | P2 | Run TestFlight and Play beta. Validate store policies, data disclosures, offline upgrades and account deletion. | R02, S03, A04 |
 
 P0 protects existing users and validates the platform. P1 builds shared capabilities. P2 covers rollout and product expansion. P0 device and professional review can proceed alongside client engineering.
+
+S05 staging domain support requested alongside Phase 2. The app accepts the exact staging host and the original web.app address. Domain verification, TLS, Auth authorization and cross-origin testing remain pending.
