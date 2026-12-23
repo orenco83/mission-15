@@ -95,3 +95,13 @@ Owner requested product personalization alongside the remaining device, review a
 
 ### Later product proposals
 These ideas are pending prioritization before implementation. Phase 5 covers a searchable exercise library, favorites and custom routines. Phase 6 covers deeper analytics, coaching and engagement. Phase 7 continues native distribution and release checks under R01–R03. Phase 8 evaluates health integrations and subscriptions. Profile sync, additional recovery programs and dark mode remain proposals.
+
+## Phase 4.5 · Navigation and usability
+| ID | Priority | Scope and acceptance | Dependencies |
+|---|---|---|---|
+| UX01 | P1 | Review five interactive mobile mockups at a separate staging address. Start from Home in one tap, browse Explore, pause and skip in Workout, inspect Progress and edit a sample Profile. Keep real storage and accounts isolated. | E01–E05, T01 |
+| UX02 | P1 | After design review, integrate the approved navigation with real accounts, recommendations, scheduling, timers, manual logging, backups and offline recovery. Verify compatibility and mobile accessibility. | UX01 |
+
+**UX01 implemented for review.** The staging build serves [the interactive prototype](https://staging.mission15.wiztch.com/preview/) with four navigation tabs and a separate full-screen workout. It uses the existing illustrated library and sample interactions that reset on reload. The regular app, offline shell and native packages retain their current navigation.
+
+**Pending** — Review on iPhone and confirm the flow before UX02. Phase 5 stays on hold while we address confusion in the daily workout flow. No new account, sync or production rollout is included.

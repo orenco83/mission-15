@@ -1,6 +1,6 @@
-import "./build.mjs";
+import { previewFiles } from "./build.mjs";
 // Run only on the disposable Hosting output, never on the Pages source.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, cpSync } from "node:fs";
 import assert from "node:assert/strict";
 
 const sha = process.env.GITHUB_SHA;
@@ -47,3 +47,6 @@ replace("sw.js", 'if (request.mode === "navigate") url.search = "";',
       return;
     }
   }`);
+
+// UX01 is an isolated design review. Keep it outside the app shell and mobile bundle.
+for (const file of previewFiles) cpSync("prototypes/ux/" + file, root + "preview/" + file);

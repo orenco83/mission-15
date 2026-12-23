@@ -168,3 +168,9 @@ Physical Safari and installed mode remain pending. Launch the plain staging orig
 Local final results were 12/12 foundation checks and 45/45 Chromium regressions. Initial offline tests targeted all disclosure menus and were corrected to select Downloads. Training checks cover four goals, three levels, dated high effort versus stale and undated records, goal met, missed dates, older profiles, original timing restoration, and all 56 schedules at 900 seconds. A 320px test selected preferred days, previewed a lighter Week 7 session, restored 25 seconds of a 30-second rest after reload and checked the recovery suggestion.
 
 Packaged web/mobile transfer, video checks, Firebase emulator account suite and Capacitor sync passed locally during development. See the staging PR for live verification. Pending physical checks include VoiceOver and TalkBack, local date rollover, offline relaunch, original and lighter side timing, and account switches. Exercise substitution requires professional review. Production unchanged.
+
+### UX01 · Mobile design review
+
+Local checks passed with 12/12 npm tests. A normal build after staging removed the preview from web output and kept it out of mobile output. Rebuilt staging with GITHUB_SHA set to the current commit and ran `python scripts/check_ux.py` with Playwright Chromium. All five screens fit horizontally at 320×667, 390×844 and 430×932. The Home action cleared the navigation bar. The interaction check passed for sample name editing, start, skip, animated frames, pause, resume, exit, filtering, choosing Recovery, empty local and session storage, and resetting on reload.
+
+For a deployed build, run `python scripts/check_ux.py https://staging.mission15.wiztch.com/preview/`. Record live results in the PR. Pending physical iPhone Safari review of safe areas, text scaling, voice cues and ease of navigation. Account integration, persistence and offline use belong to UX02.
