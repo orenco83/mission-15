@@ -291,6 +291,19 @@ class Mission(unittest.TestCase):
             self.ev("async raw=>await restore(new File([raw],'bad.json'))", bad)
             self.assertEqual(self.ev("JSON.parse(localStorage.getItem(key))"),legacy)
 
+    def test_progress_measurements(self):
+        self.ev("view('progress')")
+        field=self.p.get_by_label("W2 Weight (lb)",exact=True)
+        field.fill("147.5")
+        field.press("Tab")
+        self.assertEqual(self.ev("data['2-0'].metrics.weight"),147.5)
+        self.ev("view('today');view('progress')")
+        self.assertEqual(field.input_value(),"147.5")
+        field.fill("")
+        field.press("Tab")
+        self.p.reload()
+        self.assertTrue(self.ev("data['2-0'].metrics.weight === undefined"))
+
     def test_progress(self):
         self.ev("""put('0-0','8');put('0-1','7');record().done=true;view('progress');
                    metric(1,'weight','150');metric(1,'fat','101');metric(2,'weight','152')""")

@@ -5,7 +5,11 @@
     "strict": true,
     "types": [],
     "noEmitOnError": true,
-    "outFile": "history-store.js"
+    "rootDir": "src",
+    "outDir": "."
   },
-  "files": ["src/history-store.ts"]
+  "files": [
+    "src/history-store.ts",
+    "src/scheduler.ts"
+  ]
 }

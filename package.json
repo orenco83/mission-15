@@ -5,15 +5,22 @@
     "node": ">=22"
   },
   "scripts": {
-    "compile": "tsc",
+    "compile": "tsc && esbuild src/progress.jsx --bundle --minify --global-name=MissionProgress --outfile=progress.js --legal-comments=inline",
     "build": "npm run compile && node scripts/build.mjs",
-    "test": "npm run build && node scripts/foundation.test.mjs"
+    "test": "npm run build && node scripts/foundation.test.mjs",
+    "native": "npm run build && cap sync"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.7.2",
     "typescript": "5.9.3"
   },
   "dependencies": {
+    "@capacitor/android": "8.7.2",
+    "@capacitor/core": "8.7.2",
+    "@capacitor/ios": "8.7.2",
     "esbuild": "0.27.7",
-    "firebase": "12.19.0"
+    "firebase": "12.19.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }
