@@ -274,7 +274,7 @@ main>aside{font-size:12px;border-radius:12px;margin-bottom:5px}
 
 .customRoutines h3,.customProgress h3{margin:0}
 .customRoutine{padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
-.customRoutines .row + .customRoutine,.customProgress h3 + .customRoutine{margin-top:12px}
+.customProgress h3 + .customRoutine{margin-top:12px}
 .customRoutine small{margin:4px 0 8px}
 .customEditor form > label,.customPicker label:not(:first-child),.customTiming label{display:grid;gap:4px}
 .customEditor input:not([type=checkbox]),.customEditor select{width:100%;padding:8px 10px;border:1px solid #cfdcd7;border-radius:12px;background:#f5f8f5;font-size:16px}
@@ -286,3 +286,14 @@ main>aside{font-size:12px;border-radius:12px;margin-bottom:5px}
 .customDelete{margin-top:8px}
 #guideControls .row b{overflow-wrap:anywhere;min-width:0}
 #guideControls .row button{flex-shrink:0}
+
+.customRoutines{margin:16px 0 22px}
+.customRoutines>.row{margin-bottom:4px}
+.customRoutineCard>span{min-width:0;overflow-wrap:anywhere}
+.customRoutineCard .customCardArrow{flex:0;align-self:center;color:var(--sea)}
+.customPaused{color:var(--sea)}
+.customRoutineSheet h2{min-width:0;overflow-wrap:anywhere}
+.customRoutineSheet .row button{flex:none}
+.customRoutinePreview{padding-left:25px;margin:14px 0}
+.customRoutinePreview li{padding:8px 0}
+.customRoutinePreview small{margin-top:3px}

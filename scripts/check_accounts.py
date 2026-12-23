@@ -88,7 +88,7 @@ def custom_routine(p, name):
     editor.get_by_label("Exercise",exact=True).select_option("Bird dogs")
     editor.get_by_role("button",name="Add exercise").click()
     editor.get_by_role("button",name="Save routine").click()
-    p.locator(".customRoutine").get_by_text(name,exact=True).wait_for()
+    p.locator(".customRoutineCard").get_by_text(name,exact=True).wait_for()
 
 
 def restart_sync(pw, peer, url, token):

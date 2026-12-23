@@ -138,3 +138,5 @@ The end-to-end pass will cover physical Android recovery, physical accessibility
 **L03 implemented for staging.** Create and edit workouts in Explore, choose from the full library or favorites, reorder movements and set work and rest times. The guided player uses the same illustrations, side timing and controls. Custom workouts resume from Progress and save timer recaps in their own history. Editing a routine leaves paused workouts intact. Custom data stays local to each profile and outside program credit, streaks, cloud sync and legacy JSON backups. Physical-device checks remain queued for end-to-end testing.
 
 **L03 duplicate prevention.** Each exercise can be added once per routine. The picker excludes exercises already added and requires a fresh selection after each addition. Existing saved routines and paused workouts with repeated exercises remain playable. Remove repeats before saving edits to an older routine.
+
+**L03 saved workout cards.** Give custom routines the same illustrated cards and detail sheet as program workouts. Show duration, exercise count and paused status, with Start or Resume and Edit available from the details.
