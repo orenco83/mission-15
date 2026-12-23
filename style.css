@@ -266,3 +266,8 @@ main>aside{font-size:12px;border-radius:12px;margin-bottom:5px}
 .exerciseResults .exerciseArrow{flex:0;color:var(--sea)}
 .exerciseSheet .body{padding:10px 0 0}
 .exerciseSheet .row button{flex:none}
+
+.favoritesFilter{margin-top:10px;background:white;border:1px solid #cfdcd7;color:var(--ink)}
+.favoritesFilter[aria-pressed=true]{background:var(--mint);border-color:var(--sea);color:var(--sea)}
+.favoriteAction{display:block;margin-top:16px;width:100%;background:var(--mint);color:var(--sea)}
+.favoriteStatus:not(:empty){margin-top:8px}

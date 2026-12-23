@@ -213,3 +213,7 @@ All 14 JavaScript tests and the focused 320-pixel Chromium library test passed l
 ### A03 · Cloud sync consent
 
 The Firebase Auth, Firestore and Hosting emulator suite passed with the new consent dialog. At 320 pixels the dialog fit, focused “Not now”, and stayed opted out after both “Not now” and Escape. “Not now” left the cloud workout record absent. “Turn on sync” completed the first sync. Subsequent sync, offline recovery and merge, account isolation, and deletion checks also passed. All 14 JavaScript tests passed locally. Physical iPhone presentation and live two-device sync remain part of the end-to-end pass.
+
+### L02 · Exercise favorites
+
+All 14 JavaScript tests and the two focused mobile Chromium library tests passed. The favorites test checked the empty view, saving, search within favorites, focus after closing a detail, and finding and removing a favorite after an offline reload. The Firebase emulator account suite passed with guest and account isolation, cross-device separation, sync, and deletion with saved favorites present. Physical-device accessibility remains part of the end-to-end pass.

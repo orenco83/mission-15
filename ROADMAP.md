@@ -123,11 +123,14 @@ These ideas are pending prioritization before implementation. Phase 5 covers a s
 | ID | Priority | Scope and acceptance | Dependencies |
 |---|---|---|---|
 | L01 | P2 | Browse all unique program exercises under Explore → Exercises. Search by exercise name or workout, show an empty state, and open existing illustrations and cues without starting a workout. Keep search available offline and preserve media preferences. | UX02, S02 media |
-| L02 | P2 | Save favorites and reopen them from Explore. Keep profiles isolated and decide whether to include favorites in sync. | L01 |
+| L02 | P2 | Save and remove favorite exercises and find them through a searchable Favorites filter. Keep favorites available offline and separate for each guest or signed-in profile. Store them on the device and exclude them from cloud sync. | L01 |
 | L03 | P2 | Build and edit custom routines from the library. Define timing, logging and backup behavior before integration. | L01, UX03 |
 
 The end-to-end pass will cover physical Android recovery, physical accessibility and interruption checks, and live saved-workout sync between two devices. The iPhone offline reopen and playback check has passed.
 
-**L01 implemented for staging.** Open Explore → Exercises to browse 27 movements, search by name or workout and review the existing demonstration and cue. The library uses the same preview preferences and cached illustrations as workout cards. Favorites and custom routines remain pending under L02 and L03.
+**L01 implemented for staging.** Open Explore → Exercises to browse 27 movements, search by name or workout and review the existing demonstration and cue. The library uses the same preview preferences and cached illustrations as workout cards. Custom routines remain pending under L03.
 
 **A03 sync consent.** Use plain-language consent with “Turn on sync” and “Not now”. Explain what sync saves, where it is stored, and how to pause it. Check that dismissal leaves sync off and that continuing enables the existing sync flow.
+
+
+**L02 implemented for staging.** In Explore → Exercises, open a movement and tap Save to favorites. The Favorites filter works with search and offline. Favorites stay on the device and are stored separately for each profile. Account deletion clears that account's local favorites.
