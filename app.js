@@ -168,6 +168,18 @@ plan.forEach((routine, index) => {
 const exerciseNames = [...exerciseCatalog.keys()].sort((a,b) => a.localeCompare(b));
 let exploreSection = "workouts";
 let exerciseQuery = "";
+let favoritesOnly = false;
+
+const favoritesKey = (profile = historyNamespace) => profile + "-favorites-v1";
+
+function readFavorites(profile = historyNamespace) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(favoritesKey(profile)) || "[]");
+    return new Set(Array.isArray(saved) ? saved.filter(name => exerciseCatalog.has(name)) : []);
+  } catch {
+    return new Set();
+  }
+}
 
 function exploreNavigation() {
   return `<div class="exploreSections" role="group" aria-label="Explore sections">
@@ -187,34 +199,57 @@ function renderExerciseLibrary() {
     <label class="exerciseSearch">Search exercises
       <input type="search" value="${esc(exerciseQuery)}" placeholder="Try squats or lower body" maxlength="80">
     </label>
+    <button type="button" class="favoritesFilter" aria-pressed="${favoritesOnly}">Favorites</button>
     <p class="exerciseCount" role="status"></p>
     <ul class="exerciseResults" aria-label="Exercises"></ul>`;
   const search = app.querySelector("input");
   const results = app.querySelector(".exerciseResults");
   const count = app.querySelector(".exerciseCount");
+  const favoritesFilter = app.querySelector(".favoritesFilter");
   const normalize = value => value.toLowerCase().replace(/[^a-z0-9]/g, "");
   function filter() {
     exerciseQuery = search.value;
     const query = normalize(exerciseQuery);
+    const favorites = readFavorites();
     const names = exerciseNames.filter(name =>
+      (!favoritesOnly || favorites.has(name)) &&
       [name, ...exerciseCatalog.get(name)].some(value => normalize(value).includes(query))
     );
-    count.textContent = names.length ? `${names.length} ${names.length===1?"exercise":"exercises"}` :
-      "No exercises found. Try another name or workout.";
-    results.innerHTML = names.map(name => `<li><button class="routine" type="button" value="${esc(name)}">
+    if (names.length) {
+      count.textContent = `${names.length} ${names.length===1?"exercise":"exercises"}`;
+    } else if (favoritesOnly && !favorites.size) {
+      count.textContent = "No favorites yet. Turn off Favorites to browse and save exercises.";
+    } else {
+      count.textContent = favoritesOnly ? "No favorites match your search." :
+        "No exercises found. Try another name or workout.";
+    }
+    results.innerHTML = names.map(name => `<li><button class="routine" type="button" value="${esc(name)}"${favorites.has(name) ? ' aria-description="Saved to favorites"' : ""}>
       <span>${esc(name)}<small>${esc([...exerciseCatalog.get(name)].join(" · "))}</small></span>
-      <span aria-hidden="true" class="exerciseArrow">›</span></button></li>`).join("");
+      <span aria-hidden="true" class="exerciseArrow">${favorites.has(name) ? "★" : "›"}</span></button></li>`).join("");
   }
   search.addEventListener("input", filter);
+  favoritesFilter.onclick = () => {
+    favoritesOnly = !favoritesOnly;
+    favoritesFilter.setAttribute("aria-pressed", favoritesOnly);
+    filter();
+  };
   results.addEventListener("click", event => {
     const button = event.target.closest("button");
-    if (button && results.contains(button)) showExerciseDetails(button);
+    if (!button || !results.contains(button)) return;
+    showExerciseDetails(button, () => {
+      if (!results.isConnected) return;
+      filter();
+      const item = Array.from(results.querySelectorAll("button")).find(row => row.value === button.value);
+      (item || favoritesFilter).focus();
+    });
   });
   filter();
 }
 
-function showExerciseDetails(button) {
+function showExerciseDetails(button, refreshFavorites) {
   const name = button.value;
+  const profile = historyNamespace;
+  let favoritesChanged = false;
   const sheet = document.createElement("dialog");
   sheet.className = "exerciseSheet";
   sheet.setAttribute("aria-labelledby", "exerciseDetailTitle");
@@ -227,13 +262,36 @@ function showExerciseDetails(button) {
       <button type="button" class="changeSide">Switch sides</button>
       <p>${esc(cues[name])}</p>
       <small>In ${esc([...exerciseCatalog.get(name)].join(", "))}</small>
+      <button type="button" class="favoriteAction"></button>
+      <small class="favoriteStatus" role="status"></small>
     </div>`;
+  const favoriteButton = sheet.querySelector(".favoriteAction");
+  const favoriteStatus = sheet.querySelector(".favoriteStatus");
+  const favoritesLabel = saved => saved ? "Remove from favorites" : "Save to favorites";
+  favoriteButton.textContent = favoritesLabel(readFavorites(profile).has(name));
+  favoriteButton.onclick = () => {
+    if (historyNamespace !== profile) return sheet.close();
+    const favorites = readFavorites(profile);
+    const adding = !favorites.has(name);
+    if (adding) favorites.add(name);
+    else favorites.delete(name);
+    try {
+      localStorage.setItem(favoritesKey(profile), JSON.stringify([...favorites]));
+    } catch {
+      favoriteStatus.textContent = "Couldn't update favorites. Check your device storage.";
+      return;
+    }
+    favoritesChanged = true;
+    favoriteButton.textContent = favoritesLabel(adding);
+    favoriteStatus.textContent = adding ? "Saved to favorites on this device." : "Removed from favorites.";
+  };
   sheet.querySelector("[aria-label=Close]").onclick = () => sheet.close();
   sheet.onclose = () => {
     sheet.querySelector("video")?.pause();
     sheet.querySelector("canvas")?.setPlaying?.(false);
     sheet.remove();
-    if (button.isConnected) button.focus();
+    if (favoritesChanged) refreshFavorites();
+    else if (button.isConnected) button.focus();
   };
   document.body.append(sheet);
   const body = sheet.querySelector(".body");

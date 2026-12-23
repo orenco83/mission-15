@@ -81,6 +81,7 @@ function switchUser(next) {
   }
   document.getElementById("exitSheet")?.close();
   document.querySelector(".routineSheet")?.close();
+  document.querySelector(".exerciseSheet[open]")?.close();
   if (guided) guideClose();
   selectedRoutine=false;
   pause();
@@ -214,6 +215,7 @@ function renderAccount(register = false) {
     localStorage.removeItem(namespace(uid)+"-timer-v1");
     localStorage.removeItem(namespace(uid)+"-positions-v2");
     localStorage.removeItem(namespace(uid)+"-profile-v1");
+    localStorage.removeItem(favoritesKey(namespace(uid)));
     localStorage.removeItem(namespace(uid));
     localStorage.removeItem(namespace(uid)+"-synced");
     try { await MissionDB.rollback(namespace(uid)); }

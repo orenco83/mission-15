@@ -69,6 +69,16 @@ def sync(p):
     p.wait_for_function("accountMessage.textContent.includes('Synced just now')")
 
 
+def favorite(p, exercise):
+    p.get_by_role("button",name="Explore",exact=True).click()
+    p.get_by_role("button",name="Exercises",exact=True).click()
+    p.get_by_role("searchbox").fill(exercise)
+    p.locator(".exerciseResults button").click()
+    p.get_by_role("button",name="Save to favorites").click()
+    p.get_by_role("dialog").get_by_role("button",name="Close").click()
+    assert p.evaluate("name => readFavorites().has(name)",exercise)
+
+
 def restart_sync(pw, peer, url, token):
     """Restart Chromium with its on-disk profile and no network."""
     with tempfile.TemporaryDirectory() as profile:
@@ -130,6 +140,7 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"))
     a = page(browser)
     a.click("#guest")
+    favorite(a,"Bird dogs")
     a.evaluate("choose(1,0);put('0-0','8')")
     a.get_by_label("Mission complete").check()
     a.click(".welcome button")
@@ -142,6 +153,7 @@ with sync_playwright() as pw:
     a.wait_for_function("accountMessage.textContent.includes('Open the verification')")
     assert a.evaluate("record().results['0-0'] === undefined")
     assert "Guest name" not in a.text_content(".welcome")
+    assert a.evaluate("readFavorites().size === 0")
     info = login()
     url = "http://127.0.0.1:8080/v1/projects/demo-mission15/databases/(default)/documents/users/"+info["localId"]+"/cycles/legacy"
     denied(url)
@@ -174,6 +186,10 @@ with sync_playwright() as pw:
     assert a.locator("#sync").inner_text()=="Turn on sync"
     sync(a)
     assert a.evaluate("data['1-0'].results['0-0']")=="8"
+    a.click("#closeAccount")
+    favorite(a,"Side plank")
+    assert a.evaluate("[...readFavorites()]")==["Side plank"]
+    a.click("#accountButton")
     token=login()["idToken"]
     assert call(url,None,token)["fields"]["revision"]["integerValue"]=="1"
     denied(url.replace(info["localId"],"unrelated-user"),None,token)
@@ -185,6 +201,7 @@ with sync_playwright() as pw:
     sync(b)
     assert b.evaluate("data['1-0'].results['0-0']")=="8"
     assert b.evaluate("data['1-0'].workoutDates.includes(MissionHistory.localDay())")
+    assert b.evaluate("readFavorites().size === 0")
     restart_sync(pw, b, url, token)
     a.evaluate("choose(1,0);put('0-0','10')")
     b.evaluate("choose(1,0);put('0-0','11')")
@@ -198,6 +215,7 @@ with sync_playwright() as pw:
     a.wait_for_selector("#mode")
     assert a.evaluate("data['1-0'].results['0-0']")=="8"
     assert not a.locator("#recovery").count()
+    assert a.evaluate("[...readFavorites()]")==["Bird dogs"]
     a.fill("#email",email)
     a.click("#forgot")
     a.wait_for_function("accountMessage.textContent.includes('inbox')")
@@ -223,6 +241,9 @@ with sync_playwright() as pw:
     submit(b)
     b.wait_for_selector("#sync")
     assert "Personal" in b.text_content(".welcome")
+    b.click("#closeAccount")
+    favorite(b,"Heel taps")
+    b.click("#accountButton")
     b.evaluate("choose(2,0);start();pause()")
     b.click("#remove")
     b.wait_for_selector("#mode")
