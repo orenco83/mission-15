@@ -174,3 +174,9 @@ Packaged web/mobile transfer, video checks, Firebase emulator account suite and 
 Local checks passed with 12/12 npm tests. A normal build after staging removed the preview from web output and kept it out of mobile output. Rebuilt staging with GITHUB_SHA set to the current commit and ran `python scripts/check_ux.py` with Playwright Chromium. All five screens fit horizontally at 320×667, 390×844 and 430×932. The Home action cleared the navigation bar. The interaction check passed for sample name editing, start, skip, animated frames, pause, resume, exit, filtering, choosing Recovery, empty local and session storage, and resetting on reload.
 
 For a deployed build, run `python scripts/check_ux.py https://staging.mission15.wiztch.com/preview/`. Record live results in the PR. Pending physical iPhone Safari review of safe areas, text scaling, voice cues and ease of navigation. Account integration, persistence and offline use belong to UX02.
+
+### UX02 and UX03 · Integrated navigation and workout recovery
+
+Local verification passed 14 JavaScript tests and 47 Chromium regression tests. The build check passed for separate origins, JSON backup transfer, reload and bundled guided playback. The Firebase Auth, Firestore and Hosting emulator checks passed for guest and account isolation, offline restart, cross-device paused position sync, history merge and repeated sync. Mobile Chromium smoke testing passed for switching between two workouts, reloading, finding saved sessions in Progress and resuming. Regression tests also verified exact remaining time, preserved rep logs, the optional warm-up and completion of one workout while keeping the other available.
+
+Pending physical iPhone and Android testing, screen reader and large text checks, and live signed-in sync on two devices.

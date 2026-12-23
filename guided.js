@@ -320,7 +320,7 @@ function guidePaint() {
     const next = steps[idx+1];
     const status = prep ? "Get ready" : step.startsWith("Round ") && n ? step.split(" · ")[0]+" of 2" : days[day];
     el.querySelector("#guideControls").innerHTML = `
-      <div class="row"><button aria-label="Exit / pause" onclick="guideClose()">×</button>
+      <div class="row"><button aria-label="Exit / pause" onclick="requestExit()">×</button>
       <b>Week ${week} · ${Math.min(idx+1,steps.length)} of ${steps.length}</b>
       <button aria-label="Voice guidance" aria-pressed="${voiceEnabled}" onclick="toggleVoice(!voiceEnabled);this.setAttribute('aria-pressed',voiceEnabled);this.textContent=voiceEnabled?'Voice on':'Voice off'">${voiceEnabled?'Voice on':'Voice off'}</button></div>
       <progress aria-label="Session progress" max="900"></progress>

@@ -19,3 +19,18 @@ export function reconcile(base, local, remote) {
   }
   return {result, conflicts};
 }
+
+// Three-way merge per program slot. Absence after a previous sync is a deletion.
+export function mergePositions(base, local, remote) {
+  const positions = {};
+  const conflicts = [];
+  for (const id of new Set([...Object.keys(local), ...Object.keys(remote)])) {
+    const mine = JSON.stringify(local[id]);
+    const cloud = JSON.stringify(remote[id]);
+    const prior = JSON.stringify(base[id]);
+    const value = mine === prior ? remote[id] : local[id];
+    if (mine !== prior && cloud !== prior && mine !== cloud) conflicts.push(id);
+    if (value) positions[id] = value;
+  }
+  return {positions, conflicts};
+}

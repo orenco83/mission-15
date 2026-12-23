@@ -11,7 +11,7 @@
   ><link rel="stylesheet" href="style.css">
 <main>
 <header>
-<h1><svg aria-hidden="true" viewBox="0 0 36 30"><circle cx="23" cy="9" r="8" fill="#ffab73"/><path d="M1 25L12 6L23 25M17 25L24 14L32 25" stroke="#106d65" stroke-width="5" stroke-linejoin="round" fill="none"/></svg>Mission <b>15</b></h1>
+<h1><svg aria-hidden="true" viewBox="0 0 36 30"><circle cx="23" cy="9" r="8" fill="#ffab73"/><path d="M1 25L12 6L23 25M17 25L24 14L32 25" stroke="#106d65" stroke-width="5" stroke-linejoin="round" fill="none"/></svg>Mission <b>15</b></h1><small id="streak"></small>
 <button class="icon" aria-label="Settings" onclick="document.querySelector('dialog').showModal()"><svg viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h9m4 0h5"/><circle cx="10" cy="7" r="2.3"/><circle cx="14" cy="17" r="2.3"/></svg></button>
 </header>
 <dialog aria-label="Settings"><div class="row"><h2>Settings</h2><button onclick="this.closest('dialog').close()">Done</button></div>
@@ -50,10 +50,12 @@
     </details>
 </dialog>
 <nav aria-label="Main">
-<button onclick="view('today')"><svg viewBox="0 0 24 24"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg>Workout</button>
-<button onclick="view('program')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2"/></svg>Program</button>
+<button onclick="selectedRoutine=false;view('today')"><svg viewBox="0 0 24 24"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg>Home</button>
+<button onclick="view('explore')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2"/></svg>Explore</button>
 <button onclick="view('progress')"><svg viewBox="0 0 24 24"><path d="M5 20v-6m7 6V4m7 16V9" stroke-width="3"/></svg>Progress</button>
+<button onclick="view('profile')"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2Z"/></svg>Profile</button>
 </nav>
+<p id="saveWarning" role="alert" hidden>Workout recovery unavailable. Keep this tab open and check device storage.</p>
     <p hidden id="mirrorWarning" role="status">Additional local storage unavailable. Export a backup from Progress.</p>
   <div id="app"></div>
   </main>

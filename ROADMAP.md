@@ -101,7 +101,10 @@ These ideas are pending prioritization before implementation. Phase 5 covers a s
 |---|---|---|---|
 | UX01 | P1 | Review five interactive mobile mockups at a separate staging address. Start from Home in one tap, browse Explore, pause and skip in Workout, inspect Progress and edit a sample Profile. Keep real storage and accounts isolated. | E01–E05, T01 |
 | UX02 | P1 | After design review, integrate the approved navigation with real accounts, recommendations, scheduling, timers, manual logging, backups and offline recovery. Verify compatibility and mobile accessibility. | UX01 |
+| UX03 | P1 | Preserve independent paused workouts by profile, week and routine. Migrate the original timer, autosave time and skips, retain rep logs, offer save/continue/confirmed discard, prioritize latest on Home and list all in Progress. Allow five seconds to prepare and optional warm-up after 30 minutes. Sync saved positions with optional account sync and avoid duplicate credit. | UX02, T01 |
 
-**UX01 implemented for review.** The staging build serves [the interactive prototype](https://staging.mission15.wiztch.com/preview/) with four navigation tabs and a separate full-screen workout. It uses the existing illustrated library and sample interactions that reset on reload. The regular app, offline shell and native packages retain their current navigation.
+**UX01 approved.** The isolated prototype remains at /preview/ with sample data.
 
-**Pending** — Review on iPhone and confirm the flow before UX02. Phase 5 stays on hold while we address confusion in the daily workout flow. No new account, sync or production rollout is included.
+**UX02 and UX03 implemented for staging.** [Open the integrated app](https://staging.mission15.wiztch.com/latest?review=1&illustrated=1). Home prioritizes the latest saved workout. Explore includes filters, routine details and program selection. Progress lists unfinished sessions above the calendar. Profile connects to training preferences, settings, measurements and staging accounts. The existing player handles timing, media, side logs and completion. A saved position belongs to one profile, week and routine. Verified accounts with sync enabled can resume on a second device after syncing.
+
+**Pending** — Physical iPhone and Android checks, screen reader and large text review, real two-device sync and rollback rehearsal. Production rollout and signed native releases remain separate. Phase 5 stays on hold through device review.

@@ -7,7 +7,7 @@ import {
 import {
   getFirestore, doc, getDoc, runTransaction, deleteDoc, connectFirestoreEmulator
 } from "firebase/firestore/lite";
-import {reconcile} from "./sync.mjs";
+import {reconcile,mergePositions} from "./sync.mjs";
 
 // app.js owns the existing workout state. This staging-only adapter changes
 // namespaces before any account data is displayed or saved.
@@ -71,12 +71,15 @@ function switchUser(next) {
   accountsReady = true;
   if (next === null && user === undefined) {
     user = null;
-    offerRecovery();
+    if (!guided && !steps.length && tab==='today') render();
     renderAccount();
     status("");
     return;
   }
+  document.getElementById("exitSheet")?.close();
+  document.querySelector(".routineSheet")?.close();
   if (guided) guideClose();
+  selectedRoutine=false;
   pause();
   steps = [];
   lighter = false;
@@ -138,7 +141,7 @@ function renderAccount(register = false) {
     <label>Display name<input type="text" id="nickname" autocomplete="nickname" maxlength="40"></label>
     <button class="link" id="profile">Save name</button>
     ${user.emailVerified ? `
-      <p>Sync includes workouts, side logs, effort and body measurements. Use test data only.</p>
+      <p>Sync includes saved workout positions, side logs, effort and body measurements. Use test data only.</p>
       <button class="primary wide" id="sync">${syncEnabled() ? "Sync now" : "Enable cloud sync"}</button>
       ${syncEnabled() ? '<button class="link" id="stop">Pause automatic sync</button>' : ""}
     ` : `<p>Verify your email to unlock cloud sync.</p>
@@ -197,6 +200,7 @@ function renderAccount(register = false) {
     if (user.emailVerified) await deleteDoc(cycle());
     await deleteUser(user);
     localStorage.removeItem(namespace(uid)+"-timer-v1");
+    localStorage.removeItem(namespace(uid)+"-positions-v2");
     localStorage.removeItem(namespace(uid)+"-profile-v1");
     localStorage.removeItem(namespace(uid));
     localStorage.removeItem(namespace(uid)+"-synced");
@@ -206,34 +210,63 @@ function renderAccount(register = false) {
   });
 }
 
+// Use the owner-only cycle transaction. Strip saved positions before history
+// reconciliation so a timer update cannot replace independent rep edits.
+function splitCycle(raw) {
+  const sessions=parseHistory(raw);
+  const positions={};
+  for (const [id,session] of Object.entries(sessions)) {
+    if (!("positionV2" in session)) continue;
+    if (!validPosition(session.positionV2,id)) throw Error("Invalid saved position");
+    positions[id]=session.positionV2;
+    delete session.positionV2;
+  }
+  return {sessions,positions};
+}
 async function sync(manual) {
   if (!current() || blocked || !user.emailVerified || !historyStore.unchanged())
     return status("Reload before syncing. Local data has changed.");
   if (!manual && !syncEnabled()) return;
-  if (manual && !syncEnabled() && !confirm("Sync this account’s workouts and measurements with Firebase in the US? Automatic sync can be paused. Guest data stays separate."))
+  if (manual && !syncEnabled() && !confirm("Sync this account’s workouts, paused positions and measurements with Firebase in the US? Automatic sync can be paused. Guest data stays separate."))
     return status("Sync remains off.");
   const version = generation;
   const ref = cycle();
   const snapshot = JSON.stringify(data);
+  const localPositions=readPositions();
+  const positionSnapshot=JSON.stringify(localPositions);
   const check = () => {
-    if ((!manual && (timer || guided || document.querySelector(".profileSheet[open]") || document.activeElement?.matches("input,textarea"))) || version !== generation || !current() || snapshot !== JSON.stringify(data) || !historyStore.unchanged())
+    if ((!manual && (timer || preparation || guided || document.querySelector(".profileSheet[open]") || document.activeElement?.matches("input,textarea"))) || positionSnapshot !== JSON.stringify(readPositions()) || version !== generation || !current() || snapshot !== JSON.stringify(data) || !historyStore.unchanged())
       throw Object.assign(new Error(),{code:"changed"});
   };
-  const previous = parseHistory(localStorage.getItem(baseKey()) || "{}");
+  const previous = splitCycle(localStorage.getItem(baseKey()) || "{}");
   const docSnap = await getDoc(ref);
   check();
   const revision = docSnap.data()?.revision || 0;
-  const remote = parseHistory(docSnap.exists() ? docSnap.data().history : "{}");
-  const {result, conflicts} = reconcile(previous,data,remote);
-  if (conflicts.length && !manual) return status("Sync needs review. Open Account and tap Sync now.");
+  const raw=docSnap.exists() ? docSnap.data().history : "{}";
+  const remote=splitCycle(raw);
+  const {result, conflicts} = reconcile(previous.sessions,data,remote.sessions);
+  const merged=mergePositions(previous.positions,localPositions,remote.positions);
+  if ((conflicts.length || merged.conflicts.length) && !manual) return status("Sync needs review. Open Account and tap Sync now.");
   for (const id of conflicts) {
     const [w,d] = id.split("-");
     const choice = prompt(`Week ${w} ${days[d]} changed on both devices. Type LOCAL to keep this device or CLOUD to keep the cloud session. Cancel to leave both unchanged.`);
     if (choice?.toUpperCase() === "LOCAL") result[id] = data[id];
     else if (choice?.toUpperCase() !== "CLOUD") return status("Sync canceled.");
   }
-  const history = JSON.stringify(result);
-  if (history !== JSON.stringify(remote)) {
+  for (const id of merged.conflicts) {
+    const [w,d]=id.split("-");
+    const describe=s=>s ? positionInfo(s).detail : "no saved timer";
+    const answer=prompt(`Week ${w} ${focus[d]} timer changed on both devices. Type LOCAL for ${describe(localPositions[id])} or CLOUD for ${describe(remote.positions[id])}. Cancel keeps both unchanged.`);
+    if (answer?.toUpperCase()==="LOCAL") continue;
+    if (answer?.toUpperCase()!=="CLOUD") return status("Sync canceled.");
+    if (remote.positions[id]) merged.positions[id]=remote.positions[id];
+    else delete merged.positions[id];
+  }
+  const combined={...result};
+  for (const [id,positionV2] of Object.entries(merged.positions))
+    combined[id]={...(combined[id]||{results:{},done:false}),positionV2};
+  const history=JSON.stringify(combined);
+  if (history !== raw) {
     await runTransaction(database, async tx => {
       const latest = await tx.get(ref);
       check();
@@ -243,7 +276,11 @@ async function sync(manual) {
   }
   check();
   historyStore.write(result);
+  localStorage.setItem(positionsKey(),JSON.stringify(merged.positions));
   localStorage.setItem(baseKey(),history);
+  if (steps[idx] && JSON.stringify(localPositions[slotId()])!==JSON.stringify(merged.positions[slotId()])) {
+    steps=[];idx=0;selectedRoutine=false;
+  }
   data = result;
   render();
   renderAccount();
@@ -253,7 +290,7 @@ function schedule() {
   clearTimeout(autoTimer);
   if (!syncEnabled()) return;
   autoTimer = setTimeout(() => {
-    if (busy || timer || guided || document.querySelector(".profileSheet[open]") || panel.open || document.hidden ||
+    if (busy || timer || preparation || guided || document.querySelector(".profileSheet[open]") || panel.open || document.hidden ||
         document.activeElement?.matches("input,textarea")) return schedule();
     perform(() => sync(false));
   }, 2500);
@@ -290,8 +327,8 @@ async function init() {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) schedule(); });
 }
 button.onclick = () => {
-  if (timer) return alert("Pause your workout first.");
-  if (steps[idx] && !confirm("This paused timer stays on this device with the current profile. Continue to your account?")) return;
+  if (timer || preparation) return alert("Pause your workout first.");
+  if (steps[idx] && !confirm("Your paused workout is saved to this profile. Continue to your account?")) return;
   panel.showModal();
 };
 closeButton.onclick = () => panel.close();
@@ -300,4 +337,7 @@ panel.addEventListener("close", () => {
 });
 panel.oncancel = event => { if (busy) event.preventDefault(); };
 status("Connecting…");
-init().catch(() => status("Sign-in unavailable. Continue as a guest or reconnect and reload."));
+init().catch(() => {
+  if (!accountsReady) switchUser(null);
+  status("Sign-in unavailable. Continue as a guest or reconnect and reload.");
+});
