@@ -54,9 +54,11 @@ let illustrated = new URLSearchParams(location.search).get("illustrated");
 try {
   illustrated ??= localStorage.getItem(styleKey);
 } catch {}
-illustrated = illustrated === "1";
+// Existing preview users reopening the plain app may have no saved style.
+illustrated = illustrated === "1" || (illustrated == null && reviewing &&
+  !new URLSearchParams(location.search).has("review"));
 
-// Remember the review link only when the user actually starts a guided workout.
+// Remember the illustrated choice when a workout or its preview is opened.
 // A plain launch (including Home Screen) has no query string.
 function rememberInstructor() {
   const params = new URLSearchParams(location.search);
@@ -90,32 +92,25 @@ function setIllustrated(enabled) {
   render();
 }
 
-function studyError(video) {
-  if (!video.isConnected) return;
-  if (!video.dataset.fallback) {
-    video.hidden = true;
-    video.nextElementSibling.hidden = false;
-    return;
-  }
-  video.previousElementSibling.textContent = "AI preview · technique unverified";
-  if (video.dataset.fallback.endsWith(".png")) {
-    const image = new Image();
-    image.className = video.className;
-    image.alt = video.getAttribute("aria-label");
-    image.onerror = () => {
-      image.hidden = true;
-      image.nextElementSibling.hidden = false;
-    };
-    const file = video.dataset.fallback;
-    video.replaceWith(image);
-    image.src = file;
-    return;
-  }
-  video.src = video.dataset.fallback;
-  delete video.dataset.fallback;
-  if (video.dataset.running === "yes" && !video.dataset.manual &&
-      !matchMedia("(prefers-reduced-motion: reduce)").matches)
-    video.play().catch(() => {});
+// A card can fail while it is still collapsed. Defer image decoding until open.
+function cardBackup(media, name) {
+  if (!media.isConnected) return;
+  const slot = document.createElement("span");
+  slot.dataset.frames = name;
+  media.replaceWith(slot);
+  if (media.tagName === "VIDEO") media.pause();
+  const body = slot.closest(".body");
+  if (body && !body.hidden) openCardFrames(body);
+}
+function openCardFrames(body) {
+  const slot = body.querySelector("[data-frames]");
+  if (slot) guidedBackup(slot, slot.dataset.frames);
+  body.querySelector("canvas")?.setPlaying?.(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+function pauseCardFrames(except) {
+  document.querySelectorAll("article canvas").forEach(canvas=>{
+    if (canvas !== except) canvas.setPlaying?.(false);
+  });
 }
 // WebKit can put its own play button over a paused inline video on iOS.
 function useInstructorFrames(name) {
@@ -128,6 +123,7 @@ function instructorSheet(name) {
 }
 function guidedBackup(media, name, preparedImage) {
   if (!media.isConnected || !studies[name]) return;
+  const card = media.closest(".body");
   const image = preparedImage || new Image();
   const canvas = document.createElement("canvas");
   canvas.className = "pose study";
@@ -135,7 +131,8 @@ function guidedBackup(media, name, preparedImage) {
   canvas.height = 240;
   canvas.setAttribute("role", "img");
   canvas.setAttribute("aria-label", name + " illustrated demonstration");
-  const label = media.previousElementSibling;
+  const label = media.previousElementSibling || document.createElement("small");
+  if (!label.isConnected) media.before(label);
   label.textContent = media.hasAttribute("data-frames")
     ? "Illustrated study · technique unverified" : "Illustrated backup · technique unverified";
   media.replaceWith(canvas);
@@ -144,24 +141,43 @@ function guidedBackup(media, name, preparedImage) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const duration = alternatingSides[name] || name === "Thoracic rotations" ? 6000 :
     ["Push-ups", "Bodyweight squats"].includes(name) ? 3600 : 4000;
-  let elapsed = 0, last = 0, frame = -1;
+  let elapsed = 0, last = 0, frame = -1, request = 0, playing = false;
+  let control;
+  if (card) {
+    control = document.createElement("button");
+    control.className = "text cardPlayback";
+    canvas.after(control);
+    canvas.setPlaying = enabled => {
+      playing = enabled;
+      cancelAnimationFrame(request);
+      last = 0;
+      control.textContent = playing ? "Pause demonstration" : "Play demonstration";
+      if (playing) {
+        pauseCardFrames(canvas);
+        document.querySelectorAll("article video").forEach(video=>video.pause());
+        if (frame !== -1) request = requestAnimationFrame(draw);
+      }
+    };
+    control.onclick = () => canvas.setPlaying(!playing);
+  }
   canvas.restartLoop = () => { elapsed = last = 0; };
   function draw(now) {
     if (!canvas.isConnected) return;
-    if (timer && !reduced.matches && last) elapsed += Math.min(now-last, 200);
+    if ((card ? playing : timer && !reduced.matches) && last) elapsed += Math.min(now-last, 200);
     last = now;
     const next = Math.floor((elapsed % duration) * 40 / duration);
     if (frame !== next) {
       frame = next;
       context.drawImage(image, (frame%5)*384, Math.floor(frame/5)*240, 384,240,0,0,384,240);
       canvas.dataset.frame = String(frame);
-      if (alternatingSides[name]) displaySide(canvas.closest("#demo"), name);
+      if (alternatingSides[name]) displaySide(card || canvas.closest("#demo"), name);
     }
-    requestAnimationFrame(draw);
+    if (!card || playing) request = requestAnimationFrame(draw);
   }
   image.onload = () => { image.onload = null; draw(performance.now()); };
   image.onerror = () => {
     label.textContent = "Demonstration unavailable · check your connection";
+    control?.remove();
     canvas.remove();
   };
   if (!preparedImage) image.src = instructorSheet(name);
@@ -188,14 +204,16 @@ function exerciseMedia(name, inGuide = false) {
       );
     return fallback;
   }
+  if (!inGuide && useInstructorFrames(name))
+    return `<div><small>Illustrated study · technique unverified</small><span data-frames="${esc(name)}"></span></div>`;
   if (inGuide && useInstructorFrames(name))
     return '<div><small></small><span data-frames></span></div>';
   const clip = library[name],
     label = esc(clip.description);
   const study = reviewing && illustrated
     ? studies[name] : null;
-  const backup = inGuide && reviewing && studies[name];
-  const error = backup ? `onerror="guidedBackup(this, '${esc(name)}')"` :
+  const backup = reviewing && studies[name];
+  const error = backup ? `onerror="${inGuide ? "guidedBackup" : "cardBackup"}(this, '${esc(name)}')"` :
     'onerror="this.hidden=true;if(this.nextElementSibling)this.nextElementSibling.hidden=false"';
   const ready = "if(this.nextElementSibling)this.nextElementSibling.hidden=true";
   const preview = study
@@ -203,17 +221,14 @@ function exerciseMedia(name, inGuide = false) {
     : approvedClip(name)
     ? ""
     : "<small>AI preview · technique unverified</small>";
-  const videoError = study && !backup
-    ? `data-fallback="${clip.file}" onerror="studyError(this)"`
-    : error;
-  const backupName = backup ? `data-backup="${esc(name)}"` : "";
+  const backupName = inGuide && backup ? `data-backup="${esc(name)}"` : "";
   const playback = inGuide
     ? 'preload="auto" disablepictureinpicture webkit-playsinline'
     : 'controls preload="metadata"';
   const media =
     !study && clip.seconds === 0
       ? `<img class="pose study" alt="${label}" loading="lazy" src="${clip.file}" onload="${ready}" ${error}>`
-      : `<video class="pose study" ${playback} playsinline muted loop aria-label="${label}" src="${study || clip.file}" ${backupName} onloadeddata="${ready}" ${videoError}></video>`;
+      : `<video class="pose study" ${playback} playsinline muted loop aria-label="${label}" src="${study || clip.file}" ${backupName} onloadeddata="${ready}" ${error}></video>`;
   return (
     "<div>" +
     preview +
@@ -225,10 +240,12 @@ function exerciseMedia(name, inGuide = false) {
 document.addEventListener(
   "play",
   (e) => {
-    if (e.target.tagName === "VIDEO")
+    if (e.target.tagName === "VIDEO") {
+      pauseCardFrames();
       document.querySelectorAll("video").forEach((v) => {
         if (v !== e.target) v.pause();
       });
+    }
   },
   true,
 );

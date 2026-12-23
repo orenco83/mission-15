@@ -177,3 +177,4 @@ body:has(.guided){overflow:hidden}
 .month [aria-pressed=true]{background:var(--sea);color:white}
 .dayLog{border-top:1px solid var(--line);padding:12px 0 4px}
 .calendar>small{margin-top:6px}
+article canvas.study{height:auto;aspect-ratio:8/5}

@@ -216,6 +216,7 @@ function syncPlayback(el) {
   });
 }
 function guideStart() {
+  pauseCardFrames();
   rememberInstructor();
   document.querySelectorAll("main video").forEach((v) => v.pause());
   guided = true;
@@ -379,5 +380,11 @@ function toggleExercise(button) {
   const body=button.nextElementSibling;
   body.hidden=!body.hidden;
   button.setAttribute("aria-expanded",String(!body.hidden));
-  if(body.hidden)body.querySelector("video")?.pause();
+  if (body.hidden) {
+    body.querySelector("video")?.pause();
+    body.querySelector("canvas")?.setPlaying?.(false);
+  } else {
+    rememberInstructor();
+    openCardFrames(body);
+  }
 }
