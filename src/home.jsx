@@ -111,7 +111,9 @@ export function Home({streak,profilePage,history,focus,previewTraining,storageKe
   },[account]);
   const profile = saved?.goal ? saved : null;
   const name = profile?.name || nickname?.trim().split(/\s+/)[0];
-  const hour = new Date().getHours();
+  const now = new Date();
+  const todayIndex = (now.getDay()+6)%7;
+  const hour = now.getHours();
   const greeting = hour<12?"Good morning":hour<18?"Good afternoon":"Good evening";
   const count = done.filter(Boolean).length;
   const target = profile?.target || 7;
@@ -174,8 +176,21 @@ export function Home({streak,profilePage,history,focus,previewTraining,storageKe
       <span>{profile ? (count>=target ? "Goal met · "+count+" complete" : count+" of "+target+" planned") : count+" of 7 complete"}</span>
     </div>
     <progress aria-label="Weekly progress" max={target} value={Math.min(count,target)}/>
-    <div className="days">{days.map((d,i)=><button key={d} aria-label={d} aria-pressed={day===i}
-      aria-description={done[i]?"Complete":"Incomplete"} onClick={()=>choose(week,i)}>{d.slice(0,3)}<i>{done[i]?"✓":""}</i></button>)}</div>
+    <div className="days" role="group" aria-label="This calendar week">
+      {days.map((name,index)=>{
+        const date = new Date(now.getFullYear(),now.getMonth(),now.getDate()-todayIndex+index,12);
+        const dateLabel = date.toLocaleDateString(undefined,{month:"long",day:"numeric"});
+        return <button key={name} aria-label={name} aria-pressed={day===index}
+          aria-current={todayIndex===index?"date":undefined}
+          aria-description={dateLabel+(done[index]?", workout complete":", workout incomplete")}
+          onClick={()=>choose(week,index)}>
+          {name.slice(0,3)}
+          <time dateTime={MissionHistory.localDay(date)} aria-hidden="true">
+            {date.getDate()}{done[index] && <span className="dayCheck">✓</span>}
+          </time>
+        </button>;
+      })}
+    </div>
     {profile && <Suggestions profile={profile} week={week} history={history} focus={focus} days={days} choose={previewTraining}/>}
     </>}
     <dialog className="profileSheet" aria-labelledby="profileHeading" ref={dialog}>

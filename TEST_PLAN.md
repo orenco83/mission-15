@@ -180,3 +180,7 @@ For a deployed build, run `python scripts/check_ux.py https://staging.mission15.
 Local verification passed 14 JavaScript tests and 47 Chromium regression tests. The build check passed for separate origins, JSON backup transfer, reload and bundled guided playback. The Firebase Auth, Firestore and Hosting emulator checks passed for guest and account isolation, offline restart, cross-device paused position sync, history merge and repeated sync. Mobile Chromium smoke testing passed for switching between two workouts, reloading, finding saved sessions in Progress and resuming. Regression tests also verified exact remaining time, preserved rep logs, the optional warm-up and completion of one workout while keeping the other available.
 
 Pending physical iPhone and Android testing, screen reader and large text checks, and live signed-in sync on two devices.
+
+### UX02 · Home weekday dates
+
+Local Chromium at 320 pixels passed the weekday-date regression across December 31 and January 1. It checked today's indicator, selecting Friday, marking its program session complete, switching program weeks and horizontal fit. All 14 JavaScript tests passed locally. Physical iPhone Safari confirmation remains pending.

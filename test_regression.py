@@ -993,3 +993,22 @@ class Mission(unittest.TestCase):
         self.p.once("dialog",lambda d:d.accept())
         self.p.tap("#exitSheet .danger")
         self.assertEqual(self.ev("savedWorkouts()"),[])
+
+    def test_home_week_dates(self):
+        page = self.p
+        page.set_viewport_size(dict(width=320,height=667))
+        page.clock.set_fixed_time("2025-12-31T12:00:00Z")
+        self.ev("choose(1,2)")
+        strip = page.locator(".days")
+        self.assertEqual(strip.locator("time").all_text_contents(),["29","30","31","1","2","3","4"])
+        self.assertEqual(strip.locator('[aria-current="date"]').get_attribute("aria-label"),"Wednesday")
+        friday = strip.get_by_role("button",name="Friday")
+        friday.tap()
+        self.assertEqual(friday.get_attribute("aria-pressed"),"true")
+        self.assertEqual(self.ev("[week,day]"),[1,4])
+        page.get_by_label("Mission complete").check()
+        self.assertEqual(friday.locator("time").text_content(),"2✓")
+        self.assertIn("workout complete",friday.get_attribute("aria-description"))
+        page.get_by_label("Week",exact=True).select_option("2")
+        self.assertEqual(friday.locator("time").text_content(),"2")
+        self.assertTrue(self.ev("document.documentElement.scrollWidth<=innerWidth"))
