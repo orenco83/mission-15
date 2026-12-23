@@ -122,3 +122,24 @@ body:has(.guided){overflow:hidden}
 #demo video{pointer-events:none}
 #demo video::-webkit-media-controls,
 #demo video::-webkit-media-controls-start-playback-button{display:none!important}
+
+.welcome{margin:14px 0}
+.welcome h2{font-size:clamp(23px,6vw,30px);overflow-wrap:anywhere}
+.welcome small{margin-top:4px}
+.portrait{border-radius:50%;overflow:hidden;padding:0;flex:0 0 48px;height:48px}
+.portrait svg{display:block;width:100%}
+.portrait[aria-pressed=true]{box-shadow:0 0 0 3px white,0 0 0 5px var(--sea)}
+.invitation{background:var(--mint);border-radius:16px;margin:0 0 8px}
+.invitation button,.destination{background:transparent;color:var(--sea);font-size:14px}
+.invitation button:last-child{color:var(--quiet);font-weight:500}
+#home progress{display:block;appearance:none;border:none;width:100%;height:5px;border-radius:4px;overflow:hidden;background:#dce6df;accent-color:var(--sea);margin:0 0 9px}
+#home progress::-webkit-progress-bar{background:#dce6df}
+#home progress::-webkit-progress-value{background:var(--sea);border-radius:4px}
+.profileSheet{overscroll-behavior:contain}
+.profileSheet fieldset{border:0;margin:14px 0;padding:0 6px}
+.profileSheet label,.profileSheet legend{display:block;font-size:14px;font-weight:600;min-width:0;margin-bottom:10px}
+.profileSheet select,.profileSheet input{display:block;width:100%;font-size:16px;font-weight:400;background:#f3f6f4;border-radius:12px;padding:8px;margin-top:4px}
+.profileOptions{display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
+.profileSheet p{font-size:14px;margin:12px 0}
+.destination{border-top:1px solid var(--line);border-radius:0;display:block;width:100%;text-align:left;padding-inline:0}
+@media(max-width:360px){.profileOptions{grid-template-columns:1fr;gap:0}}
