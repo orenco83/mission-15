@@ -7,6 +7,9 @@ on:
       - 'ios/**'
       - 'capacitor.config.json'
       - '.github/workflows/native.yml'
+      - "package-lock.json"
+      - "src/history-db.ts"
+      - "scripts/build.mjs"
 permissions:
   contents: read
 jobs:
@@ -14,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15]
+        os: [ubuntu-24.04, macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
