@@ -79,6 +79,8 @@ function switchUser(next) {
   if (guided) guideClose();
   pause();
   steps = [];
+  lighter = false;
+  suggestedDate = null;
   idx = 0;
   user = next;
   historyNamespace = user ? namespace(user.uid) : key;

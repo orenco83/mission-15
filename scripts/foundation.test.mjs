@@ -141,3 +141,48 @@ test("undo of the last dated check-in survives a sync round trip",()=>{
   assert.equal(cloud["1-0"].done,false);
   assert.equal(history.consistency(reconcile(base,base,cloud).result,day).current,0);
 });
+
+test("personal training keeps goals distinct, caps picks and prioritizes recovery",()=>{
+  const profile={goal:"Get stronger",level:"Just starting",target:3};
+  const rec=(overrides={},data={})=>engine.recommend({...profile,...overrides},7,data,"2026-03-09");
+  assert.equal(rec().picks[0],2);
+  assert.equal(rec({level:"Experienced"}).picks[0],4);
+  assert.equal(rec({goal:"Improve mobility"}).picks[0],6);
+  assert.equal(rec({goal:"Feel more energized"}).picks[0],3);
+  assert.equal(rec({goal:"Build consistency"}).picks[0],1);
+  const history={"7-2":{done:true,effort:"9",workoutDates:["2026-03-08"]}};
+  const result=rec({level:"Experienced"},history);
+  assert.equal(result.picks[0],6);
+  assert.equal(result.easier,true);
+  assert.equal(result.picks.length,2);
+  assert.ok(!result.picks.includes(2));
+  assert.equal(rec({target:1},history).picks.length,0);
+  history["7-2"].workoutDates=["2026-03-07"];
+  assert.equal(rec({},history).hard,false);
+  delete history["7-2"].workoutDates;
+  assert.equal(rec({},history).hard,false);
+});
+
+test("preferred weekdays roll forward without changing program history",()=>{
+  const dates=(today,defer)=>Array.from(engine.trainingDates(today,[0,2],3,defer));
+  assert.deepEqual(dates("2026-03-09",false),["2026-03-09","2026-03-11","2026-03-16"]);
+  assert.deepEqual(dates("2026-03-09",true),dates("2026-03-10",false));
+  assert.equal(engine.trainingDates("2026-03-09",[],4,false).length,0);
+  assert.equal(engine.trainingDates("2026-12-31",[3],7,true).length,7);
+});
+
+test("lighter pace preserves all 56 slots, 15 minutes and equal sides",()=>{
+  for(let w=1;w<=8;w++) for(let d=0;d<7;d++) {
+    const run=light=>engine.scheduleFor(w,d,(_,t)=>t,light);
+    const light=run(true), normal=run(false);
+    assert.equal(light.reduce((s,v)=>s+v[1],0),900);
+    assert.deepEqual(light.map(s=>s[2]),normal.map(s=>s[2]));
+    if(d===6 || w<=2) assert.deepEqual(light,normal);
+    else {
+      assert.equal(light[1][1],30);
+      assert.equal(light[2][1],30);
+      assert.equal(engine.sidePhase(light[1][1],15000).side,"Left");
+      assert.equal(normal[1][1],engine.workSeconds(w));
+    }
+  }
+});
