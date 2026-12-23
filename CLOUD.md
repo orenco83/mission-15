@@ -77,3 +77,9 @@ After opt-in, sync runs on launch, foregrounding, reconnect and idle saves, with
 Keep using the original Firebase address until public TLS passes. The [check tls] staging merge marker checks Firebase status and the public certificate independently. The GoDaddy CNAME staging.mission15 points to mission15-staging.web.app. Firebase Hosting serves both addresses. Both are authorized for Firebase Auth. Keep mission15-staging.firebaseapp.com as the OAuth callback host.
 
 Browser data is separate on each hostname. With sync enabled, sync on the original site first, then sign in with the same account on the new one and select Sync now. Guest users can export JSON from Progress on the [original site](https://mission15-staging.web.app/) and use Import missing sessions on the new site. Guest timers and offline downloads stay on the original site. On updated staging clients, verified accounts can sync paused positions. Save and exit, sync on the first device and sync again on the second. Resolve competing edits through Sync now. Keep that address available.
+
+### S01 rollback rehearsal
+
+Use the `[rollback rehearsal]` marker in a reviewed staging merge commit to exercise the Hosting release API. The workflow captures the current version before publishing, then serves the new build, the previous build and the new build again on one temporary preview channel. The channel expires after one hour. The rehearsal uses guest data from a fresh Chromium context and checks the build, service worker cache, paused workout, logged reps and offline illustrated playback at each step.
+
+For an actual staging rollback, use Firebase Hosting release history to select the last known good release. Check the build banner via both staging addresses, close older tabs so their service worker can update, then test offline reload and workout recovery.

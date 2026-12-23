@@ -184,3 +184,7 @@ Pending physical iPhone and Android testing, screen reader and large text checks
 ### UX02 · Home weekday dates
 
 Local Chromium at 320 pixels passed the weekday-date regression across December 31 and January 1. It checked today's indicator, selecting Friday, marking its program session complete, switching program weeks and horizontal fit. All 14 JavaScript tests passed locally. Physical iPhone Safari confirmation remains pending.
+
+### S01 · Staging rollback rehearsal
+
+A local rehearsal served two staging packages at one origin and switched from the first to the second and back. At all three points, Chromium opened the expected cached build offline, found a saved guided workout and its logged reps, and resumed illustrated playback. The Firebase workflow runs the same browser checks against immutable Hosting releases on a one-hour preview channel. See the rehearsal PR for the hosted result. Physical device checks remain open.
