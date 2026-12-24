@@ -81,3 +81,9 @@ Open **Explore → Workouts → Create routine**. Add movements from the exercis
 Use **Save & exit** to continue later from **Progress → Custom workouts**. A paused workout keeps the exercise order and timing it started with. Edits apply to future workouts. Saving the recap records elapsed timer time and finished or skipped intervals in Custom workouts.
 
 Custom routines, paused positions and their history stay on this device under the current profile. The 8-week program uses its existing history, cloud sync and JSON backups.
+
+### Phase 6 · Weekly summary
+
+Open **Progress → Weekly summary** for this calendar week’s workouts, active days and recorded timer time. Use the arrows to browse earlier weeks with history. A day counts once even if you log several workouts. Dated check-ins and saved custom workouts count toward the weekly summary. Program streaks and mission credit still use program history.
+
+Timer time includes rest and comes from saved timer summaries. Earlier program workouts and manual check-ins count as workouts when dated. Program timer totals start with new recap check-ins. Custom workouts and their timer time are available on the device where they were saved.

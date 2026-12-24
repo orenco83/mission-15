@@ -10,6 +10,7 @@ namespace MissionHistory {
     done?: boolean;
     workoutDates?: string[];
     undatedMission?: boolean;
+    timerSeconds?: Record<string, number>;
     metrics?: Partial<Record<"fat" | "waist" | "weight", number>>;
   };
   type HistoryMap = Record<string, Session>;
@@ -29,10 +30,18 @@ namespace MissionHistory {
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === day;
   }
 
-  export function checkIn(session: Session, day: string, complete: boolean): Session {
+  const validSeconds = (seconds: unknown): seconds is number =>
+    typeof seconds === "number" && Number.isSafeInteger(seconds) && seconds >= 0;
+
+  export function checkIn(session: Session, day: string, complete: boolean, seconds?: number): Session {
     if (!validDay(day)) throw Error("Invalid check-in date");
     const next = {...session};
     const dates = new Set(session.workoutDates || []);
+    const times = {...session.timerSeconds};
+    if (!complete || !dates.has(day)) delete times[day];
+    if (complete && validSeconds(seconds)) times[day] ??= seconds;
+    if (Object.keys(times).length) next.timerSeconds = times;
+    else delete next.timerSeconds;
     if (complete) {
       if (session.done && !dates.size) next.undatedMission = true;
       dates.add(day);
@@ -71,6 +80,25 @@ namespace MissionHistory {
     return {sessions,current,best,undated};
   }
 
+  export function dailyActivity(history: HistoryMap, custom: {date: string, seconds: number}[], today: string) {
+    const activity: Record<string, {workouts:number, timed:number, seconds:number}> = {};
+    function add(date: string, seconds?: number) {
+      if (!validDay(date) || date > today) return;
+      const day = activity[date] ??= {workouts:0,timed:0,seconds:0};
+      day.workouts++;
+      if (validSeconds(seconds)) {
+        day.timed++;
+        day.seconds += seconds;
+      }
+    }
+    for (const session of Object.values(history)) {
+      if (!session.done) continue;
+      for (const date of session.workoutDates || []) add(date,session.timerSeconds?.[date]);
+    }
+    for (const item of custom) add(item.date,item.seconds);
+    return activity;
+  }
+
   export function parse(raw: string, supportsSides: SideCheck): HistoryMap {
     const d: unknown = JSON.parse(raw);
     if (!mapObject(d)) throw Error();
@@ -82,6 +110,8 @@ namespace MissionHistory {
         ("done" in r && typeof r.done !== "boolean") ||
         ("workoutDates" in r && (!Array.isArray(r.workoutDates) ||
           !r.workoutDates.every(validDay) || new Set(r.workoutDates).size !== r.workoutDates.length)) ||
+        ("timerSeconds" in r && (!mapObject(r.timerSeconds) ||
+          !Object.entries(r.timerSeconds).every(([date,seconds])=>validDay(date) && validSeconds(seconds)))) ||
         ("undatedMission" in r && typeof r.undatedMission !== "boolean") ||
         ("effort" in r && !scalar(r.effort))
       )

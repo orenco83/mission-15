@@ -245,3 +245,10 @@ All 14 JavaScript tests and the Firebase emulator account suite passed locally. 
 ### A01 · Splash reading time
 
 All 14 JavaScript tests and the Firebase emulator account suite passed. The signed-in startup test measured at least three seconds from the splash paint to showing Home. Account readiness and the display timer run together. The same suite verified rotating messages, slow-start guest continuation and signed-in offline recovery.
+
+### Phase 6 · P01 weekly summary
+
+- `npm test` passed 15 Node tests and built the web and mobile bundles. The new activity test covers manual check-ins, zero timer time, custom recaps, legacy credit, undo and invalid or future dates.
+- Chromium verified that a guided recap's recorded time survives reload and appears in Progress. The 320-pixel offline regression covers the year boundary, weeks with and without timer data, multiple workouts on one day, and undo.
+- `python scripts/check_builds.py` passed export and import of timer time between the web and bundled builds, plus reload and guided playback. The Firebase emulator suite passed, including verification that the timed program record arrives in a second signed-in browser context.
+- Physical iPhone and Android layout and screen reader checks remain queued for end-to-end testing.

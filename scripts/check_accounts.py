@@ -206,6 +206,7 @@ with sync_playwright() as pw:
     custom_routine(a,"Guest routine")
     a.evaluate("choose(1,0);put('0-0','8')")
     a.get_by_label("Mission complete").check()
+    assert a.evaluate("saveCheckIn(true,MissionHistory.localDay(),740)")
     a.click(".welcome button")
     a.fill(".profileSheet input","Guest name")
     a.click(".profileSheet .primary")
@@ -266,6 +267,7 @@ with sync_playwright() as pw:
     sync(b)
     assert b.evaluate("data['1-0'].results['0-0']")=="8"
     assert b.evaluate("data['1-0'].workoutDates.includes(MissionHistory.localDay())")
+    assert b.evaluate("data['1-0'].timerSeconds[MissionHistory.localDay()]") == 740
     assert b.evaluate("readFavorites().size === 0")
     assert b.evaluate("Object.keys(readCustom().routines).length === 0")
     startup_screen(browser)
