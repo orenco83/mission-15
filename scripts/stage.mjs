@@ -11,7 +11,8 @@ function replace(file, from, to) {
   assert.equal(text.split(from).length, 2, file);
   writeFileSync(root + file, text.replace(from, to));
 }
-replace("index.html", "<main>", `<main>
+const startup = readFileSync("src/account-startup.html", "utf8");
+replace("index.html", "<main>", `${startup}<main hidden>
   <aside style="background:#ffe4ac;color:#342915;padding:8px;text-align:center">
     Staging · ${sha.slice(0,7)} · Test data only
   </aside>`);

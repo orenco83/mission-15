@@ -143,3 +143,5 @@ The end-to-end pass will cover physical Android recovery, physical accessibility
 
 
 **S02 Android follow-up.** The owner reported online and offline workouts working on a physical Android device and two-way sync with their iPhone. Initial image and video loading took nearly a minute in that test. Reduce the decorative artwork download and defer collapsed exercise videos until opened, while retaining the offline shell. Recheck first-load timing on Android. The browser's optional Home Screen installation belongs to the web app.
+
+**A01 account startup.** Show a branded splash with a different short message per launch while the app identifies the active profile. Reveal the correct workouts once it is ready. Offer Retry and Continue as guest if startup stalls, and keep the guest session isolated if sign-in finishes later. Android owner confirmed the first-load artwork and clip improvement on staging.

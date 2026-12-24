@@ -237,3 +237,7 @@ The owner reported that online and offline use worked on a physical Android devi
 The updated workout card sprite is 306,918 bytes versus 2,780,010 bytes for the PNG. All 14 JavaScript tests and three focused Chromium checks passed locally. Cold Android-profile Chromium made no MP4 requests for collapsed workout cards, then loaded the correct clip after one card opened. Illustrated offline playback and the iPhone-profile exercise cards also passed. First-load timing on the physical Android device remains open.
 
 The first staging run found that the side-cue test relied on seeking in a clip that the hidden card had already fetched. With deferred loading, the test now checks both cues during ordinary illustrated playback. The revised side-cue test and the Android request test passed together locally.
+
+### A01 · Account startup splash
+
+All 14 JavaScript tests and the Firebase emulator account suite passed locally. At 320 pixels with reduced motion, a deliberately delayed account bundle kept the home screen hidden while the splash fit on screen. Releasing it restored the signed-in profile and cleared the splash. A second launch displayed a different message. Continuing as guest after the eight-second wait showed the guest's saved data and ignored the late sign-in callback. Existing signed-in offline restart, workout recovery and sync tests passed. Physical iPhone presentation remains to be checked.

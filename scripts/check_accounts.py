@@ -88,7 +88,54 @@ def custom_routine(p, name):
     editor.get_by_label("Exercise",exact=True).select_option("Bird dogs")
     editor.get_by_role("button",name="Add exercise").click()
     editor.get_by_role("button",name="Save routine").click()
-    p.locator(".customRoutineCard").get_by_text(name,exact=True).wait_for()
+    p.locator(".customRoutineCard").filter(has_text=name).wait_for()
+
+
+def startup_screen(browser):
+    context = browser.new_context(viewport={"width":320,"height":667},is_mobile=True,has_touch=True,
+                                  service_workers="block",reduced_motion="reduce")
+    try:
+        p = context.new_page()
+        p.set_default_timeout(15000)
+        p.goto(site)
+        p.click("#accountButton")
+        submit(p)
+        p.wait_for_selector("#sync")
+        p.click("#closeAccount")
+        namespace=p.evaluate("historyNamespace")
+        p.evaluate("""localStorage.setItem(key, JSON.stringify({"1-0":{results:{"0-0":"9"},done:true}}))""")
+        bundle=[]
+        p.route("**/account.js?*",lambda route: bundle.append(route))
+
+        def wait_for_splash():
+            p.reload(wait_until="commit")
+            p.wait_for_selector("#accountStartup")
+            p.wait_for_function("typeof accountsReady !== 'undefined' && !accountsReady")
+            assert p.locator("main").is_hidden()
+            assert not p.locator("#app .hero").count()
+            assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            assert p.evaluate("getComputedStyle(document.querySelector('.startupSpinner')).animationName")=="none"
+            return p.locator("#startupMotivation").inner_text()
+
+        first=wait_for_splash()
+        bundle.pop(0).continue_()
+        p.wait_for_selector("#accountStartup",state="hidden")
+        assert p.evaluate("historyNamespace")==namespace
+        assert p.locator("main").is_visible()
+
+        assert wait_for_splash()!=first
+        p.wait_for_selector("#continueStartupGuest")
+        assert p.get_by_role("button",name="Retry",exact=True).is_visible()
+        p.click("#continueStartupGuest")
+        assert p.evaluate("historyNamespace===key && data['1-0'].results['0-0']==='9'")
+        bundle.pop(0).continue_()
+        p.wait_for_load_state("load")
+        p.wait_for_timeout(300)  # Allow the emulator's late auth state callback to run.
+        assert p.evaluate("accountsReady && guestStartupSelected && historyNamespace===key")
+        assert p.locator("#accountButton").inner_text()=="Retry sign-in"
+        print("PASS startup splash rotation, signed-in restore and delayed-auth guest isolation")
+    finally:
+        context.close()
 
 
 def restart_sync(pw, peer, url, token):
@@ -218,6 +265,7 @@ with sync_playwright() as pw:
     assert b.evaluate("data['1-0'].workoutDates.includes(MissionHistory.localDay())")
     assert b.evaluate("readFavorites().size === 0")
     assert b.evaluate("Object.keys(readCustom().routines).length === 0")
+    startup_screen(browser)
     restart_sync(pw, b, url, token)
     a.evaluate("choose(1,0);put('0-0','10')")
     b.evaluate("choose(1,0);put('0-0','11')")
