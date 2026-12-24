@@ -34,6 +34,14 @@
     document.getElementById("startupMotivation").textContent = messages[index];
   })();
 
+  const splashMinimumDisplay = new Promise(resolve => {
+    // Start the reading time after the splash has had a frame to paint.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      performance.mark("m15-splash-visible");
+      setTimeout(resolve, 3000);
+    }));
+  });
+
   // Keep Retry available even if the account bundle failed to load.
   setTimeout(() => {
     const screen = document.getElementById("accountStartup");
