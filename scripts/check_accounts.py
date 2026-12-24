@@ -122,6 +122,9 @@ def startup_screen(browser):
         p.wait_for_selector("#accountStartup",state="hidden")
         assert p.evaluate("historyNamespace")==namespace
         assert p.locator("main").is_visible()
+        assert p.evaluate("""() =>
+            performance.measure("reading time", "m15-splash-visible", "m15-home-visible").duration
+        """) >= 3000
 
         assert wait_for_splash()!=first
         p.wait_for_selector("#continueStartupGuest")

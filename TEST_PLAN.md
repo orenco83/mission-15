@@ -241,3 +241,7 @@ The first staging run found that the side-cue test relied on seeking in a clip t
 ### A01 · Account startup splash
 
 All 14 JavaScript tests and the Firebase emulator account suite passed locally. At 320 pixels with reduced motion, a deliberately delayed account bundle kept the home screen hidden while the splash fit on screen. Releasing it restored the signed-in profile and cleared the splash. A second launch displayed a different message. Continuing as guest after the eight-second wait showed the guest's saved data and ignored the late sign-in callback. Existing signed-in offline restart, workout recovery and sync tests passed. Physical iPhone presentation remains to be checked.
+
+### A01 · Splash reading time
+
+All 14 JavaScript tests and the Firebase emulator account suite passed. The signed-in startup test measured at least three seconds from the splash paint to showing Home. Account readiness and the display timer run together. The same suite verified rotating messages, slow-start guest continuation and signed-in offline recovery.

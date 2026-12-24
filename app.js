@@ -40,11 +40,14 @@ function loadGuestHistory() {
 }
 if (accountsReady) loadGuestHistory();
 
-function finishAccountStartup() {
+async function finishAccountStartup() {
   if (!accountStartup?.isConnected) return;
+  await splashMinimumDisplay;
+  if (!accountStartup.isConnected) return;
   const moveFocus = accountStartup.contains(document.activeElement);
   accountStartup.remove();
   document.querySelector("main").hidden = false;
+  performance.mark("m15-home-visible");
   if (moveFocus) {
     const title = document.querySelector("main header h1");
     title.tabIndex = -1;
