@@ -200,3 +200,25 @@ test("independent changes to the same timer require review", () => {
   assert.deepEqual(mergePositions(a,{},b).conflicts,["1-0"]);
   assert.deepEqual(mergePositions(a,b,b).conflicts,[]);
 });
+
+test("daily activity combines dated check-ins and custom workouts with known durations", () => {
+  const date = "2025-12-31";
+  const timed = history.checkIn({results:{}},date,true,610);
+  const manual = history.checkIn({results:{}},"2025-12-29",true);
+  const preserved = history.checkIn(timed,date,true);
+  const zero = history.checkIn({results:{}},"2025-12-30",true,0);
+  const records = parse({"1-0":preserved,"1-1":manual,"1-2":{results:{},done:true},"1-3":zero});
+  assert.equal(records["1-0"].timerSeconds[date],610);
+  const custom = [{date,seconds:180},{date:"2026-01-01",seconds:20},{date:"2025-02-29",seconds:20}];
+  assert.deepEqual(JSON.parse(JSON.stringify(history.dailyActivity(records,custom,date))),{
+    [date]:{workouts:2,timed:2,seconds:790},
+    "2025-12-29":{workouts:1,timed:0,seconds:0},
+    "2025-12-30":{workouts:1,timed:1,seconds:0}
+  });
+  assert.equal(history.checkIn(preserved,date,false).timerSeconds,undefined);
+  // An older client can remove a date but retain an unknown timer field.
+  const rolledBack = parse({"1-0":{...preserved,workoutDates:[],done:false}});
+  assert.equal(history.dailyActivity(rolledBack,[],date)[date],undefined);
+  assert.equal(history.checkIn(rolledBack["1-0"],date,true).timerSeconds,undefined);
+  assert.throws(()=>parse({"1-0":{...timed,timerSeconds:{[date]:-1}}}));
+});

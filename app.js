@@ -741,9 +741,9 @@ function leaveSummary() {
   if (guided) guideClose();
   else { render(); document.querySelector("#guideStart").focus(); }
 }
-function saveCheckIn(complete,date) {
+function saveCheckIn(complete,date,seconds) {
   const id = week+"-"+day;
-  const updated = {...data,[id]:MissionHistory.checkIn(record(),date,complete)};
+  const updated = {...data,[id]:MissionHistory.checkIn(record(),date,complete,seconds)};
   let current = false;
   try { current = !blocked && historyStore.unchanged(); } catch {}
   if (!current) {
@@ -760,7 +760,8 @@ function finishMission() {
   if (record().workoutDates?.includes(today)) return leaveSummary();
   const repeat = record().done;
   const {count,next} = MissionProgress.achievements(data);
-  if (!saveCheckIn(true,today)) return;
+  const seconds = MissionScheduler.summarize(steps,removedMs)?.seconds;
+  if (!saveCheckIn(true,today,seconds)) return;
   leaveSummary();
   const notice = document.createElement("div");
   notice.className = "missionNotice";

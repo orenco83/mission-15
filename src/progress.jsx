@@ -1,4 +1,5 @@
-import Calendar from "./calendar";
+import Calendar, {useLocalToday} from "./calendar";
+import WeeklyProgress from "./weekly-progress";
 import React from "react";
 import {createRoot} from "react-dom/client";
 import {flushSync} from "react-dom";
@@ -66,6 +67,7 @@ export function achievements(data) {
 }
 
 function Progress({custom,saved,recover,removeSaved,data,plan,days,focus,validResult,backup,restore,importMissing,metric}) {
+  const today = useLocalToday();
   const {count,earned,next}=achievements(data);
   const pairs=Object.values(data).flatMap(r=>Object.values(r.sides || {}));
   const complete=pairs.filter(p=>p.Left!=null && p.Right!=null).length;
@@ -88,6 +90,7 @@ function Progress({custom,saved,recover,removeSaved,data,plan,days,focus,validRe
         <button className="text danger" onClick={()=>removeSaved(s.week,s.day)}>Discard</button></div>
       </div>)}
     </section>}
+    <WeeklyProgress data={data} history={custom.history} today={today}/>
     {(custom.saved.length > 0 || custom.history.length > 0) && <section className="customProgress">
       <h3>Custom workouts</h3>
       {custom.saved.map(entry => <div className="customRoutine" key={entry.id}>
@@ -104,7 +107,7 @@ function Progress({custom,saved,recover,removeSaved,data,plan,days,focus,validRe
         </div>)}
       </details>}
     </section>}
-    <Calendar data={data} days={days} focus={focus}/>
+    <Calendar data={data} days={days} focus={focus} today={today}/>
     <section className="totals"><h2>{count} / 56 missions complete</h2>
       <progress aria-label="Missions complete" max={56} value={count}/>
       {weeks.map(w=>{

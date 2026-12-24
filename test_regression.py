@@ -377,6 +377,43 @@ class Mission(unittest.TestCase):
         self.ev("view('progress')")
         self.assertEqual(self.p.locator(".awards div").count(),1)
         self.assertIn("1 / 56",self.p.inner_text(".totals"))
+        self.assertEqual(self.p.locator(".weeklyStats dd").all_text_contents(),["1","1","12m 40s"])
+
+    def test_weekly_progress(self):
+        p = self.p
+        p.set_viewport_size(dict(width=320,height=667))
+        p.clock.set_fixed_time("2025-12-31T12:00:00Z")
+        self.ev("""localStorage.setItem("mission15-v1",JSON.stringify({
+          "1-0":{results:{},done:true,workoutDates:["2025-12-29","2025-12-31","2026-01-03"],
+            timerSeconds:{"2025-12-31":610}},
+          "1-1":{results:{},done:true,workoutDates:["2025-12-28","2025-12-31"]},
+          "1-2":{results:{},done:true}
+        }));
+        localStorage.setItem(customKey(),JSON.stringify({routines:{},positions:{},history:[
+          {id:"12345678-1234-1234-1234-123456789abc",name:"Lunch break",date:"2025-12-29",seconds:180,finished:2,skipped:0}
+        ]}))""")
+        p.wait_for_function("navigator.serviceWorker.controller !== null")
+        self.ctx.set_offline(True)
+        try:
+            p.reload()
+            p.get_by_role("button",name="Progress",exact=True).tap()
+            stats = p.locator(".weeklyStats dd")
+            self.assertEqual(stats.all_text_contents(),["4","2","13m 10s"])
+            self.assertIn("2 of 4 logged workouts",p.locator(".weeklyProgress").inner_text())
+            self.assertIn("Dec 29, 2025 – Jan 4, 2026",p.locator(".weeklyNav").inner_text())
+            self.assertEqual(p.locator(".weeklyDayActive").count(),2)
+            self.assertTrue(self.ev("document.documentElement.scrollWidth<=innerWidth"))
+            p.get_by_role("button",name="Previous week").tap()
+            self.assertEqual(stats.all_text_contents(),["1","1","—"])
+            self.assertTrue(p.get_by_role("button",name="Previous week").is_disabled())
+            p.get_by_role("button",name="Next week").tap()
+            self.assertEqual(stats.all_text_contents(),["4","2","13m 10s"])
+            self.assertTrue(p.get_by_role("button",name="Next week").is_disabled())
+            self.ev("view('today');choose(1,0);checkInMission(false);view('progress')")
+            self.assertEqual(stats.all_text_contents(),["3","2","3m"])
+            self.assertTrue(self.ev("!JSON.parse(localStorage.getItem('mission15-v1'))['1-0'].timerSeconds"))
+        finally:
+            self.ctx.set_offline(False)
 
     def test_skipped_summary(self):
         self.p.set_viewport_size(dict(width=320,height=667))

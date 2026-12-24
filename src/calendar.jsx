@@ -4,9 +4,8 @@ const dateLabel = date => date.toLocaleDateString("en-US",{month:"long",day:"num
 const noon = key => new Date(key+"T12:00:00");
 const milestones = [3,7,14,30,60,100];
 
-export default function Calendar({data,days,focus}) {
+export function useLocalToday() {
   const [today,setToday] = useState(()=>MissionHistory.localDay());
-  const [selection,select] = useState(null);
   useEffect(()=>{
     let timeout;
     function refresh() {
@@ -25,6 +24,11 @@ export default function Calendar({data,days,focus}) {
       window.removeEventListener("focus",refresh);
     };
   },[]);
+  return today;
+}
+
+export default function Calendar({data,days,focus,today}) {
+  const [selection,select] = useState(null);
   const {current,best,sessions,undated} = MissionHistory.consistency(data,today);
   const selected = selection || today;
   const date = noon(selected);

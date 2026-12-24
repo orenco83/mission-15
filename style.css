@@ -314,3 +314,20 @@ main>aside{font-size:12px;border-radius:12px;margin-bottom:5px}
 #accountStartup:has(#accountStartupActions:not([hidden])) .startupSpinner{display:none}
 @keyframes accountSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.startupSpinner{animation:none}}
+
+.weeklyProgress{padding:16px}
+.weeklyProgress h3{margin:0 0 12px}
+.weeklyNav>div{text-align:center}
+.weeklyNav small{display:block;font-size:12px}
+.weeklyNav button{width:44px;padding:0;font-size:24px}
+.weeklyNav button:disabled{opacity:.4;cursor:default}
+.weeklyStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0 12px}
+.weeklyStats div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px;background:var(--mint);border-radius:14px;padding:10px 6px;text-align:center}
+.weeklyStats dt{font-size:12px;color:var(--sea)}
+.weeklyStats dd{font-size:clamp(15px,4vw,22px);font-weight:750;margin:0;font-variant-numeric:tabular-nums}
+.weeklyDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;list-style:none;padding:0;margin:0 0 10px;text-align:center}
+.weeklyDayLabel{display:block;font-size:11px;color:var(--quiet)}
+.weeklyDayCount{display:block;border-radius:10px;background:#edf3ef;padding:4px;font-size:13px;margin-top:4px}
+.weeklyDayActive .weeklyDayCount{background:var(--sea);color:white;font-weight:700}
+.weeklyDayScreenReader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.weeklyProgress>small{display:block}

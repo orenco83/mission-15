@@ -16,11 +16,21 @@ var MissionHistory;
         const date = new Date(day + "T00:00:00Z");
         return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === day;
     }
-    function checkIn(session, day, complete) {
+    const validSeconds = (seconds) => typeof seconds === "number" && Number.isSafeInteger(seconds) && seconds >= 0;
+    function checkIn(session, day, complete, seconds) {
         if (!validDay(day))
             throw Error("Invalid check-in date");
         const next = { ...session };
         const dates = new Set(session.workoutDates || []);
+        const times = { ...session.timerSeconds };
+        if (!complete || !dates.has(day))
+            delete times[day];
+        if (complete && validSeconds(seconds))
+            times[day] ??= seconds;
+        if (Object.keys(times).length)
+            next.timerSeconds = times;
+        else
+            delete next.timerSeconds;
         if (complete) {
             if (session.done && !dates.size)
                 next.undatedMission = true;
@@ -68,6 +78,29 @@ var MissionHistory;
         return { sessions, current, best, undated };
     }
     MissionHistory.consistency = consistency;
+    function dailyActivity(history, custom, today) {
+        const activity = {};
+        function add(date, seconds) {
+            if (!validDay(date) || date > today)
+                return;
+            const day = activity[date] ??= { workouts: 0, timed: 0, seconds: 0 };
+            day.workouts++;
+            if (validSeconds(seconds)) {
+                day.timed++;
+                day.seconds += seconds;
+            }
+        }
+        for (const session of Object.values(history)) {
+            if (!session.done)
+                continue;
+            for (const date of session.workoutDates || [])
+                add(date, session.timerSeconds?.[date]);
+        }
+        for (const item of custom)
+            add(item.date, item.seconds);
+        return activity;
+    }
+    MissionHistory.dailyActivity = dailyActivity;
     function parse(raw, supportsSides) {
         const d = JSON.parse(raw);
         if (!mapObject(d))
@@ -79,6 +112,8 @@ var MissionHistory;
                 ("done" in r && typeof r.done !== "boolean") ||
                 ("workoutDates" in r && (!Array.isArray(r.workoutDates) ||
                     !r.workoutDates.every(validDay) || new Set(r.workoutDates).size !== r.workoutDates.length)) ||
+                ("timerSeconds" in r && (!mapObject(r.timerSeconds) ||
+                    !Object.entries(r.timerSeconds).every(([date, seconds]) => validDay(date) && validSeconds(seconds)))) ||
                 ("undatedMission" in r && typeof r.undatedMission !== "boolean") ||
                 ("effort" in r && !scalar(r.effort)))
                 throw Error();

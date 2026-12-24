@@ -30,11 +30,14 @@ with ExitStack() as stack:
     p.on("pageerror", lambda error: errors.append(str(error)))
     p.goto(web)
     p.wait_for_function("navigator.serviceWorker.controller?.state === 'activated'")
-    p.evaluate("choose(1,0);put('0-0','11');view('progress')")
+    assert p.evaluate("choose(1,0);put('0-0','11');saveCheckIn(true,MissionHistory.localDay(),750)")
+    p.evaluate("view('progress')")
     with p.expect_download() as download:
         p.get_by_text("Export JSON backup").click()
     path = download.value.path()
-    assert json.loads(path.read_text())["1-0"]["results"]["0-0"] == "11"
+    record = json.loads(path.read_text())["1-0"]
+    assert record["results"]["0-0"] == "11"
+    assert list(record["timerSeconds"].values()) == [750]
     p.goto(mobile+"?review=1&illustrated=1")
     assert p.evaluate("localStorage.getItem(key) === null")
     assert p.evaluate("async()=>!(await navigator.serviceWorker.getRegistrations()).length")
@@ -43,6 +46,7 @@ with ExitStack() as stack:
     p.on("dialog",lambda d: d.accept())
     p.get_by_label("Import missing sessions").set_input_files(str(path))
     p.wait_for_function("data['1-0']?.results['0-0']==='11'")
+    assert p.evaluate("data['1-0'].timerSeconds[MissionHistory.localDay()]") == 750
     p.reload()
     p.evaluate("choose(1,0);guideStart();skipStep()")
     p.wait_for_function("document.querySelector('#guided video')?.videoWidth===960")
