@@ -153,5 +153,10 @@ The end-to-end pass will cover physical Android recovery, physical accessibility
 | P01 | P2 | Show weekly workouts logged, distinct active days and recorded timer time in Progress. Include dated program check-ins and saved local custom workouts. Keep older undated credit in program totals. Save timer seconds with new program recap check-ins without estimating time for manual entries. Verify week boundaries, undo, backup compatibility and offline use. | E04, E05, L03 |
 | P02 | P2 | Compare activity across weeks and chart exercise performance where enough comparable results exist. Clearly label missing data and show an empty state. | P01, C02 |
 | P03 | P3 | Define opt-in coaching and engagement prompts from progress. Verify that recommendations respect rest days, training preferences and incomplete history. | P02, T01–T04 |
+| P04 | P2 | Simplify Progress before adding deeper trends. Surface the weekly summary and resumable workouts first. Place calendar, program milestones, exercise records and backup tools behind clear controls. Offer optional measurement logging for one program week at a time with explicit Save and Cancel. Preserve existing records, units, offline access and the Profile entry point. | P01, E03, E05, UX03 |
 
 **P01 implemented for staging.** Find the Monday–Sunday summary in Progress. It counts dated workouts and includes recorded time from saved custom recaps and new timer-backed program check-ins. Verify the summary on a physical iPhone and Android during the end-to-end pass. P02 trends and P03 coaching and engagement remain pending. Public release naming and distribution remain separate decisions.
+
+P04 moves ahead of P02 so the existing information is easier to find before new trend views are added.
+
+**P04 implemented for staging.** Progress opens with the weekly summary and any paused workouts. Workout history contains the calendar, milestones and recorded exercise results. Log measurements opens one program week at a time, with explicit Save and Cancel. Physical-device and screen reader checks remain queued. P02 and P03 are still pending.

@@ -252,3 +252,9 @@ All 14 JavaScript tests and the Firebase emulator account suite passed. The sign
 - Chromium verified that a guided recap's recorded time survives reload and appears in Progress. The 320-pixel offline regression covers the year boundary, weeks with and without timer data, multiple workouts on one day, and undo.
 - `python scripts/check_builds.py` passed export and import of timer time between the web and bundled builds, plus reload and guided playback. The Firebase emulator suite passed, including verification that the timed program record arrives in a second signed-in browser context.
 - Physical iPhone and Android layout and screen reader checks remain queued for end-to-end testing.
+
+### Phase 6 · P04 Progress redesign
+
+`npm test` passed 15 Node tests and rebuilt both bundles. Focused Chromium checks verified the collapsed records and backup tools, program and custom workout recovery, calendar navigation, and the Profile shortcut. The 320-pixel measurement regression verified cancel, explicit save, rejected values, storage failure with a retry, reopening offline, and clearing one field while preserving the others. The browser build check passed the JSON transfer and guided playback through both bundles.
+
+Physical iPhone and Android checks remain queued for the end-to-end pass. Include measurement entry with the keyboard open, large text, VoiceOver and TalkBack.

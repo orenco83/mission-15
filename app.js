@@ -385,8 +385,8 @@ function workoutHeader(){
     </div><div id="manualFinish" hidden></div></div>
     <div class="row heading"><h2>Exercises</h2><button class="text" onclick="document.querySelector('dialog').showModal()">${reviewing?"AI previews on":"Video settings"} ›</button></div>`;
 }
-function showMetrics() {
-  MissionProgress.show(app,{custom:customProgress(),saved:savedWorkouts().map(s=>({...s,...positionInfo(s)})),recover,removeSaved,data,plan,focus,days,validResult,backup,restore,importMissing,metric});
+function showProgress() {
+  MissionProgress.show(app,{custom:customProgress(),saved:savedWorkouts().map(s=>({...s,...positionInfo(s)})),recover,removeSaved,data,plan,focus,days,validResult,backup,restore,importMissing,week,saveMeasurements});
 }
 function render() {
   if (!accountsReady) return;
@@ -428,9 +428,10 @@ function render() {
       settings: ()=>document.querySelector("dialog").showModal(),
       measurements: ()=>{
         view("progress");
-        const input = document.querySelector(`#metrics input[aria-label="W${week} Weight (lb)"]`);
-        input.focus();
-        input.scrollIntoView({block:"center"});
+        const button = document.getElementById("logMeasurements");
+        button.scrollIntoView({block:"center"});
+        button.focus();
+        button.click();
       }
     });
     if (tab==="profile") return;
@@ -449,7 +450,7 @@ function render() {
         <button onclick="choose(${i+1},${j})">${scene(j)}<small>${d} ${data[i+1+"-"+j]?.done?"✓":""}</small>${focus[j]}</button>`).join("")}</div>`
       ).join("");
   } else {
-    showMetrics();
+    showProgress();
 
   }
 }
@@ -943,15 +944,26 @@ function speak(t) {
   u.rate = 0.95;
   speechSynthesis.speak(u);
 }
-function metric(w, k, v, input) {
-  let r = (data[w + "-0"] ??= { results: {}, done: false });
-  r.metrics ??= {};
-  if (v === "") delete r.metrics[k];
-  else if (Number.isFinite(+v) && +v > 0 && (k !== "fat" || +v <= 100))
-    r.metrics[k] = +v;
-  if (input) input.value = r.metrics[k] ?? "";
-  save();
-  showMetrics();
+function saveMeasurements(w, values) {
+  if (!Number.isInteger(w) || w < 1 || w > 8 ||
+      Object.entries(values).some(([key,value])=>
+        !["weight","fat","waist"].includes(key) || !Number.isFinite(value) ||
+        value <= 0 || (key === "fat" && value > 100))) {
+    return "Enter positive values. Body fat must be 100% or less.";
+  }
+  try {
+    if (blocked || !historyStore.unchanged()) return "Reload to review changes before saving.";
+  } catch {
+    return "Storage is unavailable. Try again.";
+  }
+  const id=w+"-0";
+  const record={...(data[id] || {results:{},done:false})};
+  if (Object.keys(values).length) record.metrics=values;
+  else delete record.metrics;
+  const updated={...data,[id]:record};
+  if (!save(updated)) return "Measurements could not be saved. Try again.";
+  data=updated;
+  showProgress();
 }
 if (!document.documentElement.hasAttribute("data-bundled") && "serviceWorker" in navigator && location.protocol.startsWith("http"))
   navigator.serviceWorker.register("./sw.js").catch(() => {});

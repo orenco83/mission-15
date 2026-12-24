@@ -243,7 +243,7 @@ async function sync(manual, consented = false) {
   const localPositions=readPositions();
   const positionSnapshot=JSON.stringify(localPositions);
   const check = () => {
-    if ((!manual && (timer || preparation || guided || document.querySelector(".profileSheet[open], .customEditor[open], .customRoutineSheet[open]") || document.activeElement?.matches("input,textarea"))) || positionSnapshot !== JSON.stringify(readPositions()) || version !== generation || !current() || snapshot !== JSON.stringify(data) || !historyStore.unchanged())
+    if ((!manual && (timer || preparation || guided || document.querySelector(".profileSheet[open], .customEditor[open], .customRoutineSheet[open], .measurementSheet[open]") || document.activeElement?.matches("input,textarea"))) || positionSnapshot !== JSON.stringify(readPositions()) || version !== generation || !current() || snapshot !== JSON.stringify(data) || !historyStore.unchanged())
       throw Object.assign(new Error(),{code:"changed"});
   };
   const previous = splitCycle(localStorage.getItem(baseKey()) || "{}");
@@ -298,7 +298,7 @@ function schedule() {
   clearTimeout(autoTimer);
   if (!syncEnabled()) return;
   autoTimer = setTimeout(() => {
-    if (busy || timer || preparation || guided || document.querySelector(".profileSheet[open], .customEditor[open], .customRoutineSheet[open]") || panel.open || document.hidden ||
+    if (busy || timer || preparation || guided || document.querySelector(".profileSheet[open], .customEditor[open], .customRoutineSheet[open], .measurementSheet[open]") || panel.open || document.hidden ||
         document.activeElement?.matches("input,textarea")) return schedule();
     perform(() => sync(false));
   }, 2500);
