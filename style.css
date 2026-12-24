@@ -83,12 +83,9 @@ summary{padding:14px 0}
 .weekGrid .scene{width:100%}
 .weekGrid small{margin:12px 0 3px;font-size:10px}
 progress{display:block;width:100%;height:8px;accent-color:var(--sea);margin:10px 0}
-.totals p{display:flex;gap:14px;align-items:center;white-space:nowrap;font-size:14px}
+.totals>p{display:flex;gap:14px;align-items:center;white-space:nowrap;font-size:14px}
 .totals>progress{height:16px}
 section h2{margin-bottom:10px}
-#metrics>.flex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
-#metrics label{font-size:13px}
-.charts h3{margin-top:18px}
 body:has(.guided){overflow:hidden}
 .guided{position:fixed;inset:0;overflow:auto;z-index:5;text-align:center;background:var(--paper);padding-bottom:max(18px,env(safe-area-inset-bottom))}
 #guideControls .row{font-size:14px}
@@ -331,3 +328,29 @@ main>aside{font-size:12px;border-radius:12px;margin-bottom:5px}
 .weeklyDayActive .weeklyDayCount{background:var(--sea);color:white;font-weight:700}
 .weeklyDayScreenReader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .weeklyProgress>small{display:block}
+
+.progressDisclosure{background:white;border-radius:22px;box-shadow:var(--shadow);margin:12px 0;padding:0 16px}
+.progressDisclosure>summary,.progressDetail>summary{position:relative;list-style:none;padding:14px 28px 14px 0}
+.progressDisclosure>summary::-webkit-details-marker,.progressDetail>summary::-webkit-details-marker{display:none}
+.progressDisclosure>summary::after,.progressDetail>summary::after{content:"";position:absolute;right:4px;top:21px;width:7px;height:7px;border:solid var(--sea);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.progressDisclosure[open]>summary::after,.progressDetail[open]>summary::after{transform:rotate(225deg)}
+.progressDisclosure[open]{padding-bottom:12px}
+.progressDisclosure>summary small{font-weight:400;margin-top:2px}
+.progressDetail{border-top:1px solid var(--line)}
+.workoutHistory .calendar{box-shadow:none;background:var(--paper);margin:0 0 12px}
+.progressDetail h3{font-size:15px}
+.progressRecordList{margin:4px 0 12px;font-size:14px}
+.progressRecordList>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.progressRecordList dd{margin:0;text-align:right;font-weight:650}
+.progressTrend{margin:18px 0 12px}
+.progressTrend svg{display:block;width:100%;max-width:400px}
+.pausedWorkout+.pausedWorkout{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.measurementsCard .row{flex-wrap:wrap;gap:12px}
+.measurementNotice:not(:empty){display:block;color:var(--sea);margin-top:10px;font-size:14px}
+.measurementSheet select,.measurementSheet input[type=number]{display:block;width:100%;max-width:none}
+.measurementSheet select{margin-top:4px;background:#edf3ef;border-radius:12px;padding:6px 10px}
+.measurementSheet form>small{margin:10px 0}
+.measurementActions{gap:8px;margin:16px 0 6px}
+.measurementActions .primary{width:auto;flex:1}
+.measurementError{color:#8a3425}
+.measurementHistory{margin-top:16px}

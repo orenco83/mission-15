@@ -87,3 +87,9 @@ Custom routines, paused positions and their history stay on this device under th
 Open **Progress → Weekly summary** for this calendar week’s workouts, active days and recorded timer time. Use the arrows to browse earlier weeks with history. A day counts once even if you log several workouts. Dated check-ins and saved custom workouts count toward the weekly summary. Program streaks and mission credit still use program history.
 
 Timer time includes rest and comes from saved timer summaries. Earlier program workouts and manual check-ins count as workouts when dated. Program timer totals start with new recap check-ins. Custom workouts and their timer time are available on the device where they were saved.
+
+### Phase 6 · Progress and measurements
+
+Progress opens with your weekly summary and any paused workouts. Expand **Workout history** for the calendar, custom workouts, milestones and exercise records. **Backup & restore** contains the program history transfer tools.
+
+Choose **Log measurements** in Progress or **Measurements** in Profile. Choose a program week, enter any values you track, and tap **Save measurements**. To remove a value, clear its field and save. Tap **Cancel** to leave your saved values as they are. **Measurement history** in the same sheet shows past entries.

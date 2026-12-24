@@ -32,6 +32,7 @@ with ExitStack() as stack:
     p.wait_for_function("navigator.serviceWorker.controller?.state === 'activated'")
     assert p.evaluate("choose(1,0);put('0-0','11');saveCheckIn(true,MissionHistory.localDay(),750)")
     p.evaluate("view('progress')")
+    p.get_by_text("Backup & restore",exact=True).click()
     with p.expect_download() as download:
         p.get_by_text("Export JSON backup").click()
     path = download.value.path()
@@ -44,6 +45,7 @@ with ExitStack() as stack:
     assert p.locator("#downloads").is_hidden()
     p.evaluate("view('progress')")
     p.on("dialog",lambda d: d.accept())
+    p.get_by_text("Backup & restore",exact=True).click()
     p.get_by_label("Import missing sessions").set_input_files(str(path))
     p.wait_for_function("data['1-0']?.results['0-0']==='11'")
     assert p.evaluate("data['1-0'].timerSeconds[MissionHistory.localDay()]") == 750

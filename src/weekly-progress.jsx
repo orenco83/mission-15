@@ -46,7 +46,7 @@ export default function WeeklyProgress({data,history,today}) {
         onClick={()=>setSelected(nextIsCurrent ? null : next)}>›</button>
     </div>
     <dl className="weeklyStats">
-      <div><dt>Workouts logged</dt><dd>{workouts}</dd></div>
+      <div><dt>Workouts</dt><dd>{workouts}</dd></div>
       <div><dt>Active days</dt><dd>{days.filter(Boolean).length}</dd></div>
       <div><dt>Timer time</dt><dd>{timed ? duration(seconds) : "—"}</dd></div>
     </dl>
@@ -61,7 +61,7 @@ export default function WeeklyProgress({data,history,today}) {
       })}
     </ul>
     <small>{workouts===0 ? "No workouts logged this week." : timed===0 ?
-      "These workouts have no saved timer time." :
+      "These workouts have no saved timer time." : timed===workouts ? "Timer time includes rest." :
       `Timer time includes rest and comes from ${timed} of ${workouts} logged ${workouts===1?"workout":"workouts"}.`}</small>
   </section>;
 }
