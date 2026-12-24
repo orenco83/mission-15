@@ -64,7 +64,7 @@ function Records({data,plan,validResult}) {
       <h3>Best single round</h3>
       <dl className="progressRecordList">{records.map(([name,value])=><div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
     </>}
-    {pairs.length>0 && <p>Side results · {complete} rounds with both sides logged, {pairs.length-complete} with one side logged</p>}
+    {pairs.length>0 && <p>Side results · {complete} {complete===1?"round":"rounds"} with both sides logged, {pairs.length-complete} with one side logged</p>}
     {trends.map(([title,unit,values])=><div className="progressTrend" key={title}>
       <h3>{title}</h3><p>{unit}</p>
       {values.filter(Number.isFinite).length>1 && <Graph values={values}/>}

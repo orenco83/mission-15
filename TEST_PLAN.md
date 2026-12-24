@@ -258,3 +258,5 @@ All 14 JavaScript tests and the Firebase emulator account suite passed. The sign
 `npm test` passed 15 Node tests and rebuilt both bundles. Focused Chromium checks verified the collapsed records and backup tools, program and custom workout recovery, calendar navigation, and the Profile shortcut. The 320-pixel measurement regression verified cancel, explicit save, rejected values, storage failure with a retry, reopening offline, and clearing one field while preserving the others. The browser build check passed the JSON transfer and guided playback through both bundles.
 
 Physical iPhone and Android checks remain queued for the end-to-end pass. Include measurement entry with the keyboard open, large text, VoiceOver and TalkBack.
+
+The side-log regression opens **Workout history → Exercise records** to verify that paired results are still visible there and that the Progress overview stays clear.
