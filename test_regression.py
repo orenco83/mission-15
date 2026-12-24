@@ -453,7 +453,9 @@ class Mission(unittest.TestCase):
         self.p.get_by_text("Mark mission complete").tap()
         self.p.reload()
         self.ev("choose(1,0)")
-        self.assertEqual(self.ev("record()"),dict(done=True,results={"0-0":"8","4-1":"18"},workoutDates=[self.ev("MissionHistory.localDay()")]))
+        today = self.ev("MissionHistory.localDay()")
+        self.assertEqual(self.ev("record()"),dict(done=True,results={"0-0":"8","4-1":"18"},
+                                                  workoutDates=[today],timerSeconds={today:900}))
         self.clock()
         self.ev("choose(2,6);guideStart();advance(900000)")
         self.p.fill("#quick","120")
