@@ -269,14 +269,18 @@ class Mission(unittest.TestCase):
         self.assertEqual(colors,["204,113,69,255"])
 
     def test_side_logs(self):
+        self.p.emulate_media(reduced_motion="no-preference")
         self.p.goto(self.url+"?review=1&illustrated=1")
         self.clock()
         self.ev("choose(1,0);put('1-0','9');guideStart();advance(180000)")
         self.assertIn("10 total · 5 each side", self.p.inner_text("#guideControls").lower())
-        self.p.wait_for_function("document.querySelector('#demo video')?.duration === 6")
-        for when,side in [(1.5,"RIGHT"),(4.5,"LEFT")]:
-            self.ev(f"document.querySelector('#demo video').currentTime={when}")
-            self.p.wait_for_function(f"document.querySelector('#demo .sideCue').textContent.includes('{side}')")
+        self.p.wait_for_function("""() => {
+            const video = document.querySelector('#demo video');
+            return video?.duration === 6 && video.currentTime > 0 &&
+                document.querySelector('#demo .sideCue').textContent.includes('RIGHT');
+        }""")
+        self.p.wait_for_function("document.querySelector('#demo .sideCue').textContent.includes('LEFT')",
+                                 timeout=10000)
         self.p.locator("#guided .sideLog input").first.fill("5")
         self.p.locator("#guided .sideLog input").last.fill("4")
         self.ev("guideClose()")
