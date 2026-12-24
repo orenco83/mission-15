@@ -34,7 +34,7 @@ class Mission(unittest.TestCase):
         cls.root.mkdir()
         shutil.copytree("illustrated", cls.root / "illustrated")
         shutil.copytree("assets", cls.root / "assets")
-        for pattern in ("*.css", "*.js", "*.html", "*.png", "*.svg", "manifest.json"):
+        for pattern in ("*.css", "*.js", "*.html", "*.png", "*.webp", "*.svg", "manifest.json"):
             for f in Path(".").glob(pattern):
                 shutil.copy(f, cls.root)
         # Allow parallel worker installation and media range requests.
@@ -1232,3 +1232,24 @@ class Mission(unittest.TestCase):
         p.locator(".customRoutineSheet").get_by_role("button",name="Resume workout").tap()
         self.assertEqual(self.ev("steps.filter(step=>step[3]==='Deep breathing').map(step=>step[1])"),[30,44])
         self.assertEqual(self.ev("Object.values(readCustom().routines)[0].moves.length"),1)
+
+    def test_android_collapsed_cards_defer_video_requests(self):
+        context=self.browser.new_context(
+            viewport=dict(width=393,height=741),is_mobile=True,has_touch=True,
+            user_agent="Mozilla/5.0 (Linux; Android 14) Chrome/140.0.0.0 Mobile Safari/537.36",
+            service_workers="block",
+        )
+        self.addCleanup(context.close)
+        p=context.new_page()
+        videos=[]
+        p.on("request",lambda request: videos.append(request.url) if request.url.endswith(".mp4") else None)
+        p.goto(self.url+"?review=1&illustrated=1")
+        p.get_by_role("button",name="Wednesday",exact=True).tap()
+        self.assertTrue(p.evaluate("""() => [...document.querySelectorAll('article video')]
+            .every(video => video.preload === 'none' && video.networkState === HTMLMediaElement.NETWORK_IDLE)"""))
+        self.assertEqual(videos,[])
+        self.assertIn("routines.webp",p.locator(".hero .scene").evaluate("(el) => getComputedStyle(el).backgroundImage"))
+        p.locator(".exercise").first.tap()
+        p.wait_for_function("document.querySelector('#exercise-0 video')?.readyState >= 1")
+        self.assertTrue(videos)
+        self.assertTrue(all(url.endswith("/illustrated/squats.mp4") for url in videos),videos)

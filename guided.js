@@ -392,6 +392,11 @@ function toggleExercise(button) {
     body.querySelector("canvas")?.setPlaying?.(false);
   } else {
     rememberInstructor();
+    const video = body.querySelector('video[preload="none"]');
+    if (video) {
+      video.preload = "metadata";
+      video.load();
+    }
     openCardFrames(body);
   }
 }

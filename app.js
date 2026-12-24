@@ -382,7 +382,7 @@ function render() {
             <span>${n}<small>${targetText(n,t)}</small></span><span class="arrow">⌄</span></button>
             <div class="body" id="exercise-${i}" hidden>
             ${timedSides[n] || alternatingSides[n] ? '<div class="sideCue"></div><button class="changeSide" type="button">Switch sides</button>' : ""}
-            ${exerciseMedia(n)}<p>${esc(cues[n])}</p>
+            ${exerciseMedia(n,false,true)}<p>${esc(cues[n])}</p>
             <div class=flex>${Array.from({ length: day === 6 ? 1 : 2 }, (_, j) => timedSides[n] || alternatingSides[n] ? sideFields(n, i+"-"+j) : `<label>Round ${j + 1} <input aria-label="${n} round ${j + 1} actual" placeholder="Actual" value="${esc(r.results[i + "-" + j])}" onchange="put('${i}-${j}',this.value)"></label>`).join("")}</div></div></article>`,
         )
         .join("") +

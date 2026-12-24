@@ -1,10 +1,10 @@
 importScripts("./library.js");
-const CACHE = "mission15-v1.10.6";
+const CACHE = "mission15-v1.10.7";
 const shell = [
   "./",
   "./index.html",
   "./style.css",
-  "./routines.png",
+  "./routines.webp",
   "./review.html",
   "./illustrated/index.html",
   "./manifest.json",

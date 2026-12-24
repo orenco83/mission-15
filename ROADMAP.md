@@ -140,3 +140,6 @@ The end-to-end pass will cover physical Android recovery, physical accessibility
 **L03 duplicate prevention.** Each exercise can be added once per routine. The picker excludes exercises already added and requires a fresh selection after each addition. Existing saved routines and paused workouts with repeated exercises remain playable. Remove repeats before saving edits to an older routine.
 
 **L03 saved workout cards.** Give custom routines the same illustrated cards and detail sheet as program workouts. Show duration, exercise count and paused status, with Start or Resume and Edit available from the details.
+
+
+**S02 Android follow-up.** The owner reported online and offline workouts working on a physical Android device and two-way sync with their iPhone. Initial image and video loading took nearly a minute in that test. Reduce the decorative artwork download and defer collapsed exercise videos until opened, while retaining the offline shell. Recheck first-load timing on Android. The browser's optional Home Screen installation belongs to the web app.
