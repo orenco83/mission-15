@@ -72,13 +72,6 @@ function switchUser(next) {
   generation++;
   if (syncConsent.open) syncConsent.close("later");
   accountsReady = true;
-  if (next === null && user === undefined) {
-    user = null;
-    if (!guided && !steps.length && tab==='today') render();
-    renderAccount();
-    status("");
-    return;
-  }
   document.getElementById("exitSheet")?.close();
   document.querySelector(".routineSheet")?.close();
   document.querySelector(".exerciseSheet[open]")?.close();
@@ -98,6 +91,7 @@ function switchUser(next) {
   view("today");
   renderAccount();
   status(blocked ? "Local history unavailable. Restore a backup before syncing." : "");
+  finishAccountStartup();
   if (syncEnabled()) schedule();
 }
 function renderAccount(register = false) {
@@ -334,13 +328,14 @@ async function init() {
     connectFirestoreEmulator(database,"127.0.0.1",8080);
   }
   onAuthStateChanged(auth,next => {
-    if (user?.uid !== next?.uid || user === undefined) switchUser(next);
+    if (!guestStartupSelected && (user?.uid !== next?.uid || user === undefined)) switchUser(next);
   });
   window.addEventListener("mission-saved",schedule);
   window.addEventListener("online",schedule);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) schedule(); });
 }
 button.onclick = () => {
+  if (guestStartupSelected) return location.reload();
   if (timer || preparation) return alert("Pause your workout first.");
   if (steps[idx] && !confirm("Your paused workout is saved to this profile. Continue to your account?")) return;
   panel.showModal();
@@ -357,6 +352,8 @@ panel.addEventListener("close", () => {
 panel.oncancel = event => { if (busy) event.preventDefault(); };
 status("Connecting…");
 init().catch(() => {
-  if (!accountsReady) switchUser(null);
-  status("Sign-in unavailable. Continue as a guest or reconnect and reload.");
+  if (accountsReady) return;
+  document.getElementById("accountStartupMessage").textContent =
+    "We couldn’t open your account. Retry or continue as a guest.";
+  document.getElementById("accountStartupActions").hidden = false;
 });

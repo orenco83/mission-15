@@ -1,0 +1,45 @@
+<section id="accountStartup" aria-labelledby="accountStartupTitle">
+  <div class="startupContent">
+    <div class="startupBrand">
+      <svg aria-hidden="true" viewBox="0 0 36 30"><circle cx="23" cy="9" r="8" fill="#ffab73"/>
+        <path d="M3 25L12 7L23 25M18 25L24 15L31 25" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      <h1 id="accountStartupTitle">Mission <b>15</b></h1>
+    </div>
+    <p id="startupMotivation">One workout at a time.</p>
+    <div class="startupState">
+      <div class="startupSpinner" aria-hidden="true"></div>
+      <p id="accountStartupMessage" role="status">Getting your workouts ready…</p>
+    </div>
+    <div id="accountStartupActions" hidden>
+      <button class="primary" type="button" onclick="location.reload()">Retry</button>
+      <button id="continueStartupGuest" type="button" hidden>Continue as guest</button>
+    </div>
+  </div>
+</section>
+<script>
+  (() => {
+    const messages = [
+      "One workout at a time.",
+      "A little movement goes a long way.",
+      "Make a little time for yourself.",
+      "Show up at your own pace.",
+      "Meet yourself where you are today.",
+    ];
+    let index = Math.floor(Math.random() * messages.length);
+    try {
+      const last = localStorage.getItem("mission15-splash-v1");
+      if (last !== null && /^[0-4]$/.test(last)) index = (Number(last) + 1) % messages.length;
+      localStorage.setItem("mission15-splash-v1", String(index));
+    } catch {}
+    document.getElementById("startupMotivation").textContent = messages[index];
+  })();
+
+  // Keep Retry available even if the account bundle failed to load.
+  setTimeout(() => {
+    const screen = document.getElementById("accountStartup");
+    if (screen && screen.querySelector("#accountStartupActions").hidden) {
+      screen.querySelector("#accountStartupMessage").textContent = "Opening your account is taking longer than usual.";
+      screen.querySelector("#accountStartupActions").hidden = false;
+    }
+  }, 8000);
+</script>

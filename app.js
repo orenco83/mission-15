@@ -27,13 +27,44 @@ function loadHistory() {
   return history;
 }
 let data = {}, blocked = false, voiceEnabled = false;
-try {
-  data = loadHistory();
-} catch {
-  blocked = true;
-  alert(
-    "History unreadable. Changes are temporary until you restore a backup.",
-  );
+const accountStartup = document.getElementById("accountStartup");
+let accountsReady = !accountStartup;
+let guestStartupSelected = false;
+
+function loadGuestHistory() {
+  try { data = loadHistory(); }
+  catch {
+    blocked = true;
+    alert("History unreadable. Changes are temporary until you restore a backup.");
+  }
+}
+if (accountsReady) loadGuestHistory();
+
+function finishAccountStartup() {
+  if (!accountStartup?.isConnected) return;
+  const moveFocus = accountStartup.contains(document.activeElement);
+  accountStartup.remove();
+  document.querySelector("main").hidden = false;
+  if (moveFocus) {
+    const title = document.querySelector("main header h1");
+    title.tabIndex = -1;
+    title.focus();
+  }
+}
+
+if (accountStartup) {
+  const guest = document.getElementById("continueStartupGuest");
+  guest.hidden = false;
+  guest.onclick = () => {
+    guestStartupSelected = true;
+    accountsReady = true;
+    loadGuestHistory();
+    const account = document.getElementById("accountButton");
+    account.textContent = "Retry sign-in";
+    account.onclick = () => location.reload();
+    render();
+    finishAccountStartup();
+  };
 }
 try {
   voiceEnabled = localStorage.getItem("mission15-voice") === "true";
@@ -48,7 +79,6 @@ let week = 1,
   remaining = 0,
   idx = 0,
   steps = [];
-let accountsReady = !document.getElementById("accountButton");
 const app = document.getElementById("app");
 const esc = (s) =>
   String(s ?? "").replace(
@@ -356,6 +386,7 @@ function showMetrics() {
   MissionProgress.show(app,{custom:customProgress(),saved:savedWorkouts().map(s=>({...s,...positionInfo(s)})),recover,removeSaved,data,plan,focus,days,validResult,backup,restore,importMissing,metric});
 }
 function render() {
+  if (!accountsReady) return;
   MissionProgress.close();
   document.querySelector("#speech").checked=voiceEnabled;
   document.querySelectorAll("nav button").forEach((b,i)=>b.setAttribute("aria-current",["today","explore","progress","profile"][i]===(tab==="program"?"explore":tab)?"page":"false"));

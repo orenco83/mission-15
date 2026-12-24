@@ -297,3 +297,20 @@ main>aside{font-size:12px;border-radius:12px;margin-bottom:5px}
 .customRoutinePreview{padding-left:25px;margin:14px 0}
 .customRoutinePreview li{padding:8px 0}
 .customRoutinePreview small{margin-top:3px}
+
+#accountStartup{min-height:100vh;min-height:100svh;margin:0;display:grid;place-items:center;padding:28px 20px;background:var(--paper);box-shadow:none}
+.startupContent{position:relative;isolation:isolate;overflow:hidden;width:min(100%,460px);padding:clamp(28px,8vw,46px);border-radius:32px;background:radial-gradient(ellipse at 90% 0%,#2a7162,transparent 72%),#123b36;color:white}
+.startupContent::after{content:"";position:absolute;z-index:-1;pointer-events:none;top:-120px;right:-138px;width:280px;aspect-ratio:1;border:1px solid #ffffff40;border-radius:50%;box-shadow:0 0 0 30px #ffffff10,0 0 0 61px #ffffff0d}
+.startupBrand{display:flex;align-items:center;gap:10px}
+.startupBrand svg{width:31px;color:#c8eadd}
+.startupBrand h1{font-size:21px;letter-spacing:-.03em}
+.startupBrand b{color:#ffbb90}
+#startupMotivation{margin:clamp(36px,10vh,75px) 0 30px;color:inherit;font-size:clamp(34px,10vw,56px);font-weight:780;line-height:1.07;letter-spacing:-.04em;text-wrap:balance}
+.startupState{display:flex;align-items:center;gap:10px}
+#accountStartupMessage{margin:0;color:#dcece6}
+.startupSpinner{width:19px;height:19px;flex:none;border:2px solid #b9e4d564;border-top-color:#dbf7eb;border-radius:50%;animation:accountSpin .9s linear infinite}
+#accountStartupActions{display:grid;gap:8px;margin-top:18px}
+#accountStartupActions .primary{background:#d8f0e5;color:#134139}
+#accountStartup:has(#accountStartupActions:not([hidden])) .startupSpinner{display:none}
+@keyframes accountSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.startupSpinner{animation:none}}
