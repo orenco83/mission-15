@@ -229,3 +229,9 @@ All 14 JavaScript tests and three focused Chromium routine tests passed locally.
 ### L03 · Saved workout cards
 
 All 14 JavaScript tests and three focused Chromium routine tests passed locally. At 320 pixels the tests checked the illustrated card, readable duration, focus after saving and closing, workout preview, editing and offline recovery. A separate 390-pixel browser check passed for opening a card, starting the workout, saving and exiting, and using Resume from the same card.
+
+### S02 and A03 · Android owner check and first-load performance
+
+The owner reported that online and offline use worked on a physical Android device and that sync worked in both directions with their iPhone. Initial images and clips took almost one minute to appear. The phone model, OS version and measured network speed were unreported. The Android browser offered optional Home Screen installation. The app's manifest supports this and the app has no code invoking the browser prompt.
+
+The updated workout card sprite is 306,918 bytes versus 2,780,010 bytes for the PNG. All 14 JavaScript tests and three focused Chromium checks passed locally. Cold Android-profile Chromium made no MP4 requests for collapsed workout cards, then loaded the correct clip after one card opened. Illustrated offline playback and the iPhone-profile exercise cards also passed. First-load timing on the physical Android device remains open.

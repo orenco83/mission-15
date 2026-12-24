@@ -187,7 +187,7 @@ function guidedBackup(media, name, preparedImage) {
   }
 }
 
-function exerciseMedia(name, inGuide = false) {
+function exerciseMedia(name, inGuide = false, collapsed = false) {
   const fallback =
     "<div><small>Schematic · realistic video unavailable</small>" +
     illustration(name) +
@@ -224,7 +224,7 @@ function exerciseMedia(name, inGuide = false) {
   const backupName = inGuide && backup ? `data-backup="${esc(name)}"` : "";
   const playback = inGuide
     ? 'preload="auto" disablepictureinpicture webkit-playsinline'
-    : 'controls preload="metadata"';
+    : `controls preload="${collapsed ? "none" : "metadata"}"`;
   const media =
     !study && clip.seconds === 0
       ? `<img class="pose study" alt="${label}" loading="lazy" src="${clip.file}" onload="${ready}" ${error}>`

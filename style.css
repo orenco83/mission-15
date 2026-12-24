@@ -40,7 +40,7 @@ nav button[aria-current=page] svg{background:var(--mint);border-radius:18px;box-
 .dayCheck{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;background:var(--sea);color:white;border:1px solid var(--paper);border-radius:50%;width:15px;height:15px;font-size:10px}
 section,article,.weekGrid button,dialog{background:white;box-shadow:var(--shadow);border-radius:22px;margin:12px 0;padding:18px;overflow:hidden}
 .hero{padding:0;border-radius:26px}
-.scene{aspect-ratio:2.02;background:url("routines.png") no-repeat;background-size:201% 406%}
+.scene{aspect-ratio:2.02;background:url("routines.webp") no-repeat;background-size:201% 406%}
 .intro{padding:18px 19px 10px}
 .intro small,#guideControls small,.weekGrid small{font-weight:750;letter-spacing:.1em;text-transform:uppercase;font-size:12px;color:var(--sea)}
 .intro h2,#guideControls h2,#app>h2{font-size:clamp(27px,6vw,34px);margin:4px 0}

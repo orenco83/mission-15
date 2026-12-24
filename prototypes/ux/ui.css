@@ -28,7 +28,7 @@ p{font-size:15px;margin:6px 0 12px}
 section,dialog,.routine{background:#fff;border-radius:26px;box-shadow:0 3px 20px #183a3209,0 1px 2px #183a3208}
 section{margin-top:16px;padding:19px}
 .feature{padding:0;overflow:hidden;margin-top:18px}
-.art{background:url(../routines.png) no-repeat;background-size:201% 406%;aspect-ratio:2.02;position:relative}
+.art{background:url(../routines.webp) no-repeat;background-size:201% 406%;aspect-ratio:2.02;position:relative}
 .feature .art span{position:absolute;left:14px;top:14px;background:#fffdf1ed;border-radius:20px;padding:8px 12px;color:#224844}
 .desc{padding:17px 18px 18px}
 .desc h2{font-size:29px}
