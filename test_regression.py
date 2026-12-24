@@ -1249,8 +1249,11 @@ class Mission(unittest.TestCase):
         p.on("request",lambda request: videos.append(request.url) if request.url.endswith(".mp4") else None)
         p.goto(self.url+"?review=1&illustrated=1")
         p.get_by_role("button",name="Wednesday",exact=True).tap()
-        self.assertTrue(p.evaluate("""() => [...document.querySelectorAll('article video')]
-            .every(video => video.preload === 'none' && video.networkState === HTMLMediaElement.NETWORK_IDLE)"""))
+        p.wait_for_function("""() => {
+            const videos = [...document.querySelectorAll('article video')];
+            return videos.length > 0 && videos.every(video => video.preload === 'none' &&
+                video.networkState === HTMLMediaElement.NETWORK_IDLE);
+        }""")
         self.assertEqual(videos,[])
         self.assertIn("routines.webp",p.locator(".hero .scene").evaluate("(el) => getComputedStyle(el).backgroundImage"))
         p.locator(".exercise").first.tap()
