@@ -260,3 +260,7 @@ All 14 JavaScript tests and the Firebase emulator account suite passed. The sign
 Physical iPhone and Android checks remain queued for the end-to-end pass. Include measurement entry with the keyboard open, large text, VoiceOver and TalkBack.
 
 The side-log regression opens **Workout history → Exercise records** to verify that paired results are still visible there and that the Progress overview stays clear.
+
+### Phase 6 · P02 activity and exercise trends
+
+Focused Chromium checks verified the empty state, the collapsed overview, four Monday-start calendar weeks around a year boundary, an offline reload at 320 pixels, partially timed weeks, and separate workout and active-day totals. The exercise regression verified that missing rounds leave a gap in the chart and that the session's recorded results remain readable. Physical-device and screen reader checks remain queued.

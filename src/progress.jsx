@@ -1,5 +1,5 @@
 import Calendar, {useLocalToday} from "./calendar";
-import WeeklyProgress from "./weekly-progress";
+import WeeklyProgress, {ActivityTrends} from "./weekly-progress";
 import React, {useRef, useState} from "react";
 import {createRoot} from "react-dom/client";
 import {flushSync} from "react-dom";
@@ -30,6 +30,7 @@ function Graph({values,unit}) {
 }
 
 function Records({data,plan,validResult}) {
+  const [selected,setSelected] = useState("");
   const records = ["Push-ups","Forearm plank","Bodyweight squats"].flatMap(name=>{
     const values = [];
     for (const w of weeks) plan.slice(0,6).forEach((moves,d)=>{
@@ -45,18 +46,20 @@ function Records({data,plan,validResult}) {
   const pairs=Object.values(data).flatMap(r=>Object.values(r.sides || {})).filter(pair=>Object.keys(pair).length);
   const complete=pairs.filter(pair=>pair.Left!=null && pair.Right!=null).length;
 
-  function mondayResults(name,combine) {
-    const index=plan[0].findIndex(([exercise])=>exercise===name);
+  function roundResults(day,name,combine) {
+    const index=plan[day].findIndex(([exercise])=>exercise===name);
     return weeks.map(w=>{
-      const results=data[w+"-0"]?.results || {};
+      const results=data[w+"-"+day]?.results || {};
       const values=[results[index+"-0"],results[index+"-1"]];
       return values.every(validResult) ? combine(...values.map(Number)) : null;
     });
   }
   const trends = [
-    ["Monday push-ups","Total reps across both rounds",mondayResults("Push-ups",(a,b)=>a+b)],
-    ["Monday forearm plank","Longest hold in seconds",mondayResults("Forearm plank",Math.max)]
+    ["Monday push-ups","Total reps across both rounds",roundResults(0,"Push-ups",(a,b)=>a+b)],
+    ["Monday forearm plank","Longest hold in seconds",roundResults(0,"Forearm plank",Math.max)],
+    ["Wednesday squats","Total reps across both rounds",roundResults(2,"Bodyweight squats",(a,b)=>a+b)]
   ].filter(([, ,values])=>values.some(Number.isFinite));
+  const trend=trends.find(([name])=>name===selected) || trends[0];
   return <details className="progressDetail exerciseRecords">
     <summary>Exercise records</summary>
     {!records.length && !pairs.length && <p>Log reps or holds during a workout to see your records here.</p>}
@@ -65,12 +68,20 @@ function Records({data,plan,validResult}) {
       <dl className="progressRecordList">{records.map(([name,value])=><div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
     </>}
     {pairs.length>0 && <p>Side results · {complete} {complete===1?"round":"rounds"} with both sides logged, {pairs.length-complete} with one side logged</p>}
-    {trends.map(([title,unit,values])=><div className="progressTrend" key={title}>
-      <h3>{title}</h3><p>{unit}</p>
-      {values.filter(Number.isFinite).length>1 && <Graph values={values}/>}
-      <dl className="progressRecordList">{values.map((value,i)=>Number.isFinite(value) &&
+    {trend && <div className="progressTrend">
+      {trends.length>1 ? <label>Exercise trend
+        <select value={trend[0]} onChange={event=>setSelected(event.target.value)}>
+          {trends.map(([name])=><option key={name}>{name}</option>)}
+        </select>
+      </label> : <h3>{trend[0]}</h3>}
+      <p>{trend[1]}</p>
+      {trend[2].filter(Number.isFinite).length>1 ? <>
+        <Graph values={trend[2]}/>
+        <small>Gaps mark weeks without two logged rounds. Work intervals can vary by program week.</small>
+      </> : <small>Log both rounds in another program week to see a trend.</small>}
+      <dl className="progressRecordList">{trend[2].map((value,i)=>Number.isFinite(value) &&
         <div key={i}><dt>Week {i+1}</dt><dd>{value}</dd></div>)}</dl>
-    </div>)}
+    </div>}
   </details>;
 }
 
@@ -175,10 +186,11 @@ export function achievements(data) {
 
 function Progress({custom,saved,recover,removeSaved,data,plan,days,focus,validResult,backup,restore,importMissing,week,saveMeasurements}) {
   const today = useLocalToday();
+  const activity = MissionHistory.dailyActivity(data,custom.history,today);
   const {count,earned,next}=achievements(data);
   return <>
     <h2>Your progress</h2>
-    <WeeklyProgress data={data} history={custom.history} today={today}/>
+    <WeeklyProgress activity={activity} today={today}/>
     {(saved.length>0 || custom.saved.length>0) && <section className="unfinished">
       <h3>In progress</h3>
       {saved.map(s=><div className="pausedWorkout" key={s.week+"-"+s.day}>
@@ -197,6 +209,7 @@ function Progress({custom,saved,recover,removeSaved,data,plan,days,focus,validRe
     </section>}
     <details className="progressDisclosure workoutHistory">
       <summary>Workout history<small>Calendar, streaks and program progress</small></summary>
+      <ActivityTrends activity={activity} today={today}/>
       <Calendar data={data} days={days} focus={focus} today={today}/>
       {custom.history.length>0 && <details className="progressDetail customProgress">
         <summary>Custom workouts</summary>

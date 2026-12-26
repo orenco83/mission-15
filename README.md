@@ -93,3 +93,5 @@ Timer time includes rest and comes from saved timer summaries. Earlier program w
 Progress opens with your weekly summary and any paused workouts. Expand **Workout history** for the calendar, custom workouts, milestones and exercise records. **Backup & restore** contains the program history transfer tools.
 
 Choose **Log measurements** in Progress or **Measurements** in Profile. Choose a program week, enter any values you track, and tap **Save measurements**. To remove a value, clear its field and save. Tap **Cancel** to leave your saved values as they are. **Measurement history** in the same sheet shows past entries.
+
+Open **Workout history → Activity trends** to compare workouts, active days or recorded timer time across four calendar weeks. **Exercise records** compares logged results from the same workout across program weeks. Log both rounds in at least two weeks to see a trend chart. Missing results leave a gap.

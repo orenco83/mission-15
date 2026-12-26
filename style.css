@@ -354,3 +354,14 @@ main>aside{font-size:12px;border-radius:12px;margin-bottom:5px}
 .measurementActions .primary{width:auto;flex:1}
 .measurementError{color:#8a3425}
 .measurementHistory{margin-top:16px}
+
+.activityTrends{border-top:0;margin-bottom:12px}
+.activityTrends select,.exerciseRecords select{display:block;width:100%;margin-top:4px;padding:6px 10px;border-radius:12px;background:#edf3ef}
+.activityTrendList{margin:10px 0;font-size:14px}
+.activityTrendList>div{display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:6px 0}
+.activityTrendList dd{margin:0}
+.activityTrendValue{font-weight:700}
+.activityTrendBar,.activityTrendNote{grid-column:1 / -1}
+.activityTrendBar{height:6px;background:#e6eee9;border-radius:6px;overflow:hidden}
+.activityTrendBar span{display:block;height:100%;background:var(--sea);border-radius:6px}
+.activityTrendNote{font-size:12px;color:var(--quiet)}

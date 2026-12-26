@@ -18,16 +18,64 @@ function duration(seconds) {
     .filter(Boolean).join(" ") || "0s";
 }
 
-export default function WeeklyProgress({data,history,today}) {
-  const [selected,setSelected] = useState(null);
-  const anchor = noon(selected && selected<today ? selected : today);
-  const monday = shift(anchor,-((anchor.getDay()+6)%7));
+function startOfWeek(key) {
+  const day = noon(key);
+  return shift(day,-((day.getDay()+6)%7));
+}
+
+function weekActivity(activity,monday) {
   const dates = Array.from({length:7},(_,i)=>shift(monday,i));
-  const activity = MissionHistory.dailyActivity(data,history,today);
   const days = dates.map(date=>activity[MissionHistory.localDay(date)]);
-  const workouts = days.reduce((total,day)=>total+(day?.workouts ?? 0),0);
-  const timed = days.reduce((total,day)=>total+(day?.timed ?? 0),0);
-  const seconds = days.reduce((total,day)=>total+(day?.seconds ?? 0),0);
+  return {
+    dates,days,
+    active:days.filter(Boolean).length,
+    workouts:days.reduce((total,day)=>total+(day?.workouts ?? 0),0),
+    timed:days.reduce((total,day)=>total+(day?.timed ?? 0),0),
+    seconds:days.reduce((total,day)=>total+(day?.seconds ?? 0),0)
+  };
+}
+
+export function ActivityTrends({activity,today}) {
+  const [metric,setMetric] = useState("workouts");
+  const monday = startOfWeek(today);
+  const rows = [-3,-2,-1,0].map(weeks=>{
+    const start = shift(monday,weeks*7);
+    return {start,current:weeks===0,...weekActivity(activity,start)};
+  });
+  const max = Math.max(1,...rows.map(row=>row[metric]));
+  return <details className="progressDetail activityTrends">
+    <summary>Activity trends</summary>
+    {rows.some(row=>row.workouts) ? <>
+      <label>Compare the last four weeks
+        <select value={metric} onChange={event=>setMetric(event.target.value)}>
+          <option value="workouts">Workouts</option>
+          <option value="active">Active days</option>
+          <option value="seconds">Timer time</option>
+        </select>
+      </label>
+      <dl className="activityTrendList">{rows.map(row=>{
+        const missing = metric==="seconds" && !row.timed;
+        const value = row[metric];
+        const format = row.start.getFullYear()===monday.getFullYear() ? shortDate : fullDate;
+        return <div key={MissionHistory.localDay(row.start)}>
+          <dt>{row.current?"This week so far":format.format(row.start)}</dt>
+          <dd className="activityTrendValue">{missing?"No timer data":metric==="seconds"?duration(value):value}</dd>
+          {!missing && <dd className="activityTrendBar" aria-hidden="true">
+            <span style={{width:100*value/max+"%"}}/>
+          </dd>}
+          {metric==="seconds" && row.timed>0 && row.timed<row.workouts &&
+            <dd className="activityTrendNote">{row.timed} of {row.workouts} workouts timed</dd>}
+        </div>;
+      })}</dl>
+      <small>{metric==="seconds"?"Weeks start Monday. Timer time includes rest.":"Weeks start Monday."}</small>
+    </> : <p>No workouts logged in the last four weeks.</p>}
+  </details>;
+}
+
+export default function WeeklyProgress({activity,today}) {
+  const [selected,setSelected] = useState(null);
+  const monday = startOfWeek(selected && selected<today ? selected : today);
+  const {dates,days,active,workouts,timed,seconds} = weekActivity(activity,monday);
   const start = MissionHistory.localDay(monday);
   const next = MissionHistory.localDay(shift(monday,7));
   const current = next>today;
@@ -47,7 +95,7 @@ export default function WeeklyProgress({data,history,today}) {
     </div>
     <dl className="weeklyStats">
       <div><dt>Workouts</dt><dd>{workouts}</dd></div>
-      <div><dt>Active days</dt><dd>{days.filter(Boolean).length}</dd></div>
+      <div><dt>Active days</dt><dd>{active}</dd></div>
       <div><dt>Timer time</dt><dd>{timed ? duration(seconds) : "—"}</dd></div>
     </dl>
     <ul className="weeklyDays" aria-label="Workouts by day">
