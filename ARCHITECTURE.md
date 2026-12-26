@@ -93,3 +93,7 @@ Optional preferred weekday indices extend the device profile. Missing preference
 ### P01 weekly summary
 
 Program recap check-ins can attach integer timer seconds to a local workout date in the existing session record. This optional field travels with the existing backup and account sync payload. Undo removes that date's duration. Legacy records still load and a timer entry only contributes while its completion date is present. The weekly view combines dated program check-ins with local custom recaps at presentation time, leaving streaks, mission credit and custom storage independent. The week runs Monday through Sunday in the device's local calendar.
+
+### P03 coaching
+
+The Home message derives from the same local calendar week, dated activity, and recent-effort rules as Progress and training suggestions. The opt-in flag uses the active history namespace with a `-coaching-v1` suffix. It stays outside history backups and cloud sync, and account deletion clears it. The coach reads program and local custom recaps. It never writes workout data or controls the workout timer.

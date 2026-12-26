@@ -424,6 +424,7 @@ function render() {
 
     MissionProgress.showHome(document.getElementById("home"), {
       streak:MissionHistory.consistency(data).current,profilePage:tab==="profile", storageKey: historyNamespace+"-profile-v1", week, day, days, choose, history:data, focus, previewTraining,
+      coachingKey:historyNamespace+"-coaching-v1",customHistory:()=>customState().history,
       done: days.map((_,i)=>!!data[week+"-"+i]?.done),
       settings: ()=>document.querySelector("dialog").showModal(),
       measurements: ()=>{

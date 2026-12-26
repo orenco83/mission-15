@@ -18,7 +18,7 @@ function duration(seconds) {
     .filter(Boolean).join(" ") || "0s";
 }
 
-function startOfWeek(key) {
+export function startOfWeek(key) {
   const day = noon(key);
   return shift(day,-((day.getDay()+6)%7));
 }

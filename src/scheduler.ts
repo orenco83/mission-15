@@ -81,6 +81,15 @@ namespace MissionScheduler {
   };
   type Preferences = {goal:string,level:string,target:number};
   type Entry = {done?:boolean,effort?:string|number,workoutDates?:string[]};
+  export function recentTraining(history:Record<string,Entry>,today:string) {
+    const recent = Object.values(history).filter(entry=>entry.done && entry.workoutDates?.some(date=>{
+      const gap = Date.parse(today)-Date.parse(date);
+      return gap>=0 && gap<=86400000;
+    }));
+    const hard = recent.some(entry=>Number(entry.effort)>=8 && Number(entry.effort)<=10);
+    return {hard,trainedToday:recent.some(r=>r.workoutDates?.includes(today))};
+  }
+
   export function recommend(profile:Preferences, week:number, history:Record<string,Entry>, today:string) {
     const level = ["Just starting","Returning","Experienced"].indexOf(profile.level);
     const order = ranking[profile.goal]?.[level];
@@ -88,14 +97,10 @@ namespace MissionScheduler {
       throw Error("Invalid training preferences");
     const open = order.filter(d=>!history[week+"-"+d]?.done);
     const remaining = Math.max(0,profile.target-(7-open.length));
-    const recent = Object.values(history).filter(entry=>entry.done && entry.workoutDates?.some(date=>{
-      const gap = Date.parse(today)-Date.parse(date);
-      return gap>=0 && gap<=86400000;
-    }));
-    const hard = recent.some(entry=>Number(entry.effort)>=8 && Number(entry.effort)<=10);
+    const {hard,trainedToday} = recentTraining(history,today);
     const picks = hard && open.includes(6) ? [6,...open.filter(d=>d!==6)] : open;
     const easier = hard || level===0 || (level===1 && week>4);
-    return {picks:picks.slice(0,remaining), hard, easier, trainedToday:recent.some(r=>r.workoutDates?.includes(today))};
+    return {picks:picks.slice(0,remaining), hard, easier, trainedToday};
   }
 
   // Use local weekday preferences with civil dates so DST cannot move a slot.

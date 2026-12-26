@@ -365,3 +365,10 @@ main>aside{font-size:12px;border-radius:12px;margin-bottom:5px}
 .activityTrendBar{height:6px;background:#e6eee9;border-radius:6px;overflow:hidden}
 .activityTrendBar span{display:block;height:100%;background:var(--sea);border-radius:6px}
 .activityTrendNote{font-size:12px;color:var(--quiet)}
+
+.coaching{order:-1;margin:0 0 14px}
+.coaching p{margin:0 0 4px}
+#coachingPreference{margin:0 0 12px;font-size:13px}
+.preferences [role=switch] small{display:flex;align-items:center;gap:8px}
+.preferences [role=switch] small::after{content:"";width:32px;height:18px;border-radius:18px;background:radial-gradient(circle at 9px 9px,#fff 5px,transparent 6px),#667876}
+.preferences [role=switch][aria-checked=true] small::after{background:radial-gradient(circle at 23px 9px,#fff 5px,transparent 6px),var(--sea)}

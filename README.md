@@ -95,3 +95,7 @@ Progress opens with your weekly summary and any paused workouts. Expand **Workou
 Choose **Log measurements** in Progress or **Measurements** in Profile. Choose a program week, enter any values you track, and tap **Save measurements**. To remove a value, clear its field and save. Tap **Cancel** to leave your saved values as they are. **Measurement history** in the same sheet shows past entries.
 
 Open **Workout history → Activity trends** to compare workouts, active days or recorded timer time across four calendar weeks. **Exercise records** compares logged results from the same workout across program weeks. Log both rounds in at least two weeks to see a trend chart. Missing results leave a gap.
+
+### Optional coaching
+
+Turn on **Profile → My training → Coaching** to see one suggestion on Home. Coaching uses dated program and custom workout logs, recent effort, and any preferred training days or weekly target you set. The switch applies to this profile on this device. You can turn it off at any time.

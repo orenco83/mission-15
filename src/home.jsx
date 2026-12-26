@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from "react";
+import Coaching from "./coaching";
 
 const goals = ["Build consistency", "Get stronger", "Improve mobility", "Feel more energized"];
 const levels = ["Just starting", "Returning", "Experienced"];
@@ -96,8 +97,13 @@ function Suggestions({profile,week,history,focus,days,choose}) {
   </details>;
 }
 
-export function Home({streak,profilePage,history,focus,previewTraining,storageKey, week, day, days, done, choose, measurements, settings}) {
+export function Home({streak,profilePage,history,focus,previewTraining,storageKey,coachingKey,customHistory, week, day, days, done, choose, measurements, settings}) {
   const [saved,setSaved] = useState(()=>readProfile(storageKey));
+  const [coaching,setCoaching] = useState(()=>{
+    try { return localStorage.getItem(coachingKey)==="on"; }
+    catch { return false; }
+  });
+  const [coachingError,setCoachingError] = useState("");
   const [draft,setDraft] = useState(defaults);
   const [error,setError] = useState("");
   const dialog = useRef(null);
@@ -134,6 +140,17 @@ export function Home({streak,profilePage,history,focus,previewTraining,storageKe
     setError("");
     dialog.current.close();
   }
+  function toggleCoaching() {
+    try {
+      if (coaching) localStorage.removeItem(coachingKey);
+      else localStorage.setItem(coachingKey,"on");
+    } catch {
+      setCoachingError("Couldn’t save your coaching preference on this device.");
+      return;
+    }
+    setCoaching(!coaching);
+    setCoachingError("");
+  }
   function select(label,field,options) {
     return <label>{label}<select value={draft[field]} onChange={e=>setDraft({...draft,[field]:e.target.value})}>
       {options.map(option=><option key={option}>{option}</option>)}
@@ -149,6 +166,10 @@ export function Home({streak,profilePage,history,focus,previewTraining,storageKe
       <section className="preferences">
         {[["Goal",profile?.goal],["Experience",profile?.level],["Weekly target",profile && target+(target===1?" day":" days")]].map(([label,value])=>
           <button key={label} onClick={open}>{label}<small>{value || "Set up"} ›</small></button>)}
+        <button type="button" role="switch" aria-label="Coaching" aria-checked={coaching}
+          aria-describedby="coachingPreference" onClick={toggleCoaching}>Coaching <small>{coaching?"On":"Off"}</small></button>
+        <p id="coachingPreference">Show tips on Home based on your workout logs and training preferences.</p>
+        {coachingError && <p role="alert">{coachingError}</p>}
       </section>
       <h3>Preferences</h3>
       <section className="preferences">
@@ -192,6 +213,7 @@ export function Home({streak,profilePage,history,focus,previewTraining,storageKe
       })}
     </div>
     {profile && <Suggestions profile={profile} week={week} history={history} focus={focus} days={days} choose={previewTraining}/>}
+    {coaching && <Coaching history={history} customHistory={customHistory} preferences={profile}/>}
     </>}
     <dialog className="profileSheet" aria-labelledby="profileHeading" ref={dialog}>
       <div className="row"><h2 id="profileHeading">{profile?"Your profile":"Make it yours"}</h2>
