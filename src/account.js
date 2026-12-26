@@ -210,6 +210,7 @@ function renderAccount(register = false) {
     localStorage.removeItem(namespace(uid)+"-timer-v1");
     localStorage.removeItem(namespace(uid)+"-positions-v2");
     localStorage.removeItem(namespace(uid)+"-profile-v1");
+    localStorage.removeItem(namespace(uid)+"-coaching-v1");
     localStorage.removeItem(favoritesKey(namespace(uid)));
     localStorage.removeItem(customKey(namespace(uid)));
     localStorage.removeItem(namespace(uid));

@@ -202,6 +202,10 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"))
     a = page(browser)
     a.click("#guest")
+    a.get_by_role("button",name="Profile",exact=True).click()
+    a.get_by_role("switch",name="Coaching").click()
+    a.get_by_role("button",name="Home",exact=True).click()
+    assert a.locator(".coaching").is_visible()
     favorite(a,"Bird dogs")
     custom_routine(a,"Guest routine")
     a.evaluate("choose(1,0);put('0-0','8')")
@@ -223,6 +227,7 @@ with sync_playwright() as pw:
     a.wait_for_function("accountMessage.textContent.includes('Open the verification')")
     assert a.evaluate("record().results['0-0'] === undefined")
     assert "Guest name" not in a.text_content(".welcome")
+    assert a.locator(".coaching").count() == 0
     assert a.evaluate("readFavorites().size === 0")
     assert a.evaluate("Object.keys(readCustom().routines).length === 0")
     info = login()
@@ -293,6 +298,7 @@ with sync_playwright() as pw:
     assert not a.locator("#recovery").count()
     assert a.evaluate("[...readFavorites()]")==["Bird dogs"]
     assert a.evaluate("Object.values(readCustom().routines)[0].name")=="Guest routine"
+    assert a.locator(".coaching").is_visible()
     a.fill("#email",email)
     a.click("#forgot")
     a.wait_for_function("accountMessage.textContent.includes('inbox')")
@@ -321,6 +327,10 @@ with sync_playwright() as pw:
     b.click("#closeAccount")
     favorite(b,"Heel taps")
     custom_routine(b,"Routine to delete")
+    b.get_by_role("button",name="Profile",exact=True).click()
+    b.get_by_role("switch",name="Coaching").click()
+    assert b.evaluate("localStorage.getItem(historyNamespace+'-coaching-v1')")=="on"
+    b.get_by_role("button",name="Home",exact=True).click()
     b.click("#accountButton")
     b.evaluate("choose(2,0);start();pause()")
     b.click("#remove")

@@ -266,3 +266,7 @@ The side-log regression opens **Workout history → Exercise records** to verify
 Focused Chromium checks verified the empty state, the collapsed overview, four Monday-start calendar weeks around a year boundary, an offline reload at 320 pixels, partially timed weeks, and separate workout and active-day totals. The exercise regression verified that missing rounds leave a gap in the chart and that the session's recorded results remain readable. Physical-device and screen reader checks remain queued.
 
 Local release verification passed 15 Node tests, 55 Chromium tests, and the bundled browser smoke check for backup transfer and guided playback.
+
+### Phase 6 · P03 optional coaching
+
+The Chromium regression checks default-off consent, incomplete history, preferred rest days, recent hard effort, a weekly goal reached using program and custom workouts, and turning coaching off after an offline reload at 320 pixels. Physical-device and screen reader checks remain queued.

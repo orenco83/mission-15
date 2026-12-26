@@ -126,6 +126,52 @@ class Mission(unittest.TestCase):
         self.p.get_by_label("Mission complete").check()
         self.assertIn("Weekly goal met",self.p.inner_text(".suggestions summary"))
 
+    def test_opt_in_coaching(self):
+        p=self.p
+        p.set_viewport_size(dict(width=320,height=667))
+        p.clock.set_fixed_time("2026-12-30T12:00:00Z")
+        self.ev("data['1-0']={results:{},done:true,effort:9};save();view('today')")
+        coach=p.locator(".coaching")
+        self.assertEqual(coach.count(),0)
+        profile=p.get_by_role("button",name="Profile",exact=True)
+        home=p.get_by_role("button",name="Home",exact=True)
+        preference=p.get_by_role("switch",name="Coaching")
+        profile.tap()
+        self.assertEqual(preference.get_attribute("aria-checked"),"false")
+        preference.tap()
+        home.tap()
+        self.assertIn("Start when you’re ready",coach.inner_text())
+        p.locator(".welcome button").tap()
+        p.get_by_label("Weekly target").select_option("2")
+        p.locator(".trainingDays summary").tap()
+        p.get_by_label("Train on Friday").tap()
+        p.get_by_role("button",name="Save profile").tap()
+        self.assertIn("A day to rest",coach.inner_text())
+        self.assertIn("Friday",coach.text_content())
+        self.ev("""choose(1,1);record().effort=9;
+            saveCheckIn(true,'2026-12-29');view('today')""")
+        self.assertIn("Take time to recover",coach.inner_text())
+        self.ev("""localStorage.setItem(customKey(),JSON.stringify({routines:{},positions:{},history:[
+            {id:"12345678-1234-1234-1234-123456789abc",name:"Custom session",date:"2026-12-30",seconds:120,finished:1,skipped:0}
+        ]}));view('today')""")
+        self.assertIn("Weekly goal reached",coach.inner_text())
+        self.assertTrue(self.ev("document.documentElement.scrollWidth<=innerWidth"))
+        self.ctx.set_offline(True)
+        try:
+            p.reload()
+            self.assertIn("Weekly goal reached",coach.inner_text())
+            self.ev("choose(1,1);saveCheckIn(false,'2026-12-29');view('today')")
+            self.assertIn("Workout logged today",coach.inner_text())
+            profile.tap()
+            self.assertEqual(preference.get_attribute("aria-checked"),"true")
+            preference.tap()
+            home.tap()
+            self.assertEqual(coach.count(),0)
+            p.reload()
+            self.assertEqual(coach.count(),0)
+        finally:
+            self.ctx.set_offline(False)
+
     def test_personal_dashboard(self):
         p = self.p
         p.set_viewport_size(dict(width=320,height=667))

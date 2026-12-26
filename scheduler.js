@@ -79,6 +79,15 @@ var MissionScheduler;
         "Improve mobility": [[6, 1, 2, 0, 4, 3, 5], [6, 2, 1, 4, 0, 3, 5], [6, 1, 4, 2, 0, 3, 5]],
         "Feel more energized": [[3, 6, 1, 2, 4, 0, 5], [3, 4, 6, 2, 1, 0, 5], [3, 5, 6, 4, 2, 1, 0]]
     };
+    function recentTraining(history, today) {
+        const recent = Object.values(history).filter(entry => entry.done && entry.workoutDates?.some(date => {
+            const gap = Date.parse(today) - Date.parse(date);
+            return gap >= 0 && gap <= 86400000;
+        }));
+        const hard = recent.some(entry => Number(entry.effort) >= 8 && Number(entry.effort) <= 10);
+        return { hard, trainedToday: recent.some(r => r.workoutDates?.includes(today)) };
+    }
+    MissionScheduler.recentTraining = recentTraining;
     function recommend(profile, week, history, today) {
         const level = ["Just starting", "Returning", "Experienced"].indexOf(profile.level);
         const order = ranking[profile.goal]?.[level];
@@ -86,14 +95,10 @@ var MissionScheduler;
             throw Error("Invalid training preferences");
         const open = order.filter(d => !history[week + "-" + d]?.done);
         const remaining = Math.max(0, profile.target - (7 - open.length));
-        const recent = Object.values(history).filter(entry => entry.done && entry.workoutDates?.some(date => {
-            const gap = Date.parse(today) - Date.parse(date);
-            return gap >= 0 && gap <= 86400000;
-        }));
-        const hard = recent.some(entry => Number(entry.effort) >= 8 && Number(entry.effort) <= 10);
+        const { hard, trainedToday } = recentTraining(history, today);
         const picks = hard && open.includes(6) ? [6, ...open.filter(d => d !== 6)] : open;
         const easier = hard || level === 0 || (level === 1 && week > 4);
-        return { picks: picks.slice(0, remaining), hard, easier, trainedToday: recent.some(r => r.workoutDates?.includes(today)) };
+        return { picks: picks.slice(0, remaining), hard, easier, trainedToday };
     }
     MissionScheduler.recommend = recommend;
     // Use local weekday preferences with civil dates so DST cannot move a slot.
