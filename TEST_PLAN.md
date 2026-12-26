@@ -270,3 +270,5 @@ Local release verification passed 15 Node tests, 55 Chromium tests, and the bund
 ### Phase 6 · P03 optional coaching
 
 The Chromium regression checks default-off consent, incomplete history, preferred rest days, recent hard effort, a weekly goal reached using program and custom workouts, and turning coaching off after an offline reload at 320 pixels. Physical-device and screen reader checks remain queued.
+
+The Firebase Auth, Firestore and Hosting emulator suite passed guest and signed-in profile isolation and deletion of the signed-in coaching preference. WebKit iPhone emulation passed the switch and Home card layout at 320 pixels. The bundled browser smoke check passed backup transfer, reload and guided playback.
