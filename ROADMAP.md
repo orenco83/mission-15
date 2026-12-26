@@ -160,3 +160,5 @@ The end-to-end pass will cover physical Android recovery, physical accessibility
 P04 moves ahead of P02 so the existing information is easier to find before new trend views are added.
 
 **P04 implemented for staging.** Progress opens with the weekly summary and any paused workouts. Workout history contains the calendar, milestones and recorded exercise results. Log measurements opens one program week at a time, with explicit Save and Cancel. Physical-device and screen reader checks remain queued. P02 and P03 are still pending.
+
+**P02 implemented for staging.** Open Progress → Workout history → Activity trends to compare workouts, active days and recorded timer time over four calendar weeks. The current row is labeled as a partial week. Exercise records show comparable program-week results for Monday push-ups, Monday forearm plank and Wednesday bodyweight squats. Physical-device and screen reader checks remain queued. P03 coaching and engagement is next.

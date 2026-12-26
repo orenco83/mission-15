@@ -417,6 +417,20 @@ class Mission(unittest.TestCase):
             p.get_by_role("button",name="Next week").tap()
             self.assertEqual(stats.all_text_contents(),["4","2","13m 10s"])
             self.assertTrue(p.get_by_role("button",name="Next week").is_disabled())
+            trend=p.locator(".activityTrends")
+            self.assertFalse(trend.get_by_text("Activity trends").is_visible())
+            p.locator(".workoutHistory > summary").tap()
+            trend.locator("summary").tap()
+            values=trend.locator(".activityTrendValue")
+            self.assertEqual(values.all_text_contents(),["0","0","1","4"])
+            self.assertIn("This week so far",trend.inner_text())
+            metric=trend.get_by_label("Compare the last four weeks")
+            metric.select_option("active")
+            self.assertEqual(values.all_text_contents(),["0","0","1","2"])
+            metric.select_option("seconds")
+            self.assertEqual(values.all_text_contents(),["No timer data","No timer data","No timer data","13m 10s"])
+            self.assertIn("2 of 4 workouts timed",trend.inner_text())
+            self.assertTrue(self.ev("document.documentElement.scrollWidth<=innerWidth"))
             self.ev("view('today');choose(1,0);checkInMission(false);view('progress')")
             self.assertEqual(stats.all_text_contents(),["3","2","3m"])
             self.assertTrue(self.ev("!JSON.parse(localStorage.getItem('mission15-v1'))['1-0'].timerSeconds"))
@@ -585,6 +599,8 @@ class Mission(unittest.TestCase):
         self.assertFalse(p.get_by_text("Best single round").is_visible())
         self.assertFalse(p.get_by_role("button",name="Export JSON backup").is_visible())
         p.locator(".workoutHistory > summary").tap()
+        p.locator(".activityTrends > summary").tap()
+        self.assertTrue(p.get_by_text("No workouts logged in the last four weeks.").is_visible())
         p.locator(".exerciseRecords > summary").tap()
         records=p.locator(".exerciseRecords")
         self.assertIn("1 / 56",p.text_content(".totals > summary"))
@@ -593,6 +609,14 @@ class Mission(unittest.TestCase):
             self.ev("s=>{put('0-0',s);showProgress()}",bad)
             self.assertEqual(records.locator(".progressRecordList dd").all_text_contents(),["7 reps"])
             self.assertFalse(records.get_by_text("Monday push-ups").is_visible())
+        self.ev("""data['1-2']={results:{'0-0':'12','0-1':'13'}};
+            data['2-2']={results:{'0-0':'14'}};
+            data['3-2']={results:{'0-0':'14','0-1':'15'}};
+            data['2-0']={results:{'0-0':'5','0-1':'6'}};showProgress()""")
+        records.get_by_label("Exercise trend").select_option("Wednesday squats")
+        self.assertEqual(records.locator(".progressTrend dd").all_text_contents(),["25","29"])
+        self.assertEqual(records.locator(".progressTrend svg circle").count(),2)
+        self.assertEqual(records.locator(".progressTrend svg path").count(),1)
 
     def test_indexeddb_migration(self):
         legacy='{"1-0":{"results":{"0-0":"9"},"done":true,"custom":"preserved"}}'
