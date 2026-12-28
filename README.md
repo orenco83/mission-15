@@ -99,3 +99,7 @@ Open **Workout history → Activity trends** to compare workouts, active days or
 ### Optional coaching
 
 Turn on **Profile → My training → Coaching** to see one suggestion on Home. Coaching uses dated program and custom workout logs, recent effort, and any preferred training days or weekly target you set. The switch applies to this profile on this device. You can turn it off at any time.
+
+### Native workout controls
+
+In the iOS or Android build, open **Settings**. Under **Workout controls**, you can turn on vibration cues and keep the screen awake while the timer is running. Expand **Workout reminders**, pick the days and time, then tap **Save reminders** and allow notifications when prompted. **Turn off reminders** removes this app's workout reminders. These choices are stored on the device. Android battery management can delay reminders.

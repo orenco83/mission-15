@@ -652,6 +652,7 @@ function scheduleFor(week,day,light=false) {
   return MissionScheduler.scheduleFor(week,day,targetText,light);
 }
 function paint() {
+  globalThis.MissionDevice?.setRunning(Boolean(timer));
   if (customSession) return guidePaint();
   let c = document.getElementById("clock"),
     p = document.getElementById("phase");
@@ -786,9 +787,13 @@ function tick(silent = false) {
   checkpoint();
   paint();
   if (silent) return;
-  if (previous !== idx) speak(phaseTitle());
-  else if (previousSide === "Right" && sidePhase()?.side === "Left")
+  if (previous !== idx) {
+    globalThis.MissionDevice?.cue();
+    speak(phaseTitle());
+  } else if (previousSide === "Right" && sidePhase()?.side === "Left") {
+    globalThis.MissionDevice?.cue();
     speak("Switch sides. " + sideText(steps[idx][3], "Left"));
+  }
   if (timer && remaining === 5 && lastCountdown !== idx) {
     lastCountdown = idx;
     speak(preparing() ? "Get ready. " + steps[idx + 1][3] : "Five seconds");

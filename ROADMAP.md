@@ -69,7 +69,7 @@ Work from the top within each priority. IDs stay stable across releases. Each en
 | A04 | P1 | Validate account deletion, data export, retention and domain migration on staging. | A03, S01 |
 | A05 | P2 | Add Apple and Google sign-in with tested account linking and native redirects. | A01, C03 |
 | R01 | P2 | Promote a tested build to the production domain, keep the old site available for exports and rehearse rollback. | S02, A04 |
-| R02 | P2 | Deliver local reminders, haptics, screen wake controls and verify accessible onboarding on both native platforms. | C03, E01 |
+| R02 | P2 | Deliver opt-in, device-local reminders for selected weekdays and time. Add optional haptics for interval and side changes and screen wake while the timer runs. Verify accessible onboarding on both native platforms. | C03, E01 |
 | R03 | P2 | Run TestFlight and Play beta. Validate store policies, data disclosures, offline upgrades and account deletion. | R02, S03, A04 |
 
 P0 protects existing users and validates the platform. P1 builds shared capabilities. P2 covers rollout and product expansion. P0 device and professional review can proceed alongside client engineering.
@@ -166,3 +166,5 @@ P04 moves ahead of P02 so the existing information is easier to find before new 
 **P03 implemented for staging.** Profile → My training → Coaching opts a profile into one daily Home suggestion based on recorded activity, preferred days and recent effort. Coaching works offline. It can acknowledge a weekly target or suggest a rest day. It stays off until enabled and can be turned off on the same screen. Physical-device and screen reader checks remain queued.
 
 Phase 6 feature work is complete on staging. The initial Phase 7 physical-device staging pass is complete. The next Phase 7 work is native readiness under R02, including local reminders, haptics, screen wake controls and accessible onboarding. R03 beta testing, R01 production rollout and qualified exercise review remain open.
+
+**R02 native controls implemented for staging builds.** Settings includes weekly local reminders, optional interval and side haptics, and screen wake during a running workout. Physical notification delivery, vibration, screen wake, and native VoiceOver and TalkBack onboarding verification remain open before beta.

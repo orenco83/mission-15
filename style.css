@@ -372,3 +372,10 @@ main>aside{font-size:12px;border-radius:12px;margin-bottom:5px}
 .preferences [role=switch] small{display:flex;align-items:center;gap:8px}
 .preferences [role=switch] small::after{content:"";width:32px;height:18px;border-radius:18px;background:radial-gradient(circle at 9px 9px,#fff 5px,transparent 6px),#667876}
 .preferences [role=switch][aria-checked=true] small::after{background:radial-gradient(circle at 23px 9px,#fff 5px,transparent 6px),var(--sea)}
+
+#nativeControls fieldset{margin:12px 0;border:1px solid var(--line);border-radius:12px}
+#nativeControls legend{font-weight:650;padding:0 4px}
+#nativeControls p:empty{display:none}
+.reminderDays{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.reminderDays label{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;margin:0;font-size:.85rem}
+.reminderDays input[type=checkbox]{min-height:24px;margin:0}
