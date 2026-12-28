@@ -272,3 +272,15 @@ Local release verification passed 15 Node tests, 55 Chromium tests, and the bund
 The Chromium regression checks default-off consent, incomplete history, preferred rest days, recent hard effort, a weekly goal reached using program and custom workouts, and turning coaching off after an offline reload at 320 pixels. Physical-device and screen reader checks remain queued.
 
 The Firebase Auth, Firestore and Hosting emulator suite passed guest and signed-in profile isolation and deletion of the signed-in coaching preference. WebKit iPhone emulation passed the switch and Home card layout at 320 pixels. The bundled browser smoke check passed backup transfer, reload and guided playback.
+
+### Phase 7 · Initial physical-device staging pass
+
+The owner reported that all three scenarios passed on physical iPhone and Android devices using the staging web app. Phone models, OS versions and the exact build were unreported.
+
+| Scenario | Owner-reported result |
+|---|---|
+| Offline iPhone recovery | Saved and exited a program workout, reopened in airplane mode and resumed at the saved exercise with the illustrated demo playing. |
+| Two-way sync and completion | Synced the paused workout from iPhone to Android, resumed and completed it there, and confirmed the completion in Weekly summary on iPhone after syncing back. |
+| Screen reader control labels | VoiceOver on iPhone and TalkBack on Android announced Resume workout, Skip step and the Coaching switch. |
+
+Large text, measurement entry with the keyboard open, full accessible onboarding, installed Home Screen launch checks and signed native beta checks remain open.
