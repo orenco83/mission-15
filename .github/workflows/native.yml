@@ -2,7 +2,7 @@ name: Native staging builds
 on:
   push:
     branches: [staging]
-    paths:
+    paths: &native_paths
       - 'android/**'
       - 'ios/**'
       - 'capacitor.config.json'
@@ -10,6 +10,10 @@ on:
       - "package-lock.json"
       - "src/history-db.ts"
       - "scripts/build.mjs"
+      - "src/native-controls.*"
+  pull_request:
+    branches: [staging]
+    paths: *native_paths
 permissions:
   contents: read
 jobs:
@@ -17,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-latest]
+        os: [ubuntu-24.04, macos-26-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:

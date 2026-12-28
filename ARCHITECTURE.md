@@ -97,3 +97,7 @@ Program recap check-ins can attach integer timer seconds to a local workout date
 ### P03 coaching
 
 The Home message derives from the same local calendar week, dated activity, and recent-effort rules as Progress and training suggestions. The opt-in flag uses the active history namespace with a `-coaching-v1` suffix. It stays outside history backups and cloud sync, and account deletion clears it. The coach reads program and local custom recaps. It never writes workout data or controls the workout timer.
+
+### R02 native workout controls
+
+The mobile build injects the native Settings controls and bundles a Capacitor adapter. The shared timer reports running state and interval or side changes to the adapter. App backgrounding pauses and checkpoints the workout. The adapter releases screen wake when the timer pauses, finishes, or the app moves to the background. Wake and haptics use device-local preferences. The notification panel reads the app's reserved IDs from the platform scheduler, replaces or removes only those reminders, and requests display permission on save. Android reminders use inexact alarms. The browser and backup builds keep the existing history format.

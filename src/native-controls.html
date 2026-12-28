@@ -1,0 +1,31 @@
+<div id="nativeControls" hidden>
+  <fieldset>
+    <legend>Workout controls</legend>
+    <label><input id="nativeHaptics" type="checkbox">Vibrate at interval and side changes</label>
+    <label><input id="nativeAwake" type="checkbox">Keep screen awake while the timer runs</label>
+    <p id="nativeWorkoutStatus" role="status"></p>
+  </fieldset>
+  <details id="nativeReminders">
+    <summary>Workout reminders</summary>
+    <form id="nativeReminderForm">
+      <label>Reminder time <input name="time" type="time" required value="18:00"></label>
+      <fieldset>
+        <legend>Reminder days</legend>
+        <div class="reminderDays">
+          <label><input name="day" type="checkbox" value="2" aria-label="Monday">Mon</label>
+          <label><input name="day" type="checkbox" value="3" aria-label="Tuesday">Tue</label>
+          <label><input name="day" type="checkbox" value="4" aria-label="Wednesday">Wed</label>
+          <label><input name="day" type="checkbox" value="5" aria-label="Thursday">Thu</label>
+          <label><input name="day" type="checkbox" value="6" aria-label="Friday">Fri</label>
+          <label><input name="day" type="checkbox" value="7" aria-label="Saturday">Sat</label>
+          <label><input name="day" type="checkbox" value="1" aria-label="Sunday">Sun</label>
+        </div>
+      </fieldset>
+      <div class="flex">
+        <button type="submit">Save reminders</button>
+        <button type="button" id="nativeCancelReminders">Turn off reminders</button>
+      </div>
+      <p id="nativeReminderStatus" role="status"></p>
+    </form>
+  </details>
+</div>
