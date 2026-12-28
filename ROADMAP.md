@@ -107,7 +107,7 @@ These ideas are pending prioritization before implementation. Phase 5 covers a s
 
 **UX02 and UX03 implemented for staging.** [Open the integrated app](https://staging.mission15.wiztch.com/latest?review=1&illustrated=1). Home prioritizes the latest saved workout. Explore includes filters, routine details and program selection. Progress lists unfinished sessions above the calendar. Profile connects to training preferences, settings, measurements and staging accounts. The existing player handles timing, media, side logs and completion. A saved position belongs to one profile, week and routine. Verified accounts with sync enabled can resume on a second device after syncing.
 
-**Pending** — Physical iPhone and Android checks, screen reader and large text review, and real two-device sync. Production rollout and signed native releases remain separate. The owner deferred the remaining device and sync checks to end-to-end testing and approved starting Phase 5.
+**Physical staging pass.** The owner verified offline iPhone workout recovery, iPhone-to-Android workout handoff, completion sync back to the iPhone, and selected VoiceOver and TalkBack labels. See the Phase 7 evidence in TEST_PLAN.md. Large text, full accessible onboarding, and signed native builds remain open.
 
 **UX02 Home week bar fix.** The seven weekday buttons show dates for the current local calendar week. Today, the selected routine and completed program sessions have separate indicators. Changing the program week keeps the dates tied to the current calendar week.
 
@@ -165,4 +165,4 @@ P04 moves ahead of P02 so the existing information is easier to find before new 
 
 **P03 implemented for staging.** Profile → My training → Coaching opts a profile into one daily Home suggestion based on recorded activity, preferred days and recent effort. Coaching works offline. It can acknowledge a weekly target or suggest a rest day. It stays off until enabled and can be turned off on the same screen. Physical-device and screen reader checks remain queued.
 
-Phase 6 feature work is complete on staging. Physical-device verification remains open. Phase 7 continues the distribution and release checks under R01–R03. T03 still requires qualified exercise review.
+Phase 6 feature work is complete on staging. The initial Phase 7 physical-device staging pass is complete. The next Phase 7 work is native readiness under R02, including local reminders, haptics, screen wake controls and accessible onboarding. R03 beta testing, R01 production rollout and qualified exercise review remain open.
