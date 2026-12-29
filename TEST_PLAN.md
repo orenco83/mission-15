@@ -290,3 +290,7 @@ Large text, measurement entry with the keyboard open, full accessible onboarding
 `npm test` passed 15 Node tests and built the web and mobile bundles. `npm run native` synchronized the four plugins to both platform projects. `python scripts/check_builds.py` passed backup transfer, reload and guided playback, plus simulated Capacitor checks for default-off controls, notification denial and opt-in, weekday replacement and cancellation, preservation of unrelated notifications, haptic cues, screen wake release on background and finish, and keyboard onboarding at 320 pixels.
 
 Physical checks are separate. On a native build, schedule a reminder for a near-term time and verify delivery while the app is closed, replacement and cancellation. Verify haptics at an interval and side change. Verify screen wake during a running timer and release after pause, background, and completion. Run onboarding with VoiceOver on iPhone and TalkBack on Android, including enlarged text, week/day selection and returning from Settings. Test Android timing under battery management.
+
+### R02 · Android installed build
+
+The native workflow publishes a debug-signed staging APK with a SHA-256 checksum. The job checks the signature, application ID, minimum Android SDK and bundled native-control script before upload. Use this APK for the physical Android checks above. The prior staging browser pass is recorded separately.

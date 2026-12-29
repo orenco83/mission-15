@@ -38,6 +38,29 @@ jobs:
         run: |
           cd android
           JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon assembleDebug
+      - name: Verify Android test APK
+        if: runner.os == 'Linux'
+        run: |
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          build_tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          "$build_tools/apksigner" verify --print-certs "$apk"
+          badging="$("$build_tools/aapt" dump badging "$apk")"
+          grep -F "package: name='com.wiztch.mission15.staging'" <<< "$badging"
+          grep -Fx "sdkVersion:'24'" <<< "$badging"
+          unzip -p "$apk" assets/public/native-controls.js >/dev/null
+          mkdir -p android-test
+          cp "$apk" android-test/mission15-staging-debug.apk
+          cd android-test
+          sha256sum mission15-staging-debug.apk | tee SHA256SUMS
+      - name: Upload Android test APK
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mission15-android-debug-${{ github.sha }}
+          path: android-test/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
       - if: runner.os == 'macOS'
         run: |
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
